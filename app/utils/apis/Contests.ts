@@ -1,7 +1,11 @@
 import type { Contest, ContestDetail } from '~/types/contest'
 import type { StandingData } from '~/types/standings'
 import type { Clarification } from '~/types/clarification'
-import type { Submit, SubmissionDetail } from '~/types/submissions'
+import type {
+  OutputStream,
+  Submit,
+  SubmissionDetail
+} from '~/types/submissions'
 import type { Pagination } from '~/types/ApiMeta'
 import type { SortItem } from '~/types/datatable'
 
@@ -101,6 +105,20 @@ export const contestsApi = () => {
       }),
     submission: (p: { slug: string; id: number }) =>
       api<SubmissionDetail>(`/contests/${p.slug}/submissions/${p.id}`),
+    // デバッグ提出で保存したテストケースの出力。text はそのまま表示、blob はダウンロード用
+    submissionOutput: <T extends 'text' | 'blob'>(
+      p: {
+        slug: string
+        id: number
+        testcaseResultId: number
+        stream: OutputStream
+      },
+      responseType: T
+    ) =>
+      api<T extends 'text' ? string : Blob>(
+        `/contests/${p.slug}/submissions/${p.id}/testcase_results/${p.testcaseResultId}/outputs/${p.stream}`,
+        { responseType }
+      ),
     togglePublished: (p: { slug: string; id: number }) =>
       api<{ public: boolean }>(
         `/contests/${p.slug}/submissions/${p.id}/toggle_published`,

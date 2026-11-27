@@ -34,6 +34,13 @@ const id = computed(
       (t) => t.slug === unref(slug) && t.role !== 'tester'
     )[0]?.id || null
 )
+// デバッグ提出ができるか（問題の writer、tester、コンテスト管理者）。最終的には backend が判断する
+const canDebug = computed(
+  () =>
+    contest.value != null &&
+    (contest.value.isAdmin ||
+      contest.value.writtenTasks.some((t) => t.slug === unref(slug)))
+)
 </script>
 
 <template>
@@ -51,7 +58,11 @@ const id = computed(
     />
     <v-card class="mt-4 mx-auto" max-width="1200px" title="提出">
       <div class="pa-3">
-        <ContestsSubmitForm :problem="problem" :contest-slug="contestName!" />
+        <ContestsSubmitForm
+          :problem="problem"
+          :contest-slug="contestName!"
+          :can-debug="canDebug"
+        />
       </div>
     </v-card>
   </v-container>

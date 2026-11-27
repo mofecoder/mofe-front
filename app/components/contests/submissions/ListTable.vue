@@ -85,7 +85,8 @@ const submissionsData = computed(() =>
     status: item.status,
     executionTime: item.executionTime,
     executionMemory: item.executionMemory,
-    judgeStatus: item.judgeStatus
+    judgeStatus: item.judgeStatus,
+    debug: item.debug
   }))
 )
 
@@ -189,6 +190,15 @@ const filterStatus = computed({
         :judge-status="submissionsData[index]!.judgeStatus"
         dense
       />
+      <v-chip
+        v-if="submissionsData[index]!.debug"
+        class="ml-1"
+        size="x-small"
+        color="deep-purple"
+        variant="tonal"
+        label
+        >デバッグ</v-chip
+      >
     </template>
     <template #item.action="{ index }">
       <v-btn

@@ -30,14 +30,44 @@ export interface Submit {
   point: number
   public: boolean
   judgeStatus: { completed: number; all: number } | null
+  // デバッグ提出（各テストケースの出力を3日間保存する提出）か
+  debug: boolean
+}
+
+// デバッグ提出で保存する出力のストリーム
+export type OutputStream =
+  | 'user_stdout'
+  | 'user_stderr'
+  | 'checker_stdout'
+  | 'checker_stderr'
+
+export interface TestcaseOutputStream {
+  stream: OutputStream
+  // 元の大きさ（分からなければ null）
+  size: number | null
+  // 保存したバイト数（保存できなかったら null）
+  saved: number | null
+  // 先頭だけを保存したか
+  truncated: boolean
+  // 保存できなかった理由
+  error: 'capture' | 'upload' | null
+}
+
+export interface TestcaseOutputs {
+  // 保存期間（3日）を過ぎたか
+  expired: boolean
+  streams: TestcaseOutputStream[]
 }
 
 export interface TestcaseResult {
+  id: number
   testcaseName: string | null
   status: Result
   executionTime: number
   executionMemory: number
   score?: number
+  // デバッグ提出の出力。見られる人にだけキーがあり、保存していなければ null
+  outputs?: TestcaseOutputs | null
 }
 
 export interface TestcaseSetResult {

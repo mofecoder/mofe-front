@@ -200,6 +200,21 @@ const togglePublished = async () => {
                     />
                   </td>
                 </tr>
+                <tr v-if="submission.debug">
+                  <th>種類</th>
+                  <td>
+                    <v-chip
+                      size="small"
+                      color="deep-purple"
+                      variant="tonal"
+                      label
+                      >デバッグ提出</v-chip
+                    >
+                    <span class="text-caption ml-2"
+                      >各テストケースの出力を3日間保存します</span
+                    >
+                  </td>
+                </tr>
                 <tr v-if="submission.executionTime != null">
                   <th>実行時間</th>
                   <td>{{ submission.executionTime }} ms</td>
@@ -223,6 +238,8 @@ const togglePublished = async () => {
             <ContestsSubmissionsTestcaseResultsTable
               :testcase-results="submission.testcaseResults"
               :sample-count="submission.sampleCount"
+              :contest-slug="contestName!"
+              :submission-id="submission.id"
             />
           </v-col>
           <v-col v-if="submission.compileError" cols="12" xl="8">

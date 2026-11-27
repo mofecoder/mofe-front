@@ -7,7 +7,15 @@ import type { TaskDetail } from '~/types/task'
 const props = defineProps<{
   contestSlug: string
   problem: ProblemDetail | TaskDetail
+  // デバッグ提出ができる人（問題の writer、tester、コンテスト管理者）か
+  canDebug?: boolean
 }>()
+
+const config = useRuntimeConfig()
+const showDebug = computed(
+  () => props.canDebug === true && config.public.debugSubmission === true
+)
+const debug = ref(false)
 
 const router = useRouter()
 const tasksRepo = tasksApi()
@@ -78,12 +86,18 @@ async function submit() {
   try {
     await tasksRepo.submit(
       { contestSlug: props.contestSlug, taskSlug: props.problem.slug },
-      { lang: language.value!.innerName, source: sourceCode }
+      {
+        lang: language.value!.innerName,
+        source: sourceCode,
+        debug: showDebug.value && debug.value
+      }
     )
     await router.push(`/contests/${props.contestSlug}/submissions/me`)
   } catch (err) {
     if (getErrorStatus(err) === 425) {
       error.value = getErrorMessage(err, '提出制限により提出できません。')
+    } else if (getErrorStatus(err) === 403) {
+      error.value = getErrorMessage(err, '提出できません。')
     } else {
       alert(`提出に失敗しました。`)
       console.error(err)
@@ -128,6 +142,13 @@ async function submit() {
     <CodeEditor v-model="source" class="submit__editor" :language="language" />
   </ClientOnly>
   <v-file-input label="ソースファイルを選択" @change="onFileInputChange" />
+  <v-checkbox
+    v-if="showDebug"
+    v-model="debug"
+    label="デバッグ提出（各テストケースの出力を3日間保存）"
+    density="compact"
+    hide-details
+  />
   <v-btn
     color="primary"
     class="mt-2"
