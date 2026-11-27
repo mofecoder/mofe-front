@@ -160,8 +160,8 @@ function describe(s: TestcaseOutputStream): string {
             <v-btn
               v-if="result.outputs"
               variant="tonal"
+              size="small"
               density="comfortable"
-              :prepend-icon="opened.has(result.id) ? 'mdi-eye-off' : 'mdi-eye'"
               @click="toggle(result)"
             >
               {{ opened.has(result.id) ? '閉じる' : '表示' }}
@@ -170,6 +170,8 @@ function describe(s: TestcaseOutputStream): string {
         </tr>
         <tr v-if="result.outputs && opened.has(result.id)">
           <td :colspan="columnCount" class="outputs">
+            <!-- 幅 0・最小幅 100% にして、長い出力で表の幅が広がらないようにする -->
+            <div class="outputs__inner">
             <v-alert
               v-if="result.outputs.expired"
               type="info"
@@ -233,6 +235,7 @@ function describe(s: TestcaseOutputStream): string {
                 ><code v-text="texts.get(key(result.id, s.stream)) || '（空）'" /></pre>
               </div>
             </template>
+            </div>
           </td>
         </tr>
       </template>
@@ -269,12 +272,18 @@ function describe(s: TestcaseOutputStream): string {
 .outputs {
   padding-top: 0.5rem !important;
   padding-bottom: 0.5rem !important;
+
+  &__inner {
+    width: 0;
+    min-width: 100%;
+  }
 }
 .output {
   margin-bottom: 0.75rem;
 
   &__head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }
