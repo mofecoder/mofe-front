@@ -23,7 +23,7 @@ const tasksRepo = tasksApi()
 const submitted = ref(false)
 const sourceFileText = ref<string | null>(null)
 const source = ref('')
-const { activeLanguages, findLanguage } = useLanguages()
+const { activeLanguages, languages, findCurrentLanguage } = useLanguages()
 const language = ref<Language | null>(null)
 const error = ref<string | null>(null)
 
@@ -34,15 +34,46 @@ const selectableLanguages = computed(() =>
   }))
 )
 
-// 前回の言語を選ぶ。localStorage に旧 innerName（cpp23_gcc:12.2.0 など）が
-// 残っていれば、その alias を持つ今の言語にする
+// 旧ジャッジの言語（S8b）は出力を保存しないので、デバッグ提出できない
+const debugDisabled = computed(() => language.value?.legacy === true)
+
+// 前回の言語を選ぶ（S8b）。
+// 1. submitLang（このフォームで選んだ key。【旧】も含む）がそのまま選べればそれ
+// 2. submitLang か、今までの lang（旧 innerName の cpp23_gcc:12.2.0 など）を、旧ジャッジの
+//    項目を除いて key か alias で引き、その新しい言語（本人が【旧】を選んだときだけ【旧】になる）
+// 3. lang がそのまま選べればそれ（新しい言語を出さないあいだの旧ジャッジの項目）
+// 4. 新しい言語を選んでいたが今は出していないとき（ロールバック）は、その旧ジャッジの項目
+// 5. 一覧の先頭
+function initialLanguage(list: Language[]): Language {
+  const submitLang = localStorage.getItem('submitLang')
+  const lang = localStorage.getItem('lang')
+  const active = (l: Language | undefined) => (l?.active ? l : undefined)
+  const byKey = (key: string | null) =>
+    key ? active(languages.value.find((l) => l.key === key)) : undefined
+  const current = (key: string | null) =>
+    key ? active(findCurrentLanguage(key)) : undefined
+  const legacyOf = (key: string | null) =>
+    key
+      ? findCurrentLanguage(key)
+          ?.aliases.map((a) => byKey(a.lang))
+          .find((l) => l?.legacy)
+      : undefined
+  return (
+    byKey(submitLang) ??
+    current(submitLang) ??
+    current(lang) ??
+    byKey(lang) ??
+    legacyOf(submitLang) ??
+    list[0]!
+  )
+}
+
 onMounted(() => {
   watch(
     activeLanguages,
     (list) => {
       if (language.value || list.length === 0) return
-      const local = findLanguage(localStorage.getItem('lang') ?? '')?.language
-      language.value = local?.active ? local : list[0]!
+      language.value = initialLanguage(list)
     },
     { immediate: true }
   )
@@ -89,7 +120,7 @@ async function submit() {
     return
   }
   if (import.meta.client) {
-    localStorage.setItem('lang', language.value!.key)
+    localStorage.setItem('submitLang', language.value!.key)
   }
   submitted.value = true
   try {
@@ -98,7 +129,7 @@ async function submit() {
       {
         lang: language.value!.key,
         source: sourceCode,
-        debug: showDebug.value && debug.value
+        debug: showDebug.value && !debugDisabled.value && debug.value
       }
     )
     await router.push(`/contests/${props.contestSlug}/submissions/me`)
@@ -158,7 +189,12 @@ async function submit() {
     v-model="debug"
     label="デバッグ提出（各テストケースの出力を3日間保存）"
     density="compact"
-    hide-details
+    :disabled="debugDisabled"
+    :hint="
+      debugDisabled ? '旧ジャッジの言語ではデバッグ提出できません。' : undefined
+    "
+    :persistent-hint="debugDisabled"
+    :hide-details="!debugDisabled"
   />
   <v-btn
     color="primary"

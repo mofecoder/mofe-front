@@ -13,6 +13,9 @@ export interface Language {
   mime: string
   // false は過去の提出の表示だけに使う旧言語
   active: boolean
+  // 旧ジャッジが判定する言語（新旧のジャッジの並行運用のあいだだけある。S8b）。
+  // コマンドとライブラリは無く、デバッグ提出はできない
+  legacy: boolean
   libraries: string
   aliases: LanguageAlias[]
   compileCommand: string | null
