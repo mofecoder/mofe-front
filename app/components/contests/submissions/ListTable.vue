@@ -65,11 +65,11 @@ const headers = computed(() => {
   return ret
 })
 
-const { $getLanguageName } = useNuxtApp()
+const { findLanguage } = useLanguages()
 
 const getLanguageName = (lang: string) => {
-  const name = $getLanguageName(lang)?.name
-  if (!name) return ''
+  const name = findLanguage(lang)?.name
+  if (!name) return lang
   return /^(.+?)(?: \(.+?\))?$/.exec(name)![1]
 }
 

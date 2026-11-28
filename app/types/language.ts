@@ -1,9 +1,20 @@
+// GET /api/languages の要素（元は judge の languages.toml。S8）
+export interface LanguageAlias {
+  // 過去の提出の lang の値（例: cpp23_gcc:12.2.0）
+  lang: string
+  // そのときの表示名
+  name: string
+}
+
 export interface Language {
-  innerName: string
+  // 提出のときに送る lang（例: cpp23）
+  key: string
   name: string
   mime: string
-  isOutdated?: true
-  libraries?: string | null
-  compilationCommand?: string
-  runCommand?: string
+  // false は過去の提出の表示だけに使う旧言語
+  active: boolean
+  libraries: string
+  aliases: LanguageAlias[]
+  compileCommand: string | null
+  runCommand: string | null
 }

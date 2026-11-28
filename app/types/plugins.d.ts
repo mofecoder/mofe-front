@@ -1,5 +1,3 @@
-import type { Language } from '~/types/language'
-
 interface Utils {
   escapeHtml(s: string): string
 }
@@ -12,6 +10,5 @@ interface MarkdownIt {
 declare module 'vue/types/vue' {
   interface Vue {
     readonly $md: MarkdownIt
-    readonly $getLanguage: (lang: string) => Language | null
   }
 }

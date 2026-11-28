@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import languages from '~/constants/languages'
 import type { TaskDetail } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 import { useUserStore } from '~/store/user'
@@ -10,17 +9,6 @@ const props = defineProps<{
   problem: ProblemDetail | TaskDetail
   isWriter?: boolean
 }>()
-
-const language = ref(languages[0])
-
-onMounted(() => {
-  if (import.meta.client) {
-    language.value =
-      languages.filter(
-        (lang) => localStorage.getItem('lang') === lang.innerName
-      )[0] || languages[0]
-  }
-})
 
 const timeLimit = computed(() => {
   const limit = props.problem.executionTimeLimit

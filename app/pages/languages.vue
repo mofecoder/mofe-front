@@ -1,28 +1,35 @@
 <script setup lang="ts">
-import languagesRaw from '~/constants/languages'
-
 useHead({
   title: '提出できる言語についての情報'
 })
 
-const languages = languagesRaw.filter((lang) => !lang.isOutdated)
+const { activeLanguages: languages, findLanguage } = useLanguages()
 
+// ?lang= は key か、過去の lang（alias）
 const getIndex = () => {
-  const index = languages.findIndex(
-    (lang) => lang.innerName === route.query.lang
-  )
+  const lang = route.query.lang
+  if (typeof lang !== 'string') return null
+  const key = findLanguage(lang)?.language.key
+  const index = languages.value.findIndex((l) => l.key === key)
   return index === -1 ? null : index
 }
 const route = useRoute()
-const selected = ref<number | null>()
 
+// 開くパネル。一覧は非同期に取るので、watch ではなく描画のときに ?lang= から計算する
+// （SSR で一覧が届く前に決めると、クライアントと食い違う）。開閉したらその値を使う
+const opened = ref<number | null | undefined>(undefined)
 watch(
   () => route.query.lang,
   () => {
-    selected.value = getIndex()
-  },
-  { immediate: true }
+    opened.value = undefined
+  }
 )
+const selected = computed({
+  get: () => (opened.value === undefined ? getIndex() : opened.value),
+  set: (v) => {
+    opened.value = v ?? null
+  }
+})
 </script>
 
 <template>
@@ -31,11 +38,13 @@ watch(
     <v-expansion-panels v-model="selected">
       <v-expansion-panel
         v-for="lang in languages"
-        :key="lang.innerName"
+        :key="lang.key"
         :title="lang.name"
       >
         <template #text>
-          <p>コンパイルコマンド：<code v-text="lang.compilationCommand" /></p>
+          <p v-if="lang.compileCommand">
+            コンパイルコマンド：<code v-text="lang.compileCommand" />
+          </p>
           <p>実行コマンド：<code v-text="lang.runCommand" /></p>
           <p v-if="lang.libraries">
             ライブラリ：<span v-html="lang.libraries" />

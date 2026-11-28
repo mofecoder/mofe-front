@@ -56,10 +56,10 @@ if (error.value) {
   source.value = submission.value!.source
 }
 
-const { $getLanguageName } = useNuxtApp()
+const { findLanguage } = useLanguages()
 const language = computed(() => {
   if (!submission.value) return undefined
-  return $getLanguageName(submission.value.lang)
+  return findLanguage(submission.value.lang)
 })
 
 const autoHeight = ref(false)
@@ -185,7 +185,7 @@ const togglePublished = async () => {
                 </tr>
                 <tr>
                   <th>言語</th>
-                  <td v-text="language?.name" />
+                  <td v-text="language?.name ?? submission.lang" />
                 </tr>
                 <tr>
                   <th>得点</th>

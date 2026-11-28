@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import languages from '~/constants/languages'
 import { tasksApi } from '~/utils/apis'
 import type { ProblemDetail } from '~/types/problems'
 import type { TaskDetail } from '~/types/task'
+import type { Language } from '~/types/language'
 
 const props = defineProps<{
   contestSlug: string
@@ -23,20 +23,29 @@ const tasksRepo = tasksApi()
 const submitted = ref(false)
 const sourceFileText = ref<string | null>(null)
 const source = ref('')
-const language = ref(languages[0])
+const { activeLanguages, findLanguage } = useLanguages()
+const language = ref<Language | null>(null)
 const error = ref<string | null>(null)
 
-const selectableLanguages = languages
-  .filter((lang) => !lang.isOutdated)
-  .map((lang) => ({
+const selectableLanguages = computed(() =>
+  activeLanguages.value.map((lang) => ({
     title: lang.name,
     value: lang
   }))
+)
 
+// 前回の言語を選ぶ。localStorage に旧 innerName（cpp23_gcc:12.2.0 など）が
+// 残っていれば、その alias を持つ今の言語にする
 onMounted(() => {
-  const localLang = localStorage.getItem('lang')
-  const found = selectableLanguages.find((x) => x.value.innerName === localLang)
-  if (found) language.value = found.value
+  watch(
+    activeLanguages,
+    (list) => {
+      if (language.value || list.length === 0) return
+      const local = findLanguage(localStorage.getItem('lang') ?? '')?.language
+      language.value = local?.active ? local : list[0]!
+    },
+    { immediate: true }
+  )
 })
 
 function langFilter(value: string, queryText: string) {
@@ -80,14 +89,14 @@ async function submit() {
     return
   }
   if (import.meta.client) {
-    localStorage.setItem('lang', language.value!.innerName)
+    localStorage.setItem('lang', language.value!.key)
   }
   submitted.value = true
   try {
     await tasksRepo.submit(
       { contestSlug: props.contestSlug, taskSlug: props.problem.slug },
       {
-        lang: language.value!.innerName,
+        lang: language.value!.key,
         source: sourceCode,
         debug: showDebug.value && debug.value
       }
@@ -98,6 +107,8 @@ async function submit() {
       error.value = getErrorMessage(err, '提出制限により提出できません。')
     } else if (getErrorStatus(err) === 403) {
       error.value = getErrorMessage(err, '提出できません。')
+    } else if (getErrorStatus(err) === 422) {
+      error.value = getErrorMessage(err, 'この言語では提出できません。')
     } else {
       alert(`提出に失敗しました。`)
       console.error(err)
@@ -133,7 +144,7 @@ async function submit() {
           v-bind="p"
           variant="text"
           target="_blank"
-          :to="`/languages?lang=${language.innerName}`"
+          :to="`/languages?lang=${language.key}`"
         />
       </template>
     </v-tooltip>

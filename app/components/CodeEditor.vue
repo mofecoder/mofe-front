@@ -9,7 +9,8 @@ const props = defineProps<{
   modelValue: string
   readOnly?: boolean
   autoHeight?: boolean
-  language?: Language
+  // エディタの mode に使う
+  language?: Pick<Language, 'mime'>
 }>()
 const emits = defineEmits<{
   'update:modelValue': [value: string]
