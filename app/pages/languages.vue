@@ -42,9 +42,7 @@ const selected = computed({
         :title="lang.name"
       >
         <template #text>
-          <p v-if="lang.legacy">
-            旧ジャッジで判定します（コンパイラなどは以前のままです）。
-          </p>
+          <p v-if="lang.legacy">旧ジャッジで判定します。</p>
           <p v-if="lang.compileCommand">
             コンパイルコマンド：<code v-text="lang.compileCommand" />
           </p>
