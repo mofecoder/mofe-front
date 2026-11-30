@@ -8,7 +8,7 @@ const props = defineProps<{
   isTeamRegistration: boolean
 }>()
 // defineModel が生成する prop に既定値は不要（ルール側が対応していないための誤検知）
-// eslint-disable-next-line vue/require-default-prop
+
 const opened = defineModel<string[]>('opened')
 const dayjs = useDayjs()
 
@@ -49,7 +49,10 @@ const tasks = computed(() => {
 </script>
 
 <template>
-  <v-list v-model:opened="opened" color="primary">
+  <v-list
+    v-model:opened="opened"
+    color="primary"
+  >
     <v-list-item
       :to="`/contests/${contestName}`"
       exact
@@ -68,7 +71,11 @@ const tasks = computed(() => {
       value="Problems"
     >
       <template #activator="{ props: p }">
-        <v-list-item v-bind="p" prepend-icon="mdi-magnify" title="問題一覧" />
+        <v-list-item
+          v-bind="p"
+          prepend-icon="mdi-magnify"
+          title="問題一覧"
+        />
       </template>
       <v-list-item
         v-for="task in tasks"
@@ -90,15 +97,22 @@ const tasks = computed(() => {
       prepend-icon="mdi-comment-question-outline"
       title="質問"
     >
-      <template v-if="unreadClarifications" #append>
-        <v-badge color="primary" inline :content="unreadClarifications" />
+      <template
+        v-if="unreadClarifications"
+        #append
+      >
+        <v-badge
+          color="primary"
+          inline
+          :content="unreadClarifications"
+        />
       </template>
     </v-list-item>
     <v-list-item
       :to="`/contests/${contestName}/submissions`"
       :disabled="
         !contest ||
-        (!afterContest && !contest.isWriterOrTester && !contest.isAdmin)
+          (!afterContest && !contest.isWriterOrTester && !contest.isAdmin)
       "
       prepend-icon="mdi-list-status"
       title="すべての提出"

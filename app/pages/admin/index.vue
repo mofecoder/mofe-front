@@ -26,11 +26,6 @@ const ratingStatus = ref<RatingUpdateStatus | null>(null)
 const requesting = ref(false)
 const ratingError = ref<string | null>(null)
 
-const ratingProgress = computed(() => {
-  const s = ratingStatus.value
-  return s && s.total > 0 ? (s.current / s.total) * 100 : 0
-})
-
 let timer: ReturnType<typeof setTimeout> | null = null
 function stopPolling() {
   if (timer) clearTimeout(timer)
@@ -49,7 +44,6 @@ function poll() {
 }
 onBeforeUnmount(stopPolling)
 
-// 今の進捗を取り、実行中ならポーリングを始める
 async function refreshRatingStatus() {
   try {
     ratingStatus.value = await adminRepo.ratingUpdateStatus()
@@ -58,7 +52,6 @@ async function refreshRatingStatus() {
     ratingError.value = getErrorMessage(e, '進捗を取得できませんでした。')
   }
 }
-// リロードや別タブで実行中のときも、進捗を出してボタンを押せなくする
 onMounted(refreshRatingStatus)
 
 const updateRating = async () => {
@@ -126,15 +119,15 @@ const updateRating = async () => {
           >
             レーティング更新
           </v-btn>
-          <v-progress-linear
+          <v-progress
             v-if="ratingStatus?.running"
             class="mt-2"
             color="orange"
-            height="20"
-            :model-value="ratingProgress"
-          >
-            {{ ratingStatus.current }} / {{ ratingStatus.total }}
-          </v-progress-linear>
+            label="レーティング更新中……"
+            value-format="[value] / [max] ([percent] %)"
+            :max="ratingStatus.total"
+            :model-value="ratingStatus.current"
+          />
           <p
             v-else-if="ratingStatus?.finishedAt"
             class="mt-2 text-body-2 text-medium-emphasis"
