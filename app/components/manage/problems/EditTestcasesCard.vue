@@ -333,13 +333,13 @@ const addSetMultiple = async () => {
                     {{ set.isSample ? 'Yes' : 'No' }}
                   </td>
                   <td>
-                    <v-btn
+                    <v-icon-btn
                       icon="mdi-pencil"
                       size="small"
                       variant="text"
                       @click="editSet(set.id)"
                     />
-                    <v-btn
+                    <v-icon-btn
                       v-if="!['all', 'sample'].includes(set.name)"
                       icon="mdi-delete"
                       size="small"
@@ -435,17 +435,15 @@ const addSetMultiple = async () => {
                     />
                   </td>
                   <td>
-                    <v-btn
+                    <v-icon-btn
                       icon="mdi-pencil"
-                      density="compact"
                       :disabled="testcaseLoading"
                       variant="text"
                       size="small"
                       @click="viewTestcase(testcase.id)"
                     />
-                    <v-btn
+                    <v-icon-btn
                       icon="mdi-delete"
-                      density="compact"
                       :disabled="testcaseLoading"
                       variant="text"
                       size="small"

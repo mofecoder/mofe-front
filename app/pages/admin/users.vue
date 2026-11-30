@@ -62,9 +62,8 @@ const search = ref('')
       <template #item.role="{ item }">
         <template v-if="item.role === 'member'">
           member
-          <v-btn
+          <v-icon-btn
             size="small"
-            density="compact"
             icon="mdi-arrow-up-circle"
             variant="text"
             @click="update(item.id, 'writer')"
@@ -72,9 +71,8 @@ const search = ref('')
         </template>
         <template v-else-if="item.role === 'writer'">
           writer
-          <v-btn
+          <v-icon-btn
             size="small"
-            density="compact"
             icon="mdi-arrow-down-circle"
             variant="text"
             @click="update(item.id, 'member')"

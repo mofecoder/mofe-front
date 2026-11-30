@@ -231,7 +231,6 @@ function describe(s: TestcaseOutputStream): string {
                 :active="opened.has(row.result.id)"
                 variant="flat"
                 size="small"
-                density="comfortable"
                 icon="mdi-eye-off-outline"
                 active-icon="mdi-eye-outline"
                 @click="toggle(row.result)"

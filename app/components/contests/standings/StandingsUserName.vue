@@ -9,13 +9,12 @@
         location="bottom"
       >
         <template #activator="{ props }">
-          <v-btn
+          <v-icon-btn
             color="secondary"
             v-bind="props"
             icon="mdi-account-group"
             size="small"
             variant="text"
-            density="compact"
           />
         </template>
       </v-tooltip>

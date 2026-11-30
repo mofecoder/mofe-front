@@ -79,12 +79,11 @@ const items = computed(() => {
               density="comfortable"
               :to="`/contests/${contestSlug}/tasks/${item.slug}`"
             />
-            <v-btn
+            <v-icon-btn
               v-if="showEdit"
               icon="mdi-pencil"
               variant="text"
               size="small"
-              density="comfortable"
               @click="emits('edit', item.id)"
             />
           </td>

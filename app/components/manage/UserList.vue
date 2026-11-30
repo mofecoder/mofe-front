@@ -72,9 +72,8 @@ const onPaste = (event: ClipboardEvent) => {
           {{ user }}
           <template #prepend>
             <v-list-item-action start>
-              <v-btn
+              <v-icon-btn
                 icon="mdi-close"
-                density="compact"
                 size="small"
                 variant="text"
                 @click="$emit('remove', user)"
