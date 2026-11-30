@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { RatingUpdateStatus } from '~/types/adminUser'
 import { adminApi, manageContestsApi, manageProblemsApi } from '~/utils/apis'
 
 definePageMeta({
@@ -19,19 +20,62 @@ const { data: contests } = await useAsyncData('manage:contests', () =>
 const { data: problems } = await useAsyncData('manage:unset-problems', () =>
   manageProblemsRepo.unsetProblems()
 )
-const status = ref<[number, number] | null>(null)
+
+// レーティング更新の進捗。更新はサーバーで進むので、実行中はポーリングで取り直す
+const ratingStatus = ref<RatingUpdateStatus | null>(null)
+const requesting = ref(false)
+const ratingError = ref<string | null>(null)
+
+const ratingProgress = computed(() => {
+  const s = ratingStatus.value
+  return s && s.total > 0 ? (s.current / s.total) * 100 : 0
+})
+
+let timer: ReturnType<typeof setTimeout> | null = null
+function stopPolling() {
+  if (timer) clearTimeout(timer)
+  timer = null
+}
+function poll() {
+  stopPolling()
+  timer = setTimeout(async () => {
+    try {
+      ratingStatus.value = await adminRepo.ratingUpdateStatus()
+      if (ratingStatus.value.running) poll()
+    } catch (e) {
+      ratingError.value = getErrorMessage(e, '進捗を取得できませんでした。')
+    }
+  }, 2000)
+}
+onBeforeUnmount(stopPolling)
+
+// 今の進捗を取り、実行中ならポーリングを始める
+async function refreshRatingStatus() {
+  try {
+    ratingStatus.value = await adminRepo.ratingUpdateStatus()
+    if (ratingStatus.value.running) poll()
+  } catch (e) {
+    ratingError.value = getErrorMessage(e, '進捗を取得できませんでした。')
+  }
+}
+// リロードや別タブで実行中のときも、進捗を出してボタンを押せなくする
+onMounted(refreshRatingStatus)
 
 const updateRating = async () => {
-  const response = await adminRepo.updateRating()
-
-  const reader = response.pipeThrough(new TextDecoderStream()).getReader()
-
-  while (true) {
-    const { value, done } = await reader.read()
-
-    if (done) break
-    status.value = value.split(',').map(Number) as [number, number]
-    console.log(value)
+  requesting.value = true
+  ratingError.value = null
+  try {
+    ratingStatus.value = await adminRepo.updateRating()
+    poll()
+  } catch (e) {
+    // 409 は他の人が実行中なので、その進捗を追う
+    if (getErrorStatus(e) === 409) {
+      await refreshRatingStatus()
+    } else {
+      ratingError.value = getErrorMessage(e, 'レーティング更新を開始できませんでした。')
+    }
+  } finally {
+    requesting.value = false
   }
 }
 </script>
@@ -76,17 +120,34 @@ const updateRating = async () => {
             block
             variant="tonal"
             prepend-icon="mdi-autorenew"
-            :disabled="status != null && status[0] < status[1]"
+            :loading="requesting"
+            :disabled="requesting || ratingStatus?.running"
             @click="updateRating"
           >
             レーティング更新
           </v-btn>
           <v-progress-linear
-            v-if="status"
-            :model-value="status[0] / status[1]"
+            v-if="ratingStatus?.running"
+            class="mt-2"
+            color="orange"
+            height="20"
+            :model-value="ratingProgress"
           >
-            {{ status[0] }} / {{ status[1] }}
+            {{ ratingStatus.current }} / {{ ratingStatus.total }}
           </v-progress-linear>
+          <p
+            v-else-if="ratingStatus?.finishedAt"
+            class="mt-2 text-body-2 text-medium-emphasis"
+          >
+            更新完了 ({{ formatDate(ratingStatus.finishedAt) }}、{{ ratingStatus.total }} 人中 失敗 {{ ratingStatus.failed }} 件)
+          </p>
+          <v-alert
+            v-if="ratingError"
+            class="mt-2"
+            type="error"
+            density="compact"
+            :text="ratingError"
+          />
         </v-col>
         <v-col>
           <h2>問題（未所属）</h2>

@@ -1,4 +1,4 @@
-import type { User } from '~/types/adminUser'
+import type { RatingUpdateStatus, User } from '~/types/adminUser'
 
 export const adminApi = () => {
   const api = useNuxtApp().$api
@@ -6,11 +6,10 @@ export const adminApi = () => {
     users: () => api<User[]>('/users'),
     updateUserRole: (id: number, body: Pick<User, 'role'>) =>
       api<unknown>(`/users/${id}/update_admin`, { method: 'PATCH', body }),
-    // 進捗を "現在,全体" の形式で逐次返すストリーム
+    // 更新を開始する (更新中なら 409)。開始時点の進捗を返す
     updateRating: () =>
-      api<ReadableStream<Uint8Array>>('/users/update_rating', {
-        method: 'POST',
-        responseType: 'stream'
-      })
+      api<RatingUpdateStatus>('/users/update_rating', { method: 'POST' }),
+    ratingUpdateStatus: () =>
+      api<RatingUpdateStatus>('/users/update_rating')
   }
 }
