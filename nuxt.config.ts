@@ -31,6 +31,21 @@ const nuxtConfig = defineNuxtConfig({
     '@nuxt/eslint',
     'dayjs-nuxt'
   ],
+  eslint: {
+    config: {
+      // 整形は Prettier ではなく ESLint (stylistic) が行う
+      stylistic: {
+        indent: 2,
+        quotes: 'single',
+        semi: false,
+        commaDangle: 'never',
+        arrowParens: true,
+        braceStyle: '1tbs'
+      },
+      // stylistic を有効にすると nuxt.config のキーの並べ替えも有効になるので、差分を整形だけに絞るため無効にする
+      nuxt: { sortConfigKeys: false }
+    }
+  },
   vite: {
     ssr: {
       noExternal: ['vuetify']

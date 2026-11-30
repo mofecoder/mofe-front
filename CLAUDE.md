@@ -37,5 +37,6 @@ Nuxt 4 (`compatibilityVersion: 4`) + Vuetify 4 + Pinia。ソースは `app/` 配
 ## 規約
 
 - ESLint は flat config (`eslint.config.mjs`) + `@nuxt/eslint` (`.nuxt/eslint.config.mjs` を拡張するため、初回は `nuxt prepare` 等で `.nuxt` の生成が必要)。
+- 整形は ESLint (stylistic、設定は `nuxt.config.ts` の `eslint.config.stylistic`) が行う。エディタは ESLint の保存時 fix を使い、Prettier は使わない。
 - コミットメッセージ・コメントは日本語。
 - Docker ビルドも pnpm を使用 (`Dockerfile`、`--frozen-lockfile`)。
