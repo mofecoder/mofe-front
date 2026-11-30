@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { SubmissionResult } from '~/types/submissions'
 
-type ResultType = SubmissionResult | CodeTestStatus
+// SKIP: TLE ノックアウトで実行しなかったケース（ジャッジの結果ではない）
+type ResultType = SubmissionResult | CodeTestStatus | 'SKIP'
 
 const TOOLTIP_TEXT: Record<ResultType, string> = {
   AC: '正解 (Accepted)',
@@ -17,7 +18,8 @@ const TOOLTIP_TEXT: Record<ResultType, string> = {
   WJ: 'ジャッジ待ち (Waiting for Judging)',
   WR: 'リジャッジ待ち (Waiting for Rejudging)',
   CP: 'コンパイル中 (Compiling)',
-  WIP: ''
+  WIP: '',
+  SKIP: 'スキップ（TLE ノックアウトで実行しなかったケース）'
 }
 
 const LONG_TEXT: Record<ResultType, string> = {
@@ -34,7 +36,8 @@ const LONG_TEXT: Record<ResultType, string> = {
   WJ: 'ジャッジ待ち',
   WR: 'リジャッジ待ち',
   CP: 'コンパイル中',
-  WIP: '実行中'
+  WIP: '実行中',
+  SKIP: 'スキップ'
 }
 
 const icon = computed(
@@ -53,7 +56,8 @@ const icon = computed(
       WJ: '',
       WR: '',
       CP: '',
-      WIP: ''
+      WIP: '',
+      SKIP: 'mdi-skip-next'
     })[props.status]
 )
 const props = withDefaults(defineProps<{
@@ -77,6 +81,7 @@ const tooltipText = computed(() => {
 })
 
 const text = computed(() => {
+  if (props.status === 'SKIP') return LONG_TEXT.SKIP
   if (!props.judgeStatus) {
     return props.status
   }
@@ -151,6 +156,7 @@ $color-wa: #df8d00;
 $color-wj: #5b5b5b;
 $color-ie: #d13232;
 $color-ce: #a544ff;
+$color-skip: #9e9e9e;
 [class^='result'] {
   display: inline-block;
   border-radius: 4px;
@@ -207,5 +213,9 @@ $color-ce: #a544ff;
 .result-CP {
   border-color: $color-wj;
   color: $color-wj;
+}
+.result-SKIP {
+  border-color: $color-skip;
+  color: $color-skip;
 }
 </style>

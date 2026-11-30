@@ -46,6 +46,8 @@ export interface ProblemDetail {
   contest: Contest | null
   submissionLimit1: number | null
   submissionLimit2: number | null
+  // この問題で TLE ノックアウトを使えるか（既定は false）
+  tleKnockout: boolean
 }
 
 export type AggregateType = 'all' | 'sum' | 'max' | 'min'

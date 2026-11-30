@@ -86,7 +86,8 @@ const submissionsData = computed(() =>
     executionTime: item.executionTime,
     executionMemory: item.executionMemory,
     judgeStatus: item.judgeStatus,
-    debug: item.debug
+    debug: item.debug,
+    tleKnockout: item.tleKnockout
   }))
 )
 
@@ -203,16 +204,22 @@ const filterStatus = computed({
         :judge-status="submissionsData[index]!.judgeStatus"
         dense
       />
-      <v-chip
+      <v-icon
         v-if="submissionsData[index]!.debug"
         class="ml-1"
-        size="x-small"
+        size="small"
         color="deep-purple"
-        variant="tonal"
-        label
       >
-        デバッグ
-      </v-chip>
+        mdi-bug
+      </v-icon>
+      <v-icon
+        v-if="submissionsData[index]!.tleKnockout"
+        class="ml-1"
+        size="small"
+        color="orange"
+      >
+        mdi-timer-stop
+      </v-icon>
     </template>
     <template #item.action="{ index }">
       <v-btn

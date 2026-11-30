@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import checkersRaw from '~/constants/checkers'
 import { manageProblemsApi } from '~/utils/apis'
+import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
 
 const emits = defineEmits<{
   update: []
@@ -20,7 +21,7 @@ const props = defineProps<{
 }>()
 
 const manageProblemsRepo = manageProblemsApi()
-const { data: problem } = await useAsyncData(
+const { data: problem, refresh } = await useAsyncData(
   () => `manage:problem:${props.problemId}`,
   () => manageProblemsRepo.get(props.problemId)
 )
@@ -43,6 +44,33 @@ const submit = async () => {
   if (file.value) formData.append('file', file.value)
   await manageProblemsRepo.updateChecker(props.problemId, formData)
   emits('update')
+}
+
+// TLE ノックアウト（既定は無効）。警告を出すために、テストケースのタブと同じキーでセットを取る
+const { data: testcasesData } = await useAsyncData(
+  () => `manage:testcases:${props.problemId}`,
+  () => manageProblemsRepo.testcases(props.problemId)
+)
+const knockoutWarning = computed(
+  () =>
+    problem.value?.tleKnockout === true &&
+    (testcasesData.value?.testcaseSets ?? []).some(
+      (set) => set.aggregateType !== 'all'
+    )
+)
+const knockoutSaving = ref(false)
+
+const updateKnockout = async (value: boolean) => {
+  knockoutSaving.value = true
+  try {
+    await manageProblemsRepo.updateTleKnockout(props.problemId, value)
+    // キーが共通なので、ほかのタブの問題の情報も更新される
+    await refresh()
+  } catch (e) {
+    alert(getErrorMessage(e, 'TLE ノックアウトの設定を保存できませんでした。'))
+  } finally {
+    knockoutSaving.value = false
+  }
 }
 
 const download = async () => {
@@ -182,6 +210,35 @@ const download = async () => {
     >
       チェッカーファイルをダウンロード
     </v-btn>
+
+    <template v-if="problem">
+      <v-divider class="my-6" />
+      <h3 class="mb-2">
+        TLE ノックアウト
+      </h3>
+      <p class="text-body-medium mb-2">
+        ユーザが提出ごとに選択できます。
+        TLE が出た後は部分点の得られるテストケースだけを実行します。
+      </p>
+      <v-switch
+        :model-value="problem.tleKnockout === true"
+        label="TLE ノックアウトを有効化"
+        color="warning"
+        hide-details
+        :loading="knockoutSaving"
+        :disabled="knockoutSaving"
+        @update:model-value="updateKnockout($event === true)"
+      />
+      <v-alert
+        v-if="knockoutWarning"
+        class="mt-2"
+        type="warning"
+        variant="tonal"
+        density="compact"
+      >
+        {{ TLE_KNOCKOUT_WARNING }}
+      </v-alert>
+    </template>
   </v-container>
 </template>
 

@@ -32,6 +32,8 @@ export interface Submit {
   judgeStatus: { completed: number, all: number } | null
   // デバッグ提出（各テストケースの出力を3日間保存する提出）か
   debug: boolean
+  // TLE ノックアウト（TLE の後、部分点の得られるケースだけを実行する）の提出か
+  tleKnockout: boolean
 }
 
 // デバッグ提出で保存する出力のストリーム
@@ -75,7 +77,11 @@ export interface TestcaseSetResult {
   score: number
   point: number
   testcases: string[] | null
-  results: Record<'ac' | 'wa' | 'tle' | 'mle' | 'ole' | 'qle' | 're', number>
+  // skip: TLE ノックアウトで実行しなかったケース
+  results: Record<
+    'ac' | 'wa' | 'tle' | 'mle' | 'ole' | 'qle' | 're' | 'skip',
+    number
+  >
 }
 
 export interface SubmissionDetail extends Submit {
@@ -85,4 +91,6 @@ export interface SubmissionDetail extends Submit {
   permission: boolean
   testcaseResults: TestcaseResult[]
   testcaseSets: TestcaseSetResult[]
+  // TLE ノックアウトで実行しなかったケースの名前（名前を見られないときは空）
+  skippedTestcases?: string[]
 }

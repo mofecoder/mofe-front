@@ -5,7 +5,7 @@ const props = defineProps<{
   results: TestcaseSetResult[]
 }>()
 
-type Result = 'AC' | 'WA' | 'TLE' | 'MLE' | 'OLE' | 'RE'
+type Result = 'AC' | 'WA' | 'TLE' | 'MLE' | 'OLE' | 'RE' | 'QLE' | 'SKIP'
 
 const getResults = (results: TestcaseSetResult['results']) => {
   const res: [Result, number][] = []
@@ -16,7 +16,8 @@ const getResults = (results: TestcaseSetResult['results']) => {
     'mle',
     'ole',
     're',
-    'qle'
+    'qle',
+    'skip'
   ] as const) {
     if (status in results) {
       res.push([status.toUpperCase() as Result, results[status]])
@@ -24,10 +25,13 @@ const getResults = (results: TestcaseSetResult['results']) => {
   }
   return res
 }
-const getAcPercentage = (results: TestcaseSetResult['results']) => {
-  const ac = results.ac || 0
+// バーの割合。緑が AC、黄色が AC 以外の実行したケース、残り（灰色）が飛ばしたケース
+const getBar = (results: TestcaseSetResult['results']) => {
   const all = Object.values(results).reduce((a, b) => a + b, 0)
-  return (ac / all) * 100
+  if (all === 0) return { ac: 0, ran: 0 }
+  const ac = results.ac || 0
+  const skip = results.skip || 0
+  return { ac: (ac / all) * 100, ran: ((all - skip) / all) * 100 }
 }
 
 const showName = computed(() =>
@@ -105,7 +109,7 @@ const TESTCASE_SHOW_MAX = 10
                 "
                 class="testcases"
               >
-                {{ set.testcases.join(', ') }}
+                {{ set.testcases?.join(', ') }}
               </div>
             </div>
           </td>
@@ -129,9 +133,12 @@ const TESTCASE_SHOW_MAX = 10
             </div>
             <v-progress-linear
               class="mt-1 mb-2"
-              :model-value="getAcPercentage(set.results)"
+              :model-value="getBar(set.results).ac"
               color="green"
-              bg-color="yellow"
+              :buffer-value="getBar(set.results).ran"
+              buffer-color="yellow"
+              buffer-opacity="1"
+              bg-color="grey-lighten-1"
               bg-opacity="1"
             />
           </td>

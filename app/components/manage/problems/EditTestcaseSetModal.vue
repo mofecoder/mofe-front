@@ -3,6 +3,7 @@ import { VForm } from 'vuetify/components'
 import { manageProblemsApi } from '~/utils/apis'
 import AggregateTypes from '~/constants/aggregateTypes'
 import type { AggregateType } from '~/types/problems'
+import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
 
 const props = defineProps<{
   value: boolean
@@ -10,6 +11,8 @@ const props = defineProps<{
   problemId: number
   id: number | null
   testcaseSetNames: string[]
+  // 問題で TLE ノックアウトを使えるか
+  tleKnockout?: boolean
 }>()
 
 const manageProblemsRepo = manageProblemsApi()
@@ -75,6 +78,11 @@ const scoreHint = computed(() => {
   if (params.value.aggregateType === 'all') return ''
   return '表示のみで採点には影響しません'
 })
+
+// TLE ノックアウトを有効にしていて、集計が合計・最大・最小のときに警告する
+const knockoutWarning = computed(
+  () => props.tleKnockout === true && params.value.aggregateType !== 'all'
+)
 
 const check = (v: string) => {
   return (
@@ -148,6 +156,18 @@ const editing = computed(() => props.id !== null)
                   :hint="scoreHint"
                   persistent-hint
                 />
+              </v-col>
+              <v-col
+                v-if="knockoutWarning"
+                cols="12"
+              >
+                <v-alert
+                  type="warning"
+                  variant="tonal"
+                  density="compact"
+                >
+                  TLE ノックアウトを有効にしています。{{ TLE_KNOCKOUT_WARNING }}
+                </v-alert>
               </v-col>
             </v-row>
           </v-container>

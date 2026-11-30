@@ -225,18 +225,29 @@ const togglePublished = async () => {
                     />
                   </td>
                 </tr>
-                <tr v-if="submission.debug">
+                <tr v-if="submission.debug || submission.tleKnockout">
                   <th>種類</th>
-                  <td>
+                  <td class="d-flex ga-3 my-auto align-center">
                     <v-chip
+                      v-if="submission.debug"
                       size="small"
                       color="deep-purple"
                       variant="tonal"
+                      prepend-icon="mdi-bug"
                       label
                     >
                       デバッグ提出
                     </v-chip>
-                    <span class="text-caption ml-2">各テストケースの出力を3日間保存します</span>
+                    <v-chip
+                      v-if="submission.tleKnockout"
+                      size="small"
+                      color="orange"
+                      variant="tonal"
+                      prepend-icon="mdi-timer-stop"
+                      label
+                    >
+                      TLE ノックアウト
+                    </v-chip>
                   </td>
                 </tr>
                 <tr v-if="submission.executionTime != null">
@@ -272,6 +283,7 @@ const togglePublished = async () => {
             <ContestsSubmissionsTestcaseResultsTable
               :testcase-results="submission.testcaseResults"
               :sample-count="submission.sampleCount"
+              :skipped-testcases="submission.skippedTestcases ?? []"
               :contest-slug="contestName!"
               :submission-id="submission.id"
             />

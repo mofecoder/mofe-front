@@ -40,6 +40,12 @@ export const manageProblemsApi = () => {
       api<ProblemDetail>('/problems', { method: 'POST', body }),
     update: (id: number, body: { problem: ProblemParams }) =>
       api<ProblemDetail>(`/problems/${id}`, { method: 'PUT', body }),
+    // TLE ノックアウトの設定だけを変える
+    updateTleKnockout: (id: number, tleKnockout: boolean) =>
+      api<ProblemDetail>(`/problems/${id}`, {
+        method: 'PUT',
+        body: { problem: { tleKnockout } }
+      }),
 
     addTester: (id: number, body: { userName: string }) =>
       api<unknown>(`/problems/${id}/tester_relations`, { method: 'POST', body }),

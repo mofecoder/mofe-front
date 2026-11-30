@@ -4,6 +4,7 @@ import type { ProblemDetail } from '~/types/problems'
 import type { TaskDetail } from '~/types/task'
 import type { Language } from '~/types/language'
 import LanguageSelector from '~/components/contests/LanguageSelector.vue'
+import { TLE_KNOCKOUT_HINT, TLE_KNOCKOUT_LEGACY } from '~/constants/tleKnockout'
 
 const props = defineProps<{
   contestSlug: string
@@ -16,6 +17,10 @@ const showDebug = computed(
   () => props.canDebug === true
 )
 const debug = ref(false)
+const showKnockout = computed(
+  () => 'position' in props.problem && props.problem.tleKnockout === true
+)
+const tleKnockout = ref(false)
 
 const router = useRouter()
 const tasksRepo = tasksApi()
@@ -29,6 +34,8 @@ const file = ref<File>()
 const error = ref<string | null>(null)
 
 const debugDisabled = computed(() => language?.value?.legacy === true)
+// 旧ジャッジは列を読まないので、デバッグ提出と同じく旧ジャッジの言語では使えない
+const knockoutDisabled = debugDisabled
 
 // 前回の言語を選ぶ（S8b）。
 // 1. submitLang（このフォームで選んだ key。【旧】も含む）がそのまま選べればそれ
@@ -113,7 +120,9 @@ async function submit() {
       {
         lang: language.value!.key,
         source: sourceCode,
-        debug: showDebug.value && !debugDisabled.value && debug.value
+        debug: showDebug.value && !debugDisabled.value && debug.value,
+        tleKnockout:
+          showKnockout.value && !knockoutDisabled.value && tleKnockout.value
       }
     )
     await router.push(`/contests/${props.contestSlug}/submissions/me`)
@@ -170,6 +179,15 @@ async function submit() {
     "
     :persistent-hint="debugDisabled"
     :hide-details="!debugDisabled"
+  />
+  <v-checkbox
+    v-if="showKnockout"
+    v-model="tleKnockout"
+    label="TLE ノックアウト"
+    density="compact"
+    :disabled="knockoutDisabled"
+    :hint="knockoutDisabled ? TLE_KNOCKOUT_LEGACY : TLE_KNOCKOUT_HINT"
+    persistent-hint
   />
   <v-btn
     color="primary"

@@ -6,6 +6,7 @@ import {
 } from '~/utils/apis'
 import AggregateTypes from '~/constants/aggregateTypes'
 import type { Testcase, TestcaseSet } from '~/types/problems'
+import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
 
 const props = defineProps<{
   problemId: number
@@ -32,6 +33,18 @@ const { data, refresh: refreshTestcase } = await useAsyncData(
   () => `manage:testcases:${props.problemId}`,
   () => manageProblemsRepo.testcases(props.problemId)
 )
+// TLE ノックアウトの設定を見るために問題も取る（ジャッジのタブと同じキー）
+const { data: problem } = await useAsyncData(
+  () => `manage:problem:${props.problemId}`,
+  () => manageProblemsRepo.get(props.problemId)
+)
+// 明示的に有効にしていて、合計・最大・最小のセットがあるとき
+const knockoutWarning = computed(
+  () =>
+    problem.value?.tleKnockout === true &&
+    testcaseSets.value.some((set) => set.aggregateType !== 'all')
+)
+
 const testcases = computed(() => data.value?.testcases || [])
 const testcaseSets = computed<TestcaseSet[]>(
   () => data.value?.testcaseSets || []
@@ -267,6 +280,15 @@ const addSetMultiple = async () => {
         >
           <v-card-title>テストケースセット一覧</v-card-title>
           <v-card-text class="set-list">
+            <v-alert
+              v-if="knockoutWarning"
+              class="mb-2"
+              type="warning"
+              variant="tonal"
+              density="compact"
+            >
+              TLE ノックアウトを有効にしています。{{ TLE_KNOCKOUT_WARNING }}
+            </v-alert>
             <v-table v-if="testcaseSets">
               <thead>
                 <tr>
@@ -545,6 +567,7 @@ const addSetMultiple = async () => {
     :value="testcaseSetDialog"
     :problem-id="problemId"
     :testcase-set-names="testcaseSetNames"
+    :tle-knockout="problem?.tleKnockout === true"
     @save="saveSet"
     @close="closeSetModal"
   />

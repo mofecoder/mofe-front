@@ -12,6 +12,8 @@ const props = defineProps<{
   // デバッグ提出の出力を取るのに使う
   contestSlug?: string
   submissionId?: number
+  // TLE ノックアウトで実行しなかったケースの名前
+  skippedTestcases?: string[]
 }>()
 
 const isHidden = computed(() =>
@@ -27,6 +29,35 @@ const hasOutputs = computed(() =>
 const columnCount = computed(
   () => 4 + (isAdmin ? 1 : 0) + (hasOutputs.value ? 1 : 0)
 )
+
+type Row =
+  | { kind: 'result', result: TestcaseResult, index: number } |
+  { kind: 'skip', name: string }
+
+// 表の行。名前が見えているときだけ、飛ばしたケースを名前順に混ぜる。
+// 結果は backend が名前順に並べているので、その順のまま、間に飛ばしたケースを差し込む
+const rows = computed<Row[]>(() => {
+  const skipped = props.skippedTestcases ?? []
+  if (isHidden.value || skipped.length === 0) {
+    return props.testcaseResults.map((result, index) => ({
+      kind: 'result',
+      result,
+      index
+    }))
+  }
+
+  const names = [...skipped].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+  const merged: Row[] = []
+  let j = 0
+  props.testcaseResults.forEach((result, index) => {
+    while (j < names.length && names[j]! < result.testcaseName!) {
+      merged.push({ kind: 'skip', name: names[j++]! })
+    }
+    merged.push({ kind: 'result', result, index })
+  })
+  for (; j < names.length; j++) merged.push({ kind: 'skip', name: names[j]! })
+  return merged
+})
 
 const getTestcaseName = (index: number): string => {
   if (!isHidden.value) return props.testcaseResults[index].testcaseName!
@@ -151,14 +182,14 @@ function describe(s: TestcaseOutputStream): string {
     </thead>
     <tbody>
       <template
-        v-for="(result, i) in testcaseResults"
-        :key="`testcase-result-${result.id ?? i}`"
+        v-for="(row, i) in rows"
+        :key="row.kind === 'skip' ? `testcase-skip-${row.name}` : `testcase-result-${row.result.id ?? i}`"
       >
-        <tr>
-          <td v-text="getTestcaseName(i)" />
+        <tr v-if="row.kind === 'skip'">
+          <td v-text="row.name" />
           <td class="row-result">
             <ContestsSubmissionsResultChip
-              :status="result.status"
+              status="SKIP"
               dense
               no-min-width
             />
@@ -166,104 +197,130 @@ function describe(s: TestcaseOutputStream): string {
           <td
             v-if="isAdmin"
             class="row-score"
-          >
-            {{ result.score }}
-          </td>
+          />
           <td class="row-time">
-            {{ result.executionTime }} ms
+            -
           </td>
           <td class="row-memory">
-            {{ result.executionMemory || '---' }} KB
+            -
           </td>
           <td
             v-if="hasOutputs"
             class="row-outputs"
-          >
-            <v-btn
-              v-if="result.outputs"
-              variant="tonal"
-              size="small"
-              density="comfortable"
-              @click="toggle(result)"
+          />
+        </tr>
+        <template v-else>
+          <tr>
+            <td v-text="getTestcaseName(row.index)" />
+            <td class="row-result">
+              <ContestsSubmissionsResultChip
+                :status="row.result.status"
+                dense
+                no-min-width
+              />
+            </td>
+            <td
+              v-if="isAdmin"
+              class="row-score"
             >
-              {{ opened.has(result.id) ? '閉じる' : '表示' }}
-            </v-btn>
-          </td>
-        </tr>
-        <tr v-if="result.outputs && opened.has(result.id)">
-          <td
-            :colspan="columnCount"
-            class="outputs"
-          >
-            <!-- 幅 0・最小幅 100% にして、長い出力で表の幅が広がらないようにする -->
-            <div class="outputs__inner">
-              <v-alert
-                v-if="result.outputs.expired"
-                type="info"
+              {{ row.result.score }}
+            </td>
+            <td class="row-time">
+              {{ row.result.executionTime }} ms
+            </td>
+            <td class="row-memory">
+              {{ row.result.executionMemory || '---' }} KB
+            </td>
+            <td
+              v-if="hasOutputs"
+              class="row-outputs"
+            >
+              <v-btn
+                v-if="row.result.outputs"
                 variant="tonal"
-                density="compact"
-                class="my-2"
+                size="small"
+                density="comfortable"
+                @click="toggle(row.result)"
               >
-                保存期間（3日）を過ぎたため、出力は削除されました。
-              </v-alert>
-              <template v-else>
-                <div
-                  v-for="s in result.outputs.streams"
-                  :key="s.stream"
-                  class="output"
+                {{ opened.has(row.result.id) ? '閉じる' : '表示' }}
+              </v-btn>
+            </td>
+          </tr>
+          <tr v-if="row.result.outputs && opened.has(row.result.id)">
+            <td
+              :colspan="columnCount"
+              class="outputs"
+            >
+              <!-- 幅 0・最小幅 100% にして、長い出力で表の幅が広がらないようにする -->
+              <div class="outputs__inner">
+                <v-alert
+                  v-if="row.result.outputs.expired"
+                  type="info"
+                  variant="tonal"
+                  density="compact"
+                  class="my-2"
                 >
-                  <div class="output__head">
-                    <strong>{{ STREAM_LABELS[s.stream] }}</strong>
-                    <span class="output__size">{{ describe(s) }}</span>
-                    <v-chip
-                      v-if="s.truncated && s.error == null"
-                      size="x-small"
-                      color="warning"
+                  保存期間（3日）を過ぎたため、出力は削除されました。
+                </v-alert>
+                <template v-else>
+                  <div
+                    v-for="s in row.result.outputs.streams"
+                    :key="s.stream"
+                    class="output"
+                  >
+                    <div class="output__head">
+                      <strong>{{ STREAM_LABELS[s.stream] }}</strong>
+                      <span class="output__size">{{ describe(s) }}</span>
+                      <v-chip
+                        v-if="s.truncated && s.error == null"
+                        size="x-small"
+                        color="warning"
+                        variant="tonal"
+                        label
+                      >
+                        途中まで
+                      </v-chip>
+                      <v-spacer />
+                      <v-btn
+                        v-if="canFetch(row.result, s)"
+                        size="small"
+                        variant="text"
+                        prepend-icon="mdi-download"
+                        @click="download(row.result, s)"
+                      >
+                        ダウンロード
+                      </v-btn>
+                    </div>
+                    <v-alert
+                      v-if="s.error != null"
+                      type="warning"
                       variant="tonal"
-                      label
+                      density="compact"
                     >
-                      途中まで
-                    </v-chip>
-                    <v-spacer />
-                    <v-btn
-                      v-if="canFetch(result, s)"
-                      size="small"
-                      variant="text"
-                      prepend-icon="mdi-download"
-                      @click="download(result, s)"
+                      この出力は保存できませんでした。
+                    </v-alert>
+                    <v-alert
+                      v-else-if="failures.has(key(row.result.id, s.stream))"
+                      type="error"
+                      variant="tonal"
+                      density="compact"
                     >
-                      ダウンロード
-                    </v-btn>
+                      {{ failures.get(key(row.result.id, s.stream)) }}
+                    </v-alert>
+                    <v-progress-linear
+                      v-else-if="loading.has(key(row.result.id, s.stream))"
+                      indeterminate
+                    />
+                    <pre
+                      v-else-if="texts.has(key(row.result.id, s.stream))"
+                      class="output__body"
+                    ><code v-text="texts.get(key(row.result.id, s.stream)) || '（空）'" /></pre>
                   </div>
-                  <v-alert
-                    v-if="s.error != null"
-                    type="warning"
-                    variant="tonal"
-                    density="compact"
-                  >
-                    この出力は保存できませんでした。
-                  </v-alert>
-                  <v-alert
-                    v-else-if="failures.has(key(result.id, s.stream))"
-                    type="error"
-                    variant="tonal"
-                    density="compact"
-                  >
-                    {{ failures.get(key(result.id, s.stream)) }}
-                  </v-alert>
-                  <v-progress-linear
-                    v-else-if="loading.has(key(result.id, s.stream))"
-                    indeterminate
-                  />
-                  <pre
-                    v-else-if="texts.has(key(result.id, s.stream))"
-                    class="output__body"
-                  ><code v-text="texts.get(key(result.id, s.stream)) || '（空）'" /></pre>
-                </div>
-              </template>
-            </div>
-          </td>
-        </tr>
+                </template>
+              </div>
+            </td>
+          </tr>
+        </template>
       </template>
     </tbody>
   </v-table>
