@@ -16,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  reload: []
+  'reload': []
   'update:closedMode': [boolean]
   'update:teamMode': [boolean]
   'update:showTeamMembers': [boolean]
@@ -66,7 +66,11 @@ function updateSort(column: string | null) {
 </script>
 
 <template>
-  <v-sheet :loading="loading" variant="flat" theme="light">
+  <v-sheet
+    :loading="loading"
+    variant="flat"
+    theme="light"
+  >
     <h2>順位表</h2>
     <div class="standings my-2">
       <div class="mb-4">
@@ -114,9 +118,18 @@ function updateSort(column: string | null) {
         <table class="standings__table">
           <thead>
             <tr class="row-header">
-              <th class="col-rank" @click="updateSort(null)">順位</th>
-              <th class="col-username">ユーザ名</th>
-              <th class="col-result">得点</th>
+              <th
+                class="col-rank"
+                @click="updateSort(null)"
+              >
+                順位
+              </th>
+              <th class="col-username">
+                ユーザ名
+              </th>
+              <th class="col-result">
+                得点
+              </th>
               <th
                 v-for="problem in problems"
                 :key="problem.slug"
@@ -157,27 +170,43 @@ function updateSort(column: string | null) {
               class="row-user"
             >
               <td>{{ user.rank }}</td>
-              <th class="user-name" :class="user.user.open && 'open'">
+              <th
+                class="user-name"
+                :class="user.user.open && 'open'"
+              >
                 <ContestsStandingsUserName
                   :user="user.user"
                   :show-team-members="showTeamMembers"
                   :submissions="submissionsPath"
                 />
               </th>
-              <td v-if="mode === 'atcoder'" class="col-result">
+              <td
+                v-if="mode === 'atcoder'"
+                class="col-result"
+              >
                 <div class="score score--sum">
                   <span class="point">{{ user.result.score }}</span>
-                  <span v-if="user.result.penalty" class="penalty">
+                  <span
+                    v-if="user.result.penalty"
+                    class="penalty"
+                  >
                     ({{ user.result.penalty }})
                   </span>
                 </div>
-                <div class="time">{{ formatTime(user.result.time) }}</div>
+                <div class="time">
+                  {{ formatTime(user.result.time) }}
+                </div>
               </td>
-              <td v-else class="col-result">
+              <td
+                v-else
+                class="col-result"
+              >
                 <div class="score score--sum">
                   <span class="point">{{ user.result.score }}</span>
                 </div>
-                <div class="time">{{ user.result.time }}</div>
+                <div class="time">
+                  {{ user.result.time }}
+                </div>
               </td>
               <td
                 v-for="(problem, index) in user.problems"
@@ -203,17 +232,25 @@ function updateSort(column: string | null) {
                   <div
                     class="icpc-score"
                     :class="{
-                      solved: !!problem.score,
+                      'solved': !!problem.score,
                       'penalty-only': !problem.score && !!problem.penalty
                     }"
                   >
                     <div class="time">
                       {{ formatTime(problem.time) || '-' }}
                     </div>
-                    <div v-if="problem.penalty" class="penalty">
+                    <div
+                      v-if="problem.penalty"
+                      class="penalty"
+                    >
                       (+{{ problem.penalty }})
                     </div>
-                    <div v-else class="no-penalty">-</div>
+                    <div
+                      v-else
+                      class="no-penalty"
+                    >
+                      -
+                    </div>
                   </div>
                 </template>
               </td>
@@ -225,7 +262,10 @@ function updateSort(column: string | null) {
                 <span class="solved">正解者数</span>
                 <span class="tried"> / 提出者数</span>
               </td>
-              <td v-for="problem in problems" :key="`foot-${problem.slug}`">
+              <td
+                v-for="problem in problems"
+                :key="`foot-${problem.slug}`"
+              >
                 <span class="solved">{{ problem.solved }}</span>
                 <span class="tried"> / {{ problem.tried }}</span>
               </td>
@@ -234,7 +274,10 @@ function updateSort(column: string | null) {
               <td colspan="3">
                 <span class="head">最速正解者</span>
               </td>
-              <td v-for="problem in problems" :key="`foot-${problem.slug}`">
+              <td
+                v-for="problem in problems"
+                :key="`foot-${problem.slug}`"
+              >
                 <template v-if="problem.firstAccept">
                   <p class="user">
                     <ContestsStandingsUserName

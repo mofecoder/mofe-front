@@ -36,7 +36,11 @@ const signOut = async () => {
   <ClientOnly>
     <div class="d-md-none">
       <template v-if="user">
-        <v-btn variant="text" icon="mdi-account" to="/user" />
+        <v-btn
+          variant="text"
+          icon="mdi-account"
+          to="/user"
+        />
       </template>
       <template v-else>
         <v-btn
@@ -51,7 +55,10 @@ const signOut = async () => {
         />
       </template>
     </div>
-    <div v-if="user" class="d-none d-md-flex flex-column align-center">
+    <div
+      v-if="user"
+      class="d-none d-md-flex flex-column align-center"
+    >
       <v-overlay
         location-strategy="connected"
         scroll-strategy="reposition"
@@ -68,7 +75,11 @@ const signOut = async () => {
           </v-btn>
         </template>
         <v-sheet rounded>
-          <v-list density="compact" slim nav>
+          <v-list
+            density="compact"
+            slim
+            nav
+          >
             <v-list-item
               prepend-icon="mdi-account-edit"
               title="アカウント設定"
@@ -110,21 +121,31 @@ const signOut = async () => {
           </v-list>
         </v-sheet>
       </v-overlay>
-      <p v-if="role" class="text-body-small ma-0">({{ role }})</p>
+      <p
+        v-if="role"
+        class="text-body-small ma-0"
+      >
+        ({{ role }})
+      </p>
     </div>
-    <div v-else class="d-none d-md-flex align-center">
+    <div
+      v-else
+      class="d-none d-md-flex align-center"
+    >
       <v-btn
         :to="createLink('/auth/signup')"
         prepend-icon="mdi-account-plus"
         variant="text"
-        >新規登録</v-btn
       >
+        新規登録
+      </v-btn>
       <v-btn
         :to="createLink('/auth/signin')"
         variant="text"
         prepend-icon="mdi-login-variant"
-        >ログイン</v-btn
       >
+        ログイン
+      </v-btn>
     </div>
   </ClientOnly>
 </template>

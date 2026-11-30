@@ -3,12 +3,12 @@ import type { TaskDetail } from '~/types/task'
 export const tasksApi = () => {
   const api = useNuxtApp().$api
   return {
-    get: (p: { contestSlug: string; taskSlug: string }) =>
+    get: (p: { contestSlug: string, taskSlug: string }) =>
       api<TaskDetail>(`/contests/${p.contestSlug}/tasks/${p.taskSlug}`),
     // ソースコードはそのまま text/plain で送る
     submit: (
-      p: { contestSlug: string; taskSlug: string },
-      body: { lang: string; source: string; debug?: boolean }
+      p: { contestSlug: string, taskSlug: string },
+      body: { lang: string, source: string, debug?: boolean }
     ) =>
       api<unknown>(`/contests/${p.contestSlug}/tasks/${p.taskSlug}/submit`, {
         method: 'POST',

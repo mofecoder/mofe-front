@@ -17,7 +17,7 @@ export interface Upload {
 // ヘッダは $api のキー変換で壊れないよう { name, value } の配列で返ってくる
 export interface DirectUpload {
   url: string
-  headers: { name: string; value: string }[]
+  headers: { name: string, value: string }[]
 }
 
 export interface CreateUploadParams {

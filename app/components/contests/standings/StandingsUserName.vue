@@ -1,7 +1,13 @@
 <template>
   <div>
-    <div v-if="user.teamMember" class="team">
-      <v-tooltip :text="user.teamMember.join(', ')" location="bottom">
+    <div
+      v-if="user.teamMember"
+      class="team"
+    >
+      <v-tooltip
+        :text="user.teamMember.join(', ')"
+        location="bottom"
+      >
         <template #activator="{ props }">
           <v-btn
             color="secondary"

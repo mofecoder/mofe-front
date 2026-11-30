@@ -3,12 +3,20 @@ const title = 'MOFE'
 const dayjs = useDayjs()
 const year = dayjs().year()
 </script>
+
 <template>
   <v-app>
     <nuxt-loading-indicator />
-    <v-app-bar class="header" color="deep-orange-lighten-5">
+    <v-app-bar
+      class="header"
+      color="deep-orange-lighten-5"
+    >
       <template #prepend>
-        <v-btn :active="false" icon="mdi-home" to="/" />
+        <v-btn
+          :active="false"
+          icon="mdi-home"
+          to="/"
+        />
       </template>
       <template #title>
         {{ title }}
@@ -28,7 +36,9 @@ const year = dayjs().year()
       class="d-flex flex-column justify-center bg-grey-lighten-3"
       absolute
     >
-      <p class="mb-0 mr-3">Copyright 2020 - {{ year }} CafeCoder & MOFE</p>
+      <p class="mb-0 mr-3">
+        Copyright 2020 - {{ year }} CafeCoder & MOFE
+      </p>
       <NuxtLink to="/privacy_policy">プライバシーポリシー</NuxtLink>
     </v-footer>
   </v-app>

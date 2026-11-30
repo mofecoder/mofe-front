@@ -11,10 +11,19 @@ const format =
       <p>テストケースを zip 形式でアップロードすることができます。</p>
       <p>以下のフォーマットのZIPファイルをアップロードしてください。</p>
       <v-row class="justify-start">
-        <v-col cols="12" md="6">
-          <pre><code class="format" v-text="format" /></pre>
+        <v-col
+          cols="12"
+          md="6"
+        >
+          <pre><code
+class="format"
+                     v-text="format"
+          /></pre>
         </v-col>
-        <v-col cols="12" md="6">
+        <v-col
+          cols="12"
+          md="6"
+        >
           <p>
             ※ ZIPファイルとテストケースの名前は任意です。 input / output
             の同じファイル名のものが同一のテストケースとして扱われます。

@@ -18,7 +18,7 @@ const dayjs = useDayjs()
 
 const emits = defineEmits<{
   'update:modelValue': [value: [Dayjs, Dayjs]]
-  submit: [value: [Dayjs, Dayjs]]
+  'submit': [value: [Dayjs, Dayjs]]
 }>()
 
 const range = computed({
@@ -51,11 +51,18 @@ const submit = () => {
 </script>
 
 <template>
-  <v-card class="wrapper" :loading="loading">
+  <v-card
+    class="wrapper"
+    :loading="loading"
+  >
     <v-card-title>開催時間（日本時間）</v-card-title>
     <v-card-text>
       <v-container>
-        <v-form ref="form" :model-value="isOk" lazy-validation>
+        <v-form
+          ref="form"
+          :model-value="isOk"
+          lazy-validation
+        >
           <v-row cols="12">
             <vue-date-picker
               v-model="range"
@@ -70,8 +77,14 @@ const submit = () => {
             />
           </v-row>
           <v-row>
-            <v-col cols="12" class="py-0">
-              <span v-if="!isOk" class="text-red text--darken1">
+            <v-col
+              cols="12"
+              class="py-0"
+            >
+              <span
+                v-if="!isOk"
+                class="text-red text--darken1"
+              >
                 時刻の前後関係が一致していません
               </span>
             </v-col>

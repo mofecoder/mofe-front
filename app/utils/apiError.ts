@@ -1,7 +1,7 @@
 import type { ApiError } from '~/types/apiError'
 
 // FetchError と、useAsyncData の error (NuxtError) のどちらからも data / statusCode を読めるようにする
-type ErrorLike = { data?: unknown; statusCode?: number; status?: number }
+type ErrorLike = { data?: unknown, statusCode?: number, status?: number }
 
 function asErrorLike(e: unknown): ErrorLike | null {
   return e !== null && typeof e === 'object' ? (e as ErrorLike) : null

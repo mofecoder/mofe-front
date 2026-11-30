@@ -19,7 +19,7 @@ export type SubmissionResponse = {
   data: Submit[]
   meta: { pagination: Pagination }
 }
-export type FilterOptions = { task: string[]; user: string; status: string[] }
+export type FilterOptions = { task: string[], user: string, status: string[] }
 
 export type SubmissionsQuery = {
   page?: number
@@ -45,10 +45,10 @@ export function toSubmissionsQuery(q: SubmissionsQuery) {
   const task = q.filter?.task.filter((x) => x) ?? []
   const status = q.filter?.status.filter((x) => x) ?? []
   return {
-    page: q.page,
-    count: q.count,
-    sort: sort || undefined,
-    user: q.filter?.user || undefined,
+    'page': q.page,
+    'count': q.count,
+    'sort': sort || undefined,
+    'user': q.filter?.user || undefined,
     'task[]': task.length ? task : undefined,
     'status[]': status.length ? status : undefined
   }
@@ -71,19 +71,19 @@ export const contestsApi = () => {
 
     clarifications: (slug: string) =>
       api<Clarification[]>(`/contests/${slug}/clarifications`),
-    clarification: (p: { slug: string; id: number }) =>
+    clarification: (p: { slug: string, id: number }) =>
       api<Clarification>(`/contests/${p.slug}/clarifications/${p.id}`),
     createClarification: (
       slug: string,
-      body: { clarification: { task: string | null; question: string } }
+      body: { clarification: { task: string | null, question: string } }
     ) =>
       api<Clarification>(`/contests/${slug}/clarifications`, {
         method: 'POST',
         body
       }),
     updateClarification: (
-      p: { slug: string; id: number },
-      body: { answer: string; publish: boolean }
+      p: { slug: string, id: number },
+      body: { answer: string, publish: boolean }
     ) =>
       api<Clarification>(`/contests/${p.slug}/clarifications/${p.id}`, {
         method: 'PUT',
@@ -103,7 +103,7 @@ export const contestsApi = () => {
       api<SubmissionResponse>(`/contests/${slug}/submissions/team`, {
         query: toSubmissionsQuery(q)
       }),
-    submission: (p: { slug: string; id: number }) =>
+    submission: (p: { slug: string, id: number }) =>
       api<SubmissionDetail>(`/contests/${p.slug}/submissions/${p.id}`),
     // デバッグ提出で保存したテストケースの出力。text はそのまま表示、blob はダウンロード用
     submissionOutput: <T extends 'text' | 'blob'>(
@@ -119,7 +119,7 @@ export const contestsApi = () => {
         `/contests/${p.slug}/submissions/${p.id}/testcase_results/${p.testcaseResultId}/outputs/${p.stream}`,
         { responseType }
       ),
-    togglePublished: (p: { slug: string; id: number }) =>
+    togglePublished: (p: { slug: string, id: number }) =>
       api<{ public: boolean }>(
         `/contests/${p.slug}/submissions/${p.id}/toggle_published`,
         { method: 'PATCH' }
@@ -127,7 +127,7 @@ export const contestsApi = () => {
     rejudge: (slug: string, body: { submissionIds: number[] }) =>
       api<unknown>(`/contests/${slug}/rejudge`, { method: 'POST', body }),
 
-    register: (slug: string, body: { password?: string; open?: boolean }) =>
+    register: (slug: string, body: { password?: string, open?: boolean }) =>
       api<unknown>(`/contests/${slug}/registrations`, { method: 'POST', body }),
     teamRegister: (
       slug: string,

@@ -111,7 +111,10 @@ const submit = async () => {
     >
       {{ error }}
     </v-alert>
-    <v-card max-width="480px" class="mx-auto">
+    <v-card
+      max-width="480px"
+      class="mx-auto"
+    >
       <v-card-title>新規登録</v-card-title>
       <v-card-text>
         <v-form

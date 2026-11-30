@@ -33,7 +33,11 @@ const { user } = useUserStore()
 </script>
 
 <template>
-  <v-card class="mx-auto" max-width="1200px" :loading="!problem">
+  <v-card
+    class="mx-auto"
+    max-width="1200px"
+    :loading="!problem"
+  >
     <template v-if="problem">
       <v-card-title class="task-card-title">
         <h2 class="d-flex">
@@ -58,8 +62,9 @@ const { user } = useUserStore()
               density="comfortable"
               prepend-icon="mdi-account-multiple"
               :to="path"
-              >全員の提出</v-btn
             >
+              全員の提出
+            </v-btn>
             <v-btn
               v-if="isWriter"
               color="teal"
@@ -67,8 +72,9 @@ const { user } = useUserStore()
               density="comfortable"
               prepend-icon="mdi-account"
               :to="path + '&user=' + user!.name"
-              >自分の提出</v-btn
             >
+              自分の提出
+            </v-btn>
           </template>
         </div>
         <div class="d-flex flex-wrap">
@@ -99,7 +105,10 @@ const { user } = useUserStore()
               </v-chip>
             </template>
           </v-tooltip>
-          <v-tooltip location="bottom" :text="`メモリ制限 1024 MB`">
+          <v-tooltip
+            location="bottom"
+            :text="`メモリ制限 1024 MB`"
+          >
             <template #activator="{ props: p }">
               <v-chip
                 class="ml-3 p-tooltip"
@@ -155,11 +164,17 @@ const { user } = useUserStore()
       <v-card-text class="mt-3 task-card-text">
         <section>
           <h3>問題文</h3>
-          <MarkdownContent class="statement" :markdown="problem.statement" />
+          <MarkdownContent
+            class="statement"
+            :markdown="problem.statement"
+          />
         </section>
         <section>
           <h3>制約</h3>
-          <MarkdownContent class="statement" :markdown="problem.constraints" />
+          <MarkdownContent
+            class="statement"
+            :markdown="problem.constraints"
+          />
         </section>
         <section v-if="problem.partialScores !== null">
           <h3>部分点</h3>
@@ -170,11 +185,17 @@ const { user } = useUserStore()
         </section>
         <section>
           <h3>入力</h3>
-          <MarkdownContent class="statement" :markdown="problem.inputFormat" />
+          <MarkdownContent
+            class="statement"
+            :markdown="problem.inputFormat"
+          />
         </section>
         <section>
           <h3>出力</h3>
-          <MarkdownContent class="statement" :markdown="problem.outputFormat" />
+          <MarkdownContent
+            class="statement"
+            :markdown="problem.outputFormat"
+          />
         </section>
         <v-container class="pa-0">
           <v-row
@@ -183,36 +204,55 @@ const { user } = useUserStore()
             class="sample"
             tag="section"
           >
-            <v-col cols="12" xl="6" class="pb-0">
+            <v-col
+              cols="12"
+              xl="6"
+              class="pb-0"
+            >
               <div class="sample-head lb">
-                <div class="sample-head__title">入力例 {{ index + 1 }}</div>
+                <div class="sample-head__title">
+                  入力例 {{ index + 1 }}
+                </div>
                 <v-btn
                   color="blue"
                   variant="tonal"
                   size="small"
                   prepend-icon="mdi-content-copy"
                   @click="copy(sample.input)"
-                  >コピー</v-btn
                 >
+                  コピー
+                </v-btn>
               </div>
               <div class="statement">
-                <code class="sample__code" v-html="sample.input" />
+                <code
+                  class="sample__code"
+                  v-html="sample.input"
+                />
               </div>
             </v-col>
-            <v-col cols="12" xl="6">
+            <v-col
+              cols="12"
+              xl="6"
+            >
               <div class="sample-head">
-                <div class="sample-head__title">出力例 {{ index + 1 }}</div>
+                <div class="sample-head__title">
+                  出力例 {{ index + 1 }}
+                </div>
                 <v-btn
                   color="blue"
                   variant="tonal"
                   size="small"
                   prepend-icon="mdi-content-copy"
                   @click="copy(sample.output)"
-                  >コピー</v-btn
                 >
+                  コピー
+                </v-btn>
               </div>
               <div class="statement">
-                <code class="sample__code" v-html="sample.output" />
+                <code
+                  class="sample__code"
+                  v-html="sample.output"
+                />
               </div>
               <MarkdownContent
                 v-if="sample.explanation"

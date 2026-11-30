@@ -47,7 +47,10 @@ const { lgAndUp } = useDisplay()
       class="mb-6"
       closable
     >
-      <NuxtLink to="/user" class="text-decoration-none">ユーザページ</NuxtLink>
+      <NuxtLink
+        to="/user"
+        class="text-decoration-none"
+      >ユーザページ</NuxtLink>
       から AtCoder ID が登録可能です。ぜひご登録ください。
     </v-alert>
     <v-alert
@@ -66,10 +69,17 @@ const { lgAndUp } = useDisplay()
     <template v-if="!data" />
     <v-container v-else>
       <v-row>
-        <v-col cols="12" lg="6">
+        <v-col
+          cols="12"
+          lg="6"
+        >
           <v-card variant="outlined">
             <v-card-text>
-              <v-list v-if="data.creating" nav density="comfortable">
+              <v-list
+                v-if="data.creating"
+                nav
+                density="comfortable"
+              >
                 <v-list-subheader>作成中の問題</v-list-subheader>
                 <v-list-item
                   v-for="problem in data.creating"
@@ -90,14 +100,16 @@ const { lgAndUp } = useDisplay()
                     class="twitter-follow-button"
                     data-lang="ja"
                     data-show-count="true"
-                    >Follow @CafeCoder_</a
-                  >
+                  >Follow @CafeCoder_</a>
                 </div>
               </ClientOnly>
             </v-card-text>
           </v-card>
         </v-col>
-        <v-col cols="12" lg="6">
+        <v-col
+          cols="12"
+          lg="6"
+        >
           <template v-if="data.posts">
             <v-virtual-scroll
               v-if="lgAndUp"

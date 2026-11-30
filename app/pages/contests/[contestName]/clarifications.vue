@@ -48,10 +48,18 @@ const closeQuestion = () => {
 
 const user = useUserStore().user
 </script>
+
 <template>
-  <v-card :loading="!clarifications" flat density="comfortable">
+  <v-card
+    :loading="!clarifications"
+    flat
+    density="comfortable"
+  >
     <v-card-title>質問</v-card-title>
-    <v-card-text v-if="contest" class="text-black">
+    <v-card-text
+      v-if="contest"
+      class="text-black"
+    >
       <template v-if="clarifications && clarifications.length">
         <template v-for="clar in clarifications">
           <v-alert
@@ -62,7 +70,10 @@ const user = useUserStore().user
             type="warning"
             class="mb-6"
           >
-            <template v-if="clar.task" #title>
+            <template
+              v-if="clar.task"
+              #title
+            >
               <NuxtLink
                 v-if="clar.task"
                 :to="`/contests/${contestName}/tasks/${clar.task.slug}`"
@@ -91,8 +102,15 @@ const user = useUserStore().user
               </v-btn>
             </template>
           </v-alert>
-          <v-card v-else :key="`${clar.id}_c`" class="mb-6">
-            <template v-if="clar.task" #title>
+          <v-card
+            v-else
+            :key="`${clar.id}_c`"
+            class="mb-6"
+          >
+            <template
+              v-if="clar.task"
+              #title
+            >
               <NuxtLink
                 v-if="clar.task"
                 :to="`/contests/${contestName}/tasks/${clar.task.slug}`"
@@ -146,7 +164,10 @@ const user = useUserStore().user
                 </v-timeline-item>
               </v-timeline>
             </template>
-            <template v-if="clar.canAnswer" #actions>
+            <template
+              v-if="clar.canAnswer"
+              #actions
+            >
               <v-btn
                 v-if="clar.canAnswer"
                 variant="tonal"
@@ -155,13 +176,18 @@ const user = useUserStore().user
                   clar.answer != null ? 'mdi-comment-edit-outline' : 'mdi-reply'
                 "
                 @click="answer(clar.id)"
-                >{{ clar.answer != null ? '回答を編集' : '回答する' }}</v-btn
               >
+                {{ clar.answer != null ? '回答を編集' : '回答する' }}
+              </v-btn>
             </template>
           </v-card>
         </template>
       </template>
-      <v-alert v-else type="success" text="質問はありません" />
+      <v-alert
+        v-else
+        type="success"
+        text="質問はありません"
+      />
 
       <ContestsClarificationsQuestionModal
         :tasks="contest.tasks!"

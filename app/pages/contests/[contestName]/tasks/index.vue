@@ -19,11 +19,21 @@ const subtitle = (slug: string, diff: string) => {
 <template>
   <div>
     <template v-if="contest">
-      <v-alert v-if="!contest.tasks" type="warning">
+      <v-alert
+        v-if="!contest.tasks"
+        type="warning"
+      >
         問題はまだ公開されていません。
       </v-alert>
-      <v-container v-else class="pa-0" fluid>
-        <v-card max-width="600px" class="mx-auto">
+      <v-container
+        v-else
+        class="pa-0"
+        fluid
+      >
+        <v-card
+          max-width="600px"
+          class="mx-auto"
+        >
           <v-list rounded>
             <v-list-subheader>問題一覧</v-list-subheader>
             <v-list-item
@@ -68,6 +78,7 @@ const subtitle = (slug: string, diff: string) => {
   overflow: unset;
 }
 </style>
+
 <style>
 .v-list-item__content > * {
   flex: unset !important;

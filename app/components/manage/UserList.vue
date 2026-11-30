@@ -65,7 +65,10 @@ const onPaste = (event: ClipboardEvent) => {
         <slot name="subheader" />
       </v-list-subheader>
       <template v-if="users?.length">
-        <v-list-item v-for="user in users" :key="user">
+        <v-list-item
+          v-for="user in users"
+          :key="user"
+        >
           {{ user }}
           <template #prepend>
             <v-list-item-action start>
@@ -80,7 +83,10 @@ const onPaste = (event: ClipboardEvent) => {
           </template>
         </v-list-item>
       </template>
-      <v-list-item v-else disabled>
+      <v-list-item
+        v-else
+        disabled
+      >
         <slot name="emptyMessage" />
       </v-list-item>
     </v-list>
@@ -106,15 +112,21 @@ const onPaste = (event: ClipboardEvent) => {
         :loading="loading"
         :disabled="!adding"
         @click="add"
-        >追加</v-btn
       >
+        追加
+      </v-btn>
     </div>
     <div
       v-if="errorMessages.length"
       class="text-error text-caption mt-1"
       role="alert"
     >
-      <div v-for="(message, i) in errorMessages" :key="i">{{ message }}</div>
+      <div
+        v-for="(message, i) in errorMessages"
+        :key="i"
+      >
+        {{ message }}
+      </div>
     </div>
   </div>
 </template>

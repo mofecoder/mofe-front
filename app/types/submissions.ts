@@ -1,18 +1,18 @@
 import type { Task } from '~/types/task'
 
 type Result =
-  | 'WJ'
-  | 'AC'
-  | 'WA'
-  | 'TLE'
-  | 'RE'
-  | 'OLE'
-  | 'QLE'
-  | 'IE'
-  | 'CE'
-  | 'MLE'
-  | 'WR'
-  | 'CP'
+  | 'WJ' |
+  'AC' |
+  'WA' |
+  'TLE' |
+  'RE' |
+  'OLE' |
+  'QLE' |
+  'IE' |
+  'CE' |
+  'MLE' |
+  'WR' |
+  'CP'
 
 export type SubmissionResult = Result
 
@@ -29,17 +29,17 @@ export interface Submit {
   executionMemory: number | null
   point: number
   public: boolean
-  judgeStatus: { completed: number; all: number } | null
+  judgeStatus: { completed: number, all: number } | null
   // デバッグ提出（各テストケースの出力を3日間保存する提出）か
   debug: boolean
 }
 
 // デバッグ提出で保存する出力のストリーム
 export type OutputStream =
-  | 'user_stdout'
-  | 'user_stderr'
-  | 'checker_stdout'
-  | 'checker_stderr'
+  | 'user_stdout' |
+  'user_stderr' |
+  'checker_stdout' |
+  'checker_stderr'
 
 export interface TestcaseOutputStream {
   stream: OutputStream

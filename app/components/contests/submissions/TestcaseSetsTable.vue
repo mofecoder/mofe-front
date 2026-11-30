@@ -42,22 +42,41 @@ const TESTCASE_SHOW_MAX = 10
   <v-table class="testcase-set-table">
     <thead>
       <tr>
-        <th class="row-name">セット名</th>
-        <th class="row-score">得点 / 配点</th>
-        <th v-if="showName" rowspan="2" class="row-testcases">
+        <th class="row-name">
+          セット名
+        </th>
+        <th class="row-score">
+          得点 / 配点
+        </th>
+        <th
+          v-if="showName"
+          rowspan="2"
+          class="row-testcases"
+        >
           テストケース名
         </th>
       </tr>
       <tr>
-        <th colspan="2" class="row-status">結果</th>
+        <th
+          colspan="2"
+          class="row-status"
+        >
+          結果
+        </th>
       </tr>
     </thead>
     <tbody>
-      <template v-for="(set, i) in results" :key="`testcase-set-${i}`">
+      <template
+        v-for="(set, i) in results"
+        :key="`testcase-set-${i}`"
+      >
         <tr>
           <td>{{ set.name }}</td>
           <td>{{ set.point }} / {{ set.score }}</td>
-          <td v-if="showName" rowspan="2">
+          <td
+            v-if="showName"
+            rowspan="2"
+          >
             <div class="testcases-wrapper">
               <template v-if="set.testcases!.length > TESTCASE_SHOW_MAX">
                 <v-btn
@@ -82,7 +101,7 @@ const TESTCASE_SHOW_MAX = 10
               <div
                 v-show="
                   set.testcases!.length <= TESTCASE_SHOW_MAX ||
-                  showNameList.has(set.name)
+                    showNameList.has(set.name)
                 "
                 class="testcases"
               >

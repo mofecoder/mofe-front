@@ -77,20 +77,31 @@ async function submit() {
 
 <template>
   <v-card :loading="!post">
-    <v-card-title class="text-headline-small">{{
-      isCreating ? '新規記事の投稿' : '記事の編集'
-    }}</v-card-title>
+    <v-card-title class="text-headline-small">
+      {{
+        isCreating ? '新規記事の投稿' : '記事の編集'
+      }}
+    </v-card-title>
     <v-card-text>
-      <v-form v-model="valid" @submit.prevent="submit">
+      <v-form
+        v-model="valid"
+        @submit.prevent="submit"
+      >
         <v-row class="py-1">
-          <v-col cols="12" md="8">
+          <v-col
+            cols="12"
+            md="8"
+          >
             <v-text-field
               v-model="post.title"
               :rules="rules.required"
               label="タイトル"
             />
           </v-col>
-          <v-col cols="12" md="4">
+          <v-col
+            cols="12"
+            md="4"
+          >
             <v-select
               v-model="post.publicStatus"
               :items="statuses"
@@ -105,11 +116,15 @@ async function submit() {
             width="auto"
             color="purple"
             @click="preview = true"
-            >プレビュー</v-btn
           >
+            プレビュー
+          </v-btn>
         </v-row>
         <v-row>
-          <v-col cols="12" class="py-1">
+          <v-col
+            cols="12"
+            class="py-1"
+          >
             <MarkdownTextarea
               v-model="post.content"
               :rules="rules.required"
@@ -121,9 +136,15 @@ async function submit() {
         </v-row>
         <v-row>
           <v-col cols="12">
-            <v-btn block type="submit" color="primary">{{
-              isCreating ? '投稿' : '更新'
-            }}</v-btn>
+            <v-btn
+              block
+              type="submit"
+              color="primary"
+            >
+              {{
+                isCreating ? '投稿' : '更新'
+              }}
+            </v-btn>
           </v-col>
         </v-row>
       </v-form>

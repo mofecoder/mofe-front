@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { postsApi } from '~/utils/apis'
 import { useUserStore } from '~/store/user'
+
 definePageMeta({
   layout: 'top'
 })

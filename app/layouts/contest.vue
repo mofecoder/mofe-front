@@ -71,7 +71,11 @@ const role = computed(() => {
 <template>
   <v-app>
     <nuxt-loading-indicator />
-    <v-app-bar color="light-green-lighten-4" class="contest-header" flat>
+    <v-app-bar
+      color="light-green-lighten-4"
+      class="contest-header"
+      flat
+    >
       <template #prepend>
         <v-app-bar-nav-icon
           variant="text"
@@ -82,14 +86,24 @@ const role = computed(() => {
         </v-app-bar-nav-icon>
       </template>
       <template v-if="contest">
-        <v-btn icon="mdi-tea" to="/" />
+        <v-btn
+          icon="mdi-tea"
+          to="/"
+        />
         <v-app-bar-title class="d-none d-md-inline contest-header__title">
           {{ contest.name }}
         </v-app-bar-title>
         <EnvironmentChip class="ml-4 mr-2" />
         <div class="contest-header__info md-1 ml-md-4">
-          <div class="contest-header__info__title">コンテスト日時</div>
-          <div v-for="text in contestTime" :key="text">{{ text }}</div>
+          <div class="contest-header__info__title">
+            コンテスト日時
+          </div>
+          <div
+            v-for="text in contestTime"
+            :key="text"
+          >
+            {{ text }}
+          </div>
         </div>
       </template>
       <v-spacer />

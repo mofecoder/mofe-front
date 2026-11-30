@@ -127,16 +127,25 @@ const rules = {
       class="mx-auto mb-6"
       type="error"
       variant="tonal"
-      >{{ error }}</v-alert
     >
-    <v-card max-width="480px" class="mx-auto" :loading="loading">
+      {{ error }}
+    </v-alert>
+    <v-card
+      max-width="480px"
+      class="mx-auto"
+      :loading="loading"
+    >
       <v-card-title>パスワードリセット</v-card-title>
       <v-card-text v-if="!resetToken">
         <div class="mb-4">
           アカウントに登録されたメールアドレスにパスワードリセットのリンクを送信します。
           メールが届かない場合には、メールアドレスが正しいかどうかを確認してください。
         </div>
-        <v-form ref="form" v-model="valid" @submit.prevent="submit">
+        <v-form
+          ref="form"
+          v-model="valid"
+          @submit.prevent="submit"
+        >
           <v-text-field
             v-model="params.email"
             type="email"
@@ -160,7 +169,11 @@ const rules = {
         </v-form>
       </v-card-text>
       <v-card-text v-else>
-        <v-form ref="form" v-model="valid" @submit.prevent="submit">
+        <v-form
+          ref="form"
+          v-model="valid"
+          @submit.prevent="submit"
+        >
           <v-text-field
             v-model="params.password"
             type="password"
@@ -194,7 +207,10 @@ const rules = {
           </p>
         </v-form>
       </v-card-text>
-      <v-snackbar v-model="showMessage" :timeout="8000">
+      <v-snackbar
+        v-model="showMessage"
+        :timeout="8000"
+      >
         {{ message }}
       </v-snackbar>
     </v-card>

@@ -59,18 +59,33 @@ const onSubmit = async () => {
 </script>
 
 <template>
-  <v-card class="wrapper" :loading="!problem">
+  <v-card
+    class="wrapper"
+    :loading="!problem"
+  >
     <v-card-text>
-      <v-form v-if="problem != null" v-model="valid" @submit.prevent="onSubmit">
+      <v-form
+        v-if="problem != null"
+        v-model="valid"
+        @submit.prevent="onSubmit"
+      >
         <v-row>
-          <v-col cols="12" lg="7" class="py-1">
+          <v-col
+            cols="12"
+            lg="7"
+            class="py-1"
+          >
             <v-text-field
               v-model="problem.name"
               :rules="rules.required"
               label="問題名"
             />
           </v-col>
-          <v-col cols="12" lg="5" class="py-1">
+          <v-col
+            cols="12"
+            lg="5"
+            class="py-1"
+          >
             <v-select
               v-model="problem.difficulty as ProblemDetail['difficulty']"
               :items="Difficulties"
@@ -87,11 +102,15 @@ const onSubmit = async () => {
             width="auto"
             color="purple"
             @click="modals.problemStatement = true"
-            >プレビュー
+          >
+            プレビュー
           </v-btn>
         </v-row>
         <v-row>
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.statement"
               label="問題文 (Markdown)"
@@ -114,11 +133,15 @@ const onSubmit = async () => {
             width="auto"
             color="purple"
             @click="modals.constraints = true"
-            >プレビュー
+          >
+            プレビュー
           </v-btn>
         </v-row>
         <v-row>
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.constraints"
               label="制約 (Markdown)"
@@ -141,11 +164,15 @@ const onSubmit = async () => {
             width="auto"
             color="purple"
             @click="modals.partialScores = true"
-            >プレビュー
+          >
+            プレビュー
           </v-btn>
         </v-row>
         <v-row>
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.partialScores"
               label="部分点 (Markdown)"
@@ -168,11 +195,15 @@ const onSubmit = async () => {
             width="auto"
             color="purple"
             @click="modals.input = true"
-            >プレビュー
+          >
+            プレビュー
           </v-btn>
         </v-row>
         <v-row>
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.inputFormat"
               label="入力 (Markdown)"
@@ -200,11 +231,15 @@ const onSubmit = async () => {
             width="auto"
             color="purple"
             @click="modals.output = true"
-            >プレビュー
+          >
+            プレビュー
           </v-btn>
         </v-row>
         <v-row>
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.outputFormat"
               label="出力 (Markdown)"

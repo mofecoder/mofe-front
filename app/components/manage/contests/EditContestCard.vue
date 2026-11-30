@@ -21,7 +21,7 @@ const props = defineProps<{
 }>()
 
 const emits = defineEmits<{
-  submit: []
+  'submit': []
   'update:name': [string]
   'update:slug': [string]
   'update:penalty': [string]
@@ -40,7 +40,7 @@ const rules = {
   slug: [
     (text: string) =>
       (/^[a-z0-9_]+$/.test(text) && text !== 'new') ||
-      "Slug は英小文字, 数字, '_' で構成される必要があります"
+      'Slug は英小文字, 数字, \'_\' で構成される必要があります'
   ],
   penalty: (s: string): string | boolean => {
     const num = Number(s)
@@ -138,7 +138,11 @@ const password = computed({
         </v-col>
       </v-row>
       <v-row>
-        <v-col cols="12" sm="7" lg="3">
+        <v-col
+          cols="12"
+          sm="7"
+          lg="3"
+        >
           <v-text-field
             v-model="contestSlug"
             class=""
@@ -147,7 +151,11 @@ const password = computed({
             :readonly="edit"
           />
         </v-col>
-        <v-col cols="12" sm="4" lg="2">
+        <v-col
+          cols="12"
+          sm="4"
+          lg="2"
+        >
           <v-text-field
             v-model="penaltyTime"
             type="number"
@@ -156,7 +164,11 @@ const password = computed({
             :suffix="edit ? '秒' : '分'"
           />
         </v-col>
-        <v-col cols="12" sm="5" lg="3">
+        <v-col
+          cols="12"
+          sm="5"
+          lg="3"
+        >
           <v-select
             v-model="standingsMode"
             :items="modes"
@@ -164,7 +176,11 @@ const password = computed({
             hide-details
           />
         </v-col>
-        <v-col cols="12" sm="6" lg="4">
+        <v-col
+          cols="12"
+          sm="6"
+          lg="4"
+        >
           <v-select
             v-model="contestKind"
             :items="kinds"
@@ -174,14 +190,22 @@ const password = computed({
         </v-col>
       </v-row>
       <v-row v-if="edit">
-        <v-col cols="12" sm="8" lg="6">
+        <v-col
+          cols="12"
+          sm="8"
+          lg="6"
+        >
           <v-text-field
             v-model="password"
             label="参加登録パスワード"
             persistent-hint
           />
         </v-col>
-        <v-col cols="12" sm="4" lg="3">
+        <v-col
+          cols="12"
+          sm="4"
+          lg="3"
+        >
           <v-checkbox
             v-model="allowOpen"
             label="オープン参加を許可"
@@ -190,7 +214,10 @@ const password = computed({
             hide-details
           />
         </v-col>
-        <v-col cols="12" lg="3">
+        <v-col
+          cols="12"
+          lg="3"
+        >
           <v-checkbox
             v-model="allowTeam"
             label="チーム参加を許可"
@@ -201,7 +228,11 @@ const password = computed({
       </v-row>
       <v-row>
         <v-col cols="12">
-          <v-alert variant="tonal" density="compact" type="info">
+          <v-alert
+            variant="tonal"
+            density="compact"
+            type="info"
+          >
             「参加登録パスワード」を設定すると、このパスワードを知っている人のみ参加登録できるようになります。
             <br>
             「オープン参加を許可」すると、パスワードなしでもオープン参加登録できますが、
@@ -216,11 +247,15 @@ const password = computed({
           width="auto"
           color="purple"
           @click="preview = true"
-          >プレビュー</v-btn
         >
+          プレビュー
+        </v-btn>
       </v-row>
       <v-row>
-        <v-col class="pt-0" cols="12">
+        <v-col
+          class="pt-0"
+          cols="12"
+        >
           <MarkdownTextarea
             v-model="contestDescription"
             label="コンテスト詳細 (Markdown)"
@@ -235,7 +270,10 @@ const password = computed({
         </v-col>
       </v-row>
       <v-row>
-        <v-col cols="12" lg="6">
+        <v-col
+          cols="12"
+          lg="6"
+        >
           <v-checkbox
             v-model="official"
             label="公式コンテストモード"
@@ -244,12 +282,18 @@ const password = computed({
           />
         </v-col>
       </v-row>
-      <p v-if="!edit" class="mt-4 mb-0">
+      <p
+        v-if="!edit"
+        class="mt-4 mb-0"
+      >
         <strong>問題の追加はコンテスト管理画面から行ってください。</strong>
       </p>
       <template v-else>
         <v-row>
-          <v-col v-if="edit" cols="12">
+          <v-col
+            v-if="edit"
+            cols="12"
+          >
             <v-text-field
               v-model="editorial"
               :rules="rules.url"

@@ -44,10 +44,17 @@ const canDebug = computed(
 </script>
 
 <template>
-  <v-alert v-if="errorMessage" type="error">
+  <v-alert
+    v-if="errorMessage"
+    type="error"
+  >
     {{ errorMessage }}
   </v-alert>
-  <v-container v-else-if="problem" class="pa-0" fluid>
+  <v-container
+    v-else-if="problem"
+    class="pa-0"
+    fluid
+  >
     <ProblemsViewProblemCard
       :id="id"
       :problem="problem"
@@ -56,7 +63,11 @@ const canDebug = computed(
         contest != null && (contest.isWriterOrTester || contest.isAdmin)
       "
     />
-    <v-card class="mt-4 mx-auto" max-width="1200px" title="提出">
+    <v-card
+      class="mt-4 mx-auto"
+      max-width="1200px"
+      title="提出"
+    >
       <div class="pa-3">
         <ContestsSubmitForm
           :problem="problem"

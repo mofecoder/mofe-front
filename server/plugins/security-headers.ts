@@ -17,7 +17,7 @@ function originOf(url: string | undefined): string | null {
 
 function buildCsp(apiOrigins: string[]): string {
   const connectSrc = [
-    "'self'",
+    '\'self\'',
     ...apiOrigins,
     // 画像アップロードの署名付き URL への PUT (本番は Cloudflare R2)
     'https://*.r2.cloudflarestorage.com',
@@ -32,26 +32,26 @@ function buildCsp(apiOrigins: string[]): string {
   }
 
   const directives: Record<string, string[]> = {
-    'default-src': ["'self'"],
+    'default-src': ['\'self\''],
     'script-src': [
-      "'self'",
-      "'unsafe-inline'",
+      '\'self\'',
+      '\'unsafe-inline\'',
       'https://www.googletagmanager.com',
       // トップページのフォローボタン
       'https://platform.twitter.com'
     ],
     // Google Fonts (app/styles/style.scss の Roboto)
-    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+    'style-src': ['\'self\'', '\'unsafe-inline\'', 'https://fonts.googleapis.com'],
     // 問題文の画像は外部の URL も書けるので https は許可する
-    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
-    'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
+    'img-src': ['\'self\'', 'data:', 'blob:', 'https:'],
+    'font-src': ['\'self\'', 'data:', 'https://fonts.gstatic.com'],
     'connect-src': connectSrc,
     // トップページのフォローボタンは iframe で表示される
     'frame-src': ['https://platform.twitter.com'],
-    'frame-ancestors': ["'none'"],
-    'base-uri': ["'self'"],
-    'form-action': ["'self'"],
-    'object-src': ["'none'"]
+    'frame-ancestors': ['\'none\''],
+    'base-uri': ['\'self\''],
+    'form-action': ['\'self\''],
+    'object-src': ['\'none\'']
   }
 
   return Object.entries(directives)
@@ -65,7 +65,7 @@ export default defineNitroPlugin((nitroApp) => {
   const apiOrigins = [
     ...new Set(
       [config.public.apiBase, config.public.apiV4Base]
-        .map(url => originOf(url as string | undefined))
+        .map((url) => originOf(url as string | undefined))
         .filter((origin): origin is string => origin !== null)
     )
   ]

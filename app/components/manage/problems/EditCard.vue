@@ -94,18 +94,18 @@ onUnmounted(() => {
 const onSubmit = async () => {
   if (!problem.value) return
   await manageProblemsRepo.update(props.problemId, {
-      problem: {
-        name: problem.value.name,
-        difficulty: problem.value.difficulty,
-        constraints: problem.value.constraints,
-        partialScores: problem.value.partialScores,
-        inputFormat: problem.value.inputFormat,
-        outputFormat: problem.value.outputFormat,
-        statement: problem.value.statement,
-        executionTimeLimit: problem.value.executionTimeLimit,
-        submissionLimit1: problem.value.submissionLimit1,
-        submissionLimit2: problem.value.submissionLimit2
-      }
+    problem: {
+      name: problem.value.name,
+      difficulty: problem.value.difficulty,
+      constraints: problem.value.constraints,
+      partialScores: problem.value.partialScores,
+      inputFormat: problem.value.inputFormat,
+      outputFormat: problem.value.outputFormat,
+      statement: problem.value.statement,
+      executionTimeLimit: problem.value.executionTimeLimit,
+      submissionLimit1: problem.value.submissionLimit1,
+      submissionLimit2: problem.value.submissionLimit2
+    }
   })
   updated.value = true
   changed.value = false
@@ -137,8 +137,12 @@ const removeTester = async (name: string) => {
   }
 }
 </script>
+
 <template>
-  <v-card class="wrapper" :loading="!problem">
+  <v-card
+    class="wrapper"
+    :loading="!problem"
+  >
     <v-card-text>
       <v-alert
         density="compact"
@@ -149,12 +153,30 @@ const removeTester = async (name: string) => {
       >
         テキストエリア内は Ctrl + Enter で保存できます。
       </v-alert>
-      <v-form v-if="problem" v-model="valid" @submit.prevent="onSubmit">
+      <v-form
+        v-if="problem"
+        v-model="valid"
+        @submit.prevent="onSubmit"
+      >
         <v-row>
-          <v-col cols="12" md="4" lg="1" class="py-1">
-            <v-text-field :model-value="problemId" readonly label="ID" />
+          <v-col
+            cols="12"
+            md="4"
+            lg="1"
+            class="py-1"
+          >
+            <v-text-field
+              :model-value="problemId"
+              readonly
+              label="ID"
+            />
           </v-col>
-          <v-col cols="12" md="8" lg="6" class="py-1">
+          <v-col
+            cols="12"
+            md="8"
+            lg="6"
+            class="py-1"
+          >
             <v-text-field
               v-model="problem.name"
               :rules="rules.required"
@@ -162,14 +184,24 @@ const removeTester = async (name: string) => {
             />
           </v-col>
 
-          <v-col cols="12" md="7" lg="2" class="py-1">
+          <v-col
+            cols="12"
+            md="7"
+            lg="2"
+            class="py-1"
+          >
             <v-select
               v-model="problem.difficulty"
               :items="Difficulties"
               label="難易度"
             />
           </v-col>
-          <v-col cols="12" md="5" lg="3" class="py-1">
+          <v-col
+            cols="12"
+            md="5"
+            lg="3"
+            class="py-1"
+          >
             <v-number-input
               v-model="problem.executionTimeLimit"
               :rules="rules.required"
@@ -183,7 +215,10 @@ const removeTester = async (name: string) => {
         </v-row>
 
         <v-row>
-          <v-col cols="12" md="6">
+          <v-col
+            cols="12"
+            md="6"
+          >
             <v-number-input
               v-model="problem.submissionLimit1"
               density="comfortable"
@@ -196,7 +231,10 @@ const removeTester = async (name: string) => {
               hint="0秒に設定すると制限なし"
             />
           </v-col>
-          <v-col cols="12" md="6">
+          <v-col
+            cols="12"
+            md="6"
+          >
             <v-number-input
               v-model="problem.submissionLimit2"
               density="comfortable"
@@ -215,7 +253,10 @@ const removeTester = async (name: string) => {
           <MarkdownPreviewButton @click="modals.problemStatement = true" />
         </v-row>
         <v-row class="mt-1">
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.statement"
               :rules="rules.required"
@@ -239,7 +280,10 @@ const removeTester = async (name: string) => {
           <MarkdownPreviewButton @click="modals.constraints = true" />
         </v-row>
         <v-row class="mt-1">
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.constraints"
               :rules="rules.required"
@@ -269,7 +313,10 @@ const removeTester = async (name: string) => {
           <MarkdownPreviewButton @click="modals.partialScores = true" />
         </v-row>
         <v-row class="mt-1">
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.partialScores"
               :disabled="!usePartialScores"
@@ -293,7 +340,10 @@ const removeTester = async (name: string) => {
           <MarkdownPreviewButton @click="modals.input = true" />
         </v-row>
         <v-row class="mt-1">
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.inputFormat"
               :rules="rules.required"
@@ -322,7 +372,10 @@ const removeTester = async (name: string) => {
           <MarkdownPreviewButton @click="modals.output = true" />
         </v-row>
         <v-row class="mt-1">
-          <v-col cols="12" class="pt-0 pb-2">
+          <v-col
+            cols="12"
+            class="pt-0 pb-2"
+          >
             <MarkdownTextarea
               v-model="problem.outputFormat"
               :rules="rules.required"
@@ -357,8 +410,12 @@ const removeTester = async (name: string) => {
               @add="(users) => addTester(users[0]!)"
               @remove="removeTester"
             >
-              <template #emptyMessage>テスターは追加されていません</template>
-              <template #subheader>Testers</template>
+              <template #emptyMessage>
+                テスターは追加されていません
+              </template>
+              <template #subheader>
+                Testers
+              </template>
             </ManageUserList>
           </v-col>
         </v-row>
@@ -377,7 +434,11 @@ const removeTester = async (name: string) => {
           </v-col>
         </v-row>
       </v-form>
-      <v-snackbar v-model="updated" color="success" :timeout="4000">
+      <v-snackbar
+        v-model="updated"
+        color="success"
+        :timeout="4000"
+      >
         問題を更新しました。
       </v-snackbar>
     </v-card-text>

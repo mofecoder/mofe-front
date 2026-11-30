@@ -91,16 +91,16 @@ const editInformation = async () => {
   if (!contest) return
   loading.information = true
   await manageContestsRepo.update(slug.value!, {
-      name: contest.name,
-      kind: contest.kind,
-      penaltyTime: Number(contest.penaltyTime),
-      description: contest.description,
-      editorialUrl: contest.editorial || undefined,
-      officialMode: contest.officialMode,
-      standingsMode: contest.standingsMode,
-      allowTeamRegistration: contest.allowTeamRegistration,
-      allowOpenRegistration: contest.allowOpenRegistration,
-      closedPassword: contest.closedPassword
+    name: contest.name,
+    kind: contest.kind,
+    penaltyTime: Number(contest.penaltyTime),
+    description: contest.description,
+    editorialUrl: contest.editorial || undefined,
+    officialMode: contest.officialMode,
+    standingsMode: contest.standingsMode,
+    allowTeamRegistration: contest.allowTeamRegistration,
+    allowOpenRegistration: contest.allowOpenRegistration,
+    closedPassword: contest.closedPassword
   })
   updated.value = true
   await reload()
@@ -211,7 +211,10 @@ const openModal = async () => {
 </script>
 
 <template>
-  <v-container v-if="contestData" fluid>
+  <v-container
+    v-if="contestData"
+    fluid
+  >
     <div class="mb-3">
       <v-btn
         class="mr-2"
@@ -219,16 +222,18 @@ const openModal = async () => {
         variant="tonal"
         color="purple"
         prepend-icon="mdi-arrow-left"
-        >コンテスト一覧に戻る</v-btn
       >
+        コンテスト一覧に戻る
+      </v-btn>
       <v-btn
         class="mr-2"
         :to="`/contests/${contest.slug}`"
         variant="tonal"
         color="purple"
         prepend-icon="mdi-arrow-left"
-        >コンテストページに戻る</v-btn
       >
+        コンテストページに戻る
+      </v-btn>
     </div>
     <ManageContestsEditContestCard
       v-model:name="contest.name"
@@ -261,7 +266,10 @@ const openModal = async () => {
       @add="openModal"
       @edit="startEdit"
     />
-    <v-alert type="info" variant="tonal">
+    <v-alert
+      type="info"
+      variant="tonal"
+    >
       <template #text>
         コンテスト管理者の追加、他のユーザの問題の追加は管理者のみ可能ですのでお問い合わせください。
       </template>
@@ -288,7 +296,10 @@ const openModal = async () => {
       @add="addAdmin"
       @remove="removeAdmin"
     />
-    <v-snackbar v-model="updated" :timeout="4000">
+    <v-snackbar
+      v-model="updated"
+      :timeout="4000"
+    >
       コンテスト情報を更新しました。
     </v-snackbar>
   </v-container>

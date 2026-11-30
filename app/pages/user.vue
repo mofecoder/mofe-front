@@ -73,7 +73,10 @@ const signOut = async () => {
     <v-card-title>ユーザ情報</v-card-title>
     <v-card-text v-if="user">
       <p>ログイン中のユーザ: {{ user.name }}</p>
-      <v-form v-model="ok" @submit.prevent="submit">
+      <v-form
+        v-model="ok"
+        @submit.prevent="submit"
+      >
         <v-text-field
           v-model="params.atcoderId"
           class="user-form__atcoder-id"
@@ -88,7 +91,13 @@ const signOut = async () => {
           :rules="nameRules"
           hint="名前の大文字・小文字の変更ができます。名前の変更は1度のみ可能です。"
         />
-        <v-btn class="mt-3" color="primary" type="submit">更新する</v-btn>
+        <v-btn
+          class="mt-3"
+          color="primary"
+          type="submit"
+        >
+          更新する
+        </v-btn>
       </v-form>
       <div class="ml-0 mt-6">
         <v-btn
@@ -96,11 +105,15 @@ const signOut = async () => {
           variant="tonal"
           prepend-icon="mdi-logout-variant"
           @click="signOut"
-          >ログアウトする</v-btn
         >
+          ログアウトする
+        </v-btn>
       </div>
     </v-card-text>
-    <v-snackbar v-model="showSnack" :timeout="4000">
+    <v-snackbar
+      v-model="showSnack"
+      :timeout="4000"
+    >
       {{ message }}
     </v-snackbar>
   </v-card>

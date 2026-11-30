@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const props = defineProps<{
-  registered: { name: string | null; open: boolean } | null
+  registered: { name: string | null, open: boolean } | null
   allowTeam: boolean
   restriction: boolean
   allowOpen: boolean
@@ -47,7 +47,12 @@ const submit = () => {
   >
     <v-card-text :class="!allowTeam && !allowOpen && 'pa-0'">
       <div v-if="registered">
-        <v-alert density="compact" variant="tonal" color="info" class="mb-4">
+        <v-alert
+          density="compact"
+          variant="tonal"
+          color="info"
+          class="mb-4"
+        >
           <v-alert-title>参加登録済みです</v-alert-title>
           <p v-if="allowTeam">
             {{
@@ -69,7 +74,10 @@ const submit = () => {
           参加登録を取り消す
         </v-btn>
       </div>
-      <div v-else class="px-0 d-flex flex-column ga-2">
+      <div
+        v-else
+        class="px-0 d-flex flex-column ga-2"
+      >
         <div v-if="allowTeam">
           <v-btn-toggle
             v-model="teamRegistration"
@@ -79,11 +87,15 @@ const submit = () => {
             mandatory
           >
             <v-btn :value="false">
-              <v-icon start>mdi-account</v-icon>
+              <v-icon start>
+                mdi-account
+              </v-icon>
               個人参加
             </v-btn>
             <v-btn :value="true">
-              <v-icon start>mdi-account-group</v-icon>
+              <v-icon start>
+                mdi-account-group
+              </v-icon>
               チーム参加
             </v-btn>
           </v-btn-toggle>
@@ -98,17 +110,30 @@ const submit = () => {
             density="compact"
             mandatory
           >
-            <v-btn :value="false" color="primary">
-              <v-icon start>mdi-lock</v-icon>
+            <v-btn
+              :value="false"
+              color="primary"
+            >
+              <v-icon start>
+                mdi-lock
+              </v-icon>
               通常参加
             </v-btn>
-            <v-btn :value="true" color="secondary">
-              <v-icon start>mdi-lock-open-variant</v-icon>
+            <v-btn
+              :value="true"
+              color="secondary"
+            >
+              <v-icon start>
+                mdi-lock-open-variant
+              </v-icon>
               オープン参加
             </v-btn>
           </v-btn-toggle>
         </div>
-        <div v-if="teamRegistration" class="mt-4">
+        <div
+          v-if="teamRegistration"
+          class="mt-4"
+        >
           <v-text-field
             v-model="teamName"
             label="チーム名"

@@ -67,8 +67,9 @@ const updateRating = async () => {
             block
             variant="tonal"
             prepend-icon="mdi-account-cog"
-            >ユーザ管理画面へ</v-btn
           >
+            ユーザ管理画面へ
+          </v-btn>
           <v-btn
             color="orange"
             class="mt-4"
@@ -80,22 +81,30 @@ const updateRating = async () => {
           >
             レーティング更新
           </v-btn>
-          <v-progress-linear v-if="status" :model-value="status[0] / status[1]"
-            >{{ status[0] }} / {{ status[1] }}</v-progress-linear
+          <v-progress-linear
+            v-if="status"
+            :model-value="status[0] / status[1]"
           >
+            {{ status[0] }} / {{ status[1] }}
+          </v-progress-linear>
         </v-col>
         <v-col>
           <h2>問題（未所属）</h2>
           <p>問題数：{{ problems?.length }}</p>
           <ul v-if="problems && problems.length">
-            <li v-for="problem in problems" :key="problem.id">
+            <li
+              v-for="problem in problems"
+              :key="problem.id"
+            >
               <NuxtLink :to="`/manage/problems/${problem.id}`">
                 {{ problem.name }} ({{ problem.difficulty }}) by
                 {{ problem.writerUser }}
               </NuxtLink>
             </li>
           </ul>
-          <p v-else-if="problems != null">該当なし</p>
+          <p v-else-if="problems != null">
+            該当なし
+          </p>
         </v-col>
       </v-row>
     </v-container>

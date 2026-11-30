@@ -59,15 +59,33 @@ const selected = ref(tabs[0])
         コンテストページで表示
       </v-btn>
     </div>
-    <h3 v-if="problem">編集中: [{{ problemId }}] {{ problem.name }}</h3>
+    <h3 v-if="problem">
+      編集中: [{{ problemId }}] {{ problem.name }}
+    </h3>
     <v-card class="mt-2">
-      <v-tabs v-model="selected" align-tabs="center" color="secondary">
-        <v-tab v-for="(tab, i) in tabs" :key="tab" :value="tab">
+      <v-tabs
+        v-model="selected"
+        align-tabs="center"
+        color="secondary"
+      >
+        <v-tab
+          v-for="(tab, i) in tabs"
+          :key="tab"
+          :value="tab"
+        >
           {{ tabNames[i] }}
         </v-tab>
       </v-tabs>
-      <v-window v-model="selected" :continuous="false">
-        <v-window-item v-for="(tab, i) in tabs" :key="i" :value="tab" eager>
+      <v-window
+        v-model="selected"
+        :continuous="false"
+      >
+        <v-window-item
+          v-for="(tab, i) in tabs"
+          :key="i"
+          :value="tab"
+          eager
+        >
           <component
             :is="components[i]"
             :problem-id="problemId"
@@ -78,4 +96,5 @@ const selected = ref(tabs[0])
     </v-card>
   </v-container>
 </template>
+
 <style scoped lang="scss"></style>

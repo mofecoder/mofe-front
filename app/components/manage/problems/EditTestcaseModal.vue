@@ -114,11 +114,19 @@ const check = (v: string) => {
 </script>
 
 <template>
-  <v-dialog :model-value="value" persistent>
+  <v-dialog
+    :model-value="value"
+    persistent
+  >
     <v-card :loading="loading">
-      <v-card-title v-if="!readonly">テストケースを追加</v-card-title>
+      <v-card-title v-if="!readonly">
+        テストケースを追加
+      </v-card-title>
       <v-card-text>
-        <v-form ref="createTestcase" v-model="ok">
+        <v-form
+          ref="createTestcase"
+          v-model="ok"
+        >
           <v-container>
             <v-row>
               <v-col cols="12">
@@ -160,17 +168,23 @@ const check = (v: string) => {
       </v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn :disabled="loading" variant="text" color="red" @click="close"
-          >閉じる</v-btn
+        <v-btn
+          :disabled="loading"
+          variant="text"
+          color="red"
+          @click="close"
         >
+          閉じる
+        </v-btn>
         <v-btn
           v-if="!readonly"
           variant="text"
           color="primary"
           :disabled="!ok || loading"
           @click="submit"
-          >保存</v-btn
         >
+          保存
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

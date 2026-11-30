@@ -60,7 +60,11 @@ const download = async () => {
 
 <template>
   <v-container>
-    <v-alert class="mb-2" variant="tonal" type="info">
+    <v-alert
+      class="mb-2"
+      variant="tonal"
+      type="info"
+    >
       <v-alert-title>ジャッジの設定方法</v-alert-title>
       <p class="body1">
         デフォルトチェッカーまたはカスタムチェッカーを利用することができます。
@@ -70,8 +74,7 @@ const download = async () => {
         <a
           href="https://github.com/MikeMirzayanov/testlib/blob/master/checkers"
           target="_blank"
-          >testlib のサンプル</a
-        >
+        >testlib のサンプル</a>
         を利用しています。
       </p>
       <p class="body1">
@@ -97,9 +100,9 @@ const download = async () => {
         </v-expansion-panel-text>
       </v-expansion-panel>
       <v-expansion-panel class="description">
-        <v-expansion-panel-title
-          >カスタムチェッカーの独自動作について（動的点数設定など）</v-expansion-panel-title
-        >
+        <v-expansion-panel-title>
+          カスタムチェッカーの独自動作について（動的点数設定など）
+        </v-expansion-panel-title>
         <v-expansion-panel-text>
           <v-alert
             class="mb-2"
@@ -131,7 +134,11 @@ const download = async () => {
             点となります。<br>
             ※複数回出力したときの動作は未定義です。
           </v-alert>
-          <v-alert class="mb-4" variant="tonal" color="info">
+          <v-alert
+            class="mb-4"
+            variant="tonal"
+            color="info"
+          >
             カスタムチェッカーにて標準出力に
             <code>MofeJudge::Status(QLE)</code>
             と1行に出力すると、テストケースの結果を QLE にすることができます。

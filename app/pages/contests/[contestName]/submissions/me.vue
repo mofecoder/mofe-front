@@ -72,11 +72,18 @@ async function reload(load: boolean) {
 }
 const writtenTaskList = computed(() => contest.value?.writtenTasks ?? [])
 </script>
+
 <template>
   <div>
     <template v-if="contest">
-      <v-container class="pa-0" fluid>
-        <v-card v-if="!errorMessage" :loading="apiLoading">
+      <v-container
+        class="pa-0"
+        fluid
+      >
+        <v-card
+          v-if="!errorMessage"
+          :loading="apiLoading"
+        >
           <v-card-title>自分の提出</v-card-title>
           <v-card-text class="submit-card">
             <ContestsSubmissionsListTable
@@ -96,7 +103,11 @@ const writtenTaskList = computed(() => contest.value?.writtenTasks ?? [])
             />
           </v-card-text>
         </v-card>
-        <v-alert v-else type="error" icon="mdi-alert">
+        <v-alert
+          v-else
+          type="error"
+          icon="mdi-alert"
+        >
           {{ errorMessage }}
         </v-alert>
       </v-container>

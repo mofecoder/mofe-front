@@ -128,15 +128,25 @@ function describe(s: TestcaseOutputStream): string {
 </script>
 
 <template>
-  <v-table class="table" density="compact">
+  <v-table
+    class="table"
+    density="compact"
+  >
     <thead>
       <tr>
         <th>テストケース名</th>
         <th>結果</th>
-        <th v-if="isAdmin" class="text-gray">採点</th>
+        <th
+          v-if="isAdmin"
+          class="text-gray"
+        >
+          採点
+        </th>
         <th>実行時間</th>
         <th>メモリ使用量</th>
-        <th v-if="hasOutputs">出力</th>
+        <th v-if="hasOutputs">
+          出力
+        </th>
       </tr>
     </thead>
     <tbody>
@@ -153,10 +163,22 @@ function describe(s: TestcaseOutputStream): string {
               no-min-width
             />
           </td>
-          <td v-if="isAdmin" class="row-score">{{ result.score }}</td>
-          <td class="row-time">{{ result.executionTime }} ms</td>
-          <td class="row-memory">{{ result.executionMemory || '---' }} KB</td>
-          <td v-if="hasOutputs" class="row-outputs">
+          <td
+            v-if="isAdmin"
+            class="row-score"
+          >
+            {{ result.score }}
+          </td>
+          <td class="row-time">
+            {{ result.executionTime }} ms
+          </td>
+          <td class="row-memory">
+            {{ result.executionMemory || '---' }} KB
+          </td>
+          <td
+            v-if="hasOutputs"
+            class="row-outputs"
+          >
             <v-btn
               v-if="result.outputs"
               variant="tonal"
@@ -169,72 +191,76 @@ function describe(s: TestcaseOutputStream): string {
           </td>
         </tr>
         <tr v-if="result.outputs && opened.has(result.id)">
-          <td :colspan="columnCount" class="outputs">
+          <td
+            :colspan="columnCount"
+            class="outputs"
+          >
             <!-- 幅 0・最小幅 100% にして、長い出力で表の幅が広がらないようにする -->
             <div class="outputs__inner">
-            <v-alert
-              v-if="result.outputs.expired"
-              type="info"
-              variant="tonal"
-              density="compact"
-              class="my-2"
-            >
-              保存期間（3日）を過ぎたため、出力は削除されました。
-            </v-alert>
-            <template v-else>
-              <div
-                v-for="s in result.outputs.streams"
-                :key="s.stream"
-                class="output"
+              <v-alert
+                v-if="result.outputs.expired"
+                type="info"
+                variant="tonal"
+                density="compact"
+                class="my-2"
               >
-                <div class="output__head">
-                  <strong>{{ STREAM_LABELS[s.stream] }}</strong>
-                  <span class="output__size">{{ describe(s) }}</span>
-                  <v-chip
-                    v-if="s.truncated && s.error == null"
-                    size="x-small"
-                    color="warning"
+                保存期間（3日）を過ぎたため、出力は削除されました。
+              </v-alert>
+              <template v-else>
+                <div
+                  v-for="s in result.outputs.streams"
+                  :key="s.stream"
+                  class="output"
+                >
+                  <div class="output__head">
+                    <strong>{{ STREAM_LABELS[s.stream] }}</strong>
+                    <span class="output__size">{{ describe(s) }}</span>
+                    <v-chip
+                      v-if="s.truncated && s.error == null"
+                      size="x-small"
+                      color="warning"
+                      variant="tonal"
+                      label
+                    >
+                      途中まで
+                    </v-chip>
+                    <v-spacer />
+                    <v-btn
+                      v-if="canFetch(result, s)"
+                      size="small"
+                      variant="text"
+                      prepend-icon="mdi-download"
+                      @click="download(result, s)"
+                    >
+                      ダウンロード
+                    </v-btn>
+                  </div>
+                  <v-alert
+                    v-if="s.error != null"
+                    type="warning"
                     variant="tonal"
-                    label
-                    >途中まで</v-chip
+                    density="compact"
                   >
-                  <v-spacer />
-                  <v-btn
-                    v-if="canFetch(result, s)"
-                    size="small"
-                    variant="text"
-                    prepend-icon="mdi-download"
-                    @click="download(result, s)"
+                    この出力は保存できませんでした。
+                  </v-alert>
+                  <v-alert
+                    v-else-if="failures.has(key(result.id, s.stream))"
+                    type="error"
+                    variant="tonal"
+                    density="compact"
                   >
-                    ダウンロード
-                  </v-btn>
+                    {{ failures.get(key(result.id, s.stream)) }}
+                  </v-alert>
+                  <v-progress-linear
+                    v-else-if="loading.has(key(result.id, s.stream))"
+                    indeterminate
+                  />
+                  <pre
+                    v-else-if="texts.has(key(result.id, s.stream))"
+                    class="output__body"
+                  ><code v-text="texts.get(key(result.id, s.stream)) || '（空）'" /></pre>
                 </div>
-                <v-alert
-                  v-if="s.error != null"
-                  type="warning"
-                  variant="tonal"
-                  density="compact"
-                >
-                  この出力は保存できませんでした。
-                </v-alert>
-                <v-alert
-                  v-else-if="failures.has(key(result.id, s.stream))"
-                  type="error"
-                  variant="tonal"
-                  density="compact"
-                >
-                  {{ failures.get(key(result.id, s.stream)) }}
-                </v-alert>
-                <v-progress-linear
-                  v-else-if="loading.has(key(result.id, s.stream))"
-                  indeterminate
-                />
-                <pre
-                  v-else-if="texts.has(key(result.id, s.stream))"
-                  class="output__body"
-                ><code v-text="texts.get(key(result.id, s.stream)) || '（空）'" /></pre>
-              </div>
-            </template>
+              </template>
             </div>
           </td>
         </tr>

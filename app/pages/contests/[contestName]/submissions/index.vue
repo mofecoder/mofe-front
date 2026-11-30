@@ -120,14 +120,24 @@ async function reload(load: boolean) {
 }
 const writtenTaskList = computed(() => contest.value?.writtenTasks ?? [])
 </script>
+
 <template>
   <div>
     <template v-if="contest">
-      <v-container class="pa-0" fluid>
-        <v-alert v-if="error" type="error">
+      <v-container
+        class="pa-0"
+        fluid
+      >
+        <v-alert
+          v-if="error"
+          type="error"
+        >
           {{ getErrorMessage(error, '提出一覧を取得できませんでした。') }}
         </v-alert>
-        <v-card v-else :loading="status === 'pending'">
+        <v-card
+          v-else
+          :loading="status === 'pending'"
+        >
           <v-card-title>すべての提出</v-card-title>
           <v-card-text class="submit-card">
             <v-switch

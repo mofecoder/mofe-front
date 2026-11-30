@@ -17,7 +17,7 @@ export const manageContestsApi = () => {
       api<Contest>(`/contests/${slug}`, { method: 'PUT', body }),
     addTask: (
       slug: string,
-      q: { problemId: number; problemSlug: string; position: string }
+      q: { problemId: number, problemSlug: string, position: string }
     ) =>
       api<unknown>(`/contests/${slug}/set_task`, {
         method: 'PUT',
@@ -27,12 +27,12 @@ export const manageContestsApi = () => {
           position: q.position
         }
       }),
-    removeTask: (p: { slug: string; taskSlug: string }) =>
+    removeTask: (p: { slug: string, taskSlug: string }) =>
       api<unknown>(`/contests/${p.slug}/tasks/${p.taskSlug}/remove_from_contest`, {
         method: 'PUT'
       }),
     // 問題の位置を変更する。移動先に別の問題があれば入れ替える
-    moveTask: (p: { slug: string; taskSlug: string }, position: string) =>
+    moveTask: (p: { slug: string, taskSlug: string }, position: string) =>
       api<unknown>(`/contests/${p.slug}/tasks/${p.taskSlug}/move`, {
         method: 'PUT',
         query: { position }

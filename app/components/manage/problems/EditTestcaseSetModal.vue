@@ -98,13 +98,19 @@ const editing = computed(() => props.id !== null)
 </script>
 
 <template>
-  <v-dialog :model-value="value" persistent>
+  <v-dialog
+    :model-value="value"
+    persistent
+  >
     <v-card :loading="loading">
       <v-card-title>
         テストケースセットを{{ editing ? '編集' : '追加' }}
       </v-card-title>
       <v-card-text>
-        <v-form ref="form" v-model="ok">
+        <v-form
+          ref="form"
+          v-model="ok"
+        >
           <v-container>
             <v-row>
               <v-col cols="12">
@@ -116,7 +122,10 @@ const editing = computed(() => props.id !== null)
                   :readonly="startName === 'sample' || startName === 'all'"
                 />
               </v-col>
-              <v-col cols="12" md="7">
+              <v-col
+                cols="12"
+                md="7"
+              >
                 <v-select
                   v-model="params.aggregateType"
                   label="集計の種類"
@@ -125,7 +134,10 @@ const editing = computed(() => props.id !== null)
                   hide-details
                 />
               </v-col>
-              <v-col cols="12" md="5">
+              <v-col
+                cols="12"
+                md="5"
+              >
                 <v-text-field
                   v-model="params.points"
                   type="number"
@@ -143,10 +155,21 @@ const editing = computed(() => props.id !== null)
       </v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn variant="text" color="red" @click="emits('close')">閉じる</v-btn>
-        <v-btn variant="text" color="primary" :disabled="!ok" @click="create"
-          >保存</v-btn
+        <v-btn
+          variant="text"
+          color="red"
+          @click="emits('close')"
         >
+          閉じる
+        </v-btn>
+        <v-btn
+          variant="text"
+          color="primary"
+          :disabled="!ok"
+          @click="create"
+        >
+          保存
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

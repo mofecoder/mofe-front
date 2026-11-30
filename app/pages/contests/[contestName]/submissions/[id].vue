@@ -94,8 +94,13 @@ const togglePublished = async () => {
 </script>
 
 <template>
-  <v-card v-if="contest && !errorMessage" :loading="status === 'pending'">
-    <v-card-title v-if="submission">提出 #{{ submission.id }}</v-card-title>
+  <v-card
+    v-if="contest && !errorMessage"
+    :loading="status === 'pending'"
+  >
+    <v-card-title v-if="submission">
+      提出 #{{ submission.id }}
+    </v-card-title>
     <v-card-text>
       <v-container v-if="submission">
         <v-alert
@@ -111,7 +116,10 @@ const togglePublished = async () => {
           は直接リンクから閲覧可能です。
         </v-alert>
         <v-row>
-          <v-col cols="12" sm="4">
+          <v-col
+            cols="12"
+            sm="4"
+          >
             <v-switch
               v-model="autoHeight"
               color="amber-darken-3"
@@ -121,12 +129,28 @@ const togglePublished = async () => {
             />
           </v-col>
           <v-spacer />
-          <v-col v-if="submission.permission" cols="12" sm="4" md="3" lg="3">
-            <v-btn block variant="tonal" color="red" @click="togglePublished">
+          <v-col
+            v-if="submission.permission"
+            cols="12"
+            sm="4"
+            md="3"
+            lg="3"
+          >
+            <v-btn
+              block
+              variant="tonal"
+              color="red"
+              @click="togglePublished"
+            >
               提出を{{ submission.public ? '非公開' : '公開' }}にする
             </v-btn>
           </v-col>
-          <v-col cols="12" sm="4" md="4" lg="3">
+          <v-col
+            cols="12"
+            sm="4"
+            md="4"
+            lg="3"
+          >
             <v-btn
               variant="outlined"
               :disabled="showCopiedMessage"
@@ -135,14 +159,15 @@ const togglePublished = async () => {
                 showCopiedMessage ? 'mdi-check' : 'mdi-content-copy'
               "
               @click="copySource"
-              >{{
+            >
+              {{
                 showCopiedMessage
                   ? 'コピーしました!'
                   : display.mdAndUp.value
                     ? 'ソースコードをコピー'
                     : 'コピー'
-              }}</v-btn
-            >
+              }}
+            </v-btn>
           </v-col>
         </v-row>
         <v-row>
@@ -208,11 +233,10 @@ const togglePublished = async () => {
                       color="deep-purple"
                       variant="tonal"
                       label
-                      >デバッグ提出</v-chip
                     >
-                    <span class="text-caption ml-2"
-                      >各テストケースの出力を3日間保存します</span
-                    >
+                      デバッグ提出
+                    </v-chip>
+                    <span class="text-caption ml-2">各テストケースの出力を3日間保存します</span>
                   </td>
                 </tr>
                 <tr v-if="submission.executionTime != null">
@@ -227,13 +251,23 @@ const togglePublished = async () => {
             </v-table>
           </v-col>
           <v-spacer />
-          <v-col v-if="showSets" cols="12" lg="5" xl="4">
+          <v-col
+            v-if="showSets"
+            cols="12"
+            lg="5"
+            xl="4"
+          >
             <h4>セットごとの結果</h4>
             <ContestsSubmissionsTestcaseSetsTable
               :results="submission.testcaseSets"
             />
           </v-col>
-          <v-col v-if="showResults" cols="12" lg="7" xl="5">
+          <v-col
+            v-if="showResults"
+            cols="12"
+            lg="7"
+            xl="5"
+          >
             <h4>ジャッジ結果</h4>
             <ContestsSubmissionsTestcaseResultsTable
               :testcase-results="submission.testcaseResults"
@@ -242,7 +276,11 @@ const togglePublished = async () => {
               :submission-id="submission.id"
             />
           </v-col>
-          <v-col v-if="submission.compileError" cols="12" xl="8">
+          <v-col
+            v-if="submission.compileError"
+            cols="12"
+            xl="8"
+          >
             <h3>コンパイルエラー</h3>
             <pre
               class="compile-error"
@@ -252,7 +290,10 @@ const togglePublished = async () => {
       </v-container>
     </v-card-text>
   </v-card>
-  <v-alert v-else type="error">
+  <v-alert
+    v-else
+    type="error"
+  >
     {{ errorMessage }}
   </v-alert>
 </template>

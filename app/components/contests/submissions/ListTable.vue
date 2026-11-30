@@ -5,9 +5,9 @@ import type { DataTableHeader, SortItem } from '~/types/datatable'
 import { JUDGE_STATUSES } from '~/constants/judgeStatuses'
 
 const emits = defineEmits<{
-  refresh: [load: boolean]
-  interval: []
-  rejudge: [value: number[]]
+  'refresh': [load: boolean]
+  'interval': []
+  'rejudge': [value: number[]]
   'update:page': [value: number]
   'update:count': [value: number]
   'update:sortBy': [value: SortItem[]]
@@ -137,7 +137,11 @@ const filterStatus = computed({
 
 <template>
   <v-row>
-    <v-col cols="12" md="5" xl="3">
+    <v-col
+      cols="12"
+      md="5"
+      xl="3"
+    >
       <v-select
         v-model="filterTask"
         label="問題名"
@@ -146,7 +150,12 @@ const filterStatus = computed({
         multiple
       />
     </v-col>
-    <v-col cols="12" sm="8" md="4" xl="3">
+    <v-col
+      cols="12"
+      sm="8"
+      md="4"
+      xl="3"
+    >
       <v-combobox
         v-model="filterUser"
         label="ユーザ名"
@@ -154,7 +163,12 @@ const filterStatus = computed({
         clearable
       />
     </v-col>
-    <v-col cols="12" sm="4" md="3" xl="2">
+    <v-col
+      cols="12"
+      sm="4"
+      md="3"
+      xl="2"
+    >
       <v-select
         v-model="filterStatus"
         label="結果"
@@ -181,8 +195,7 @@ const filterStatus = computed({
       <NuxtLink
         class="text-decoration-none font-weight-medium"
         :to="`/contests/${contestSlug}/tasks/${submissionsData[index]!.taskSlug}`"
-        >{{ item.task }}</NuxtLink
-      >
+      >{{ item.task }}</NuxtLink>
     </template>
     <template #item.status="{ item, index }">
       <ContestsSubmissionsResultChip
@@ -197,8 +210,9 @@ const filterStatus = computed({
         color="deep-purple"
         variant="tonal"
         label
-        >デバッグ</v-chip
       >
+        デバッグ
+      </v-chip>
     </template>
     <template #item.action="{ index }">
       <v-btn
@@ -221,12 +235,17 @@ const filterStatus = computed({
         @update:model-value="setRejudgeStatus($event, submissionsData[index]!)"
       />
     </template>
-    <template #expanded-row> EXPANDED ROW </template>
+    <template #expanded-row>
+      EXPANDED ROW
+    </template>
   </v-data-table-server>
   <div v-if="rejudgeIds.size">
-    <v-btn color="orange-lighten-3" @click="rejudge"
-      >選択した提出 ({{ rejudgeIds.size }} 件) をリジャッジする</v-btn
+    <v-btn
+      color="orange-lighten-3"
+      @click="rejudge"
     >
+      選択した提出 ({{ rejudgeIds.size }} 件) をリジャッジする
+    </v-btn>
   </div>
 </template>
 

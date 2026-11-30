@@ -21,7 +21,10 @@ function close() {
 </script>
 
 <template>
-  <v-dialog :model-value="show" @click:outside="close">
+  <v-dialog
+    :model-value="show"
+    @click:outside="close"
+  >
     <v-card>
       <v-card-title>
         {{ title || '' }}

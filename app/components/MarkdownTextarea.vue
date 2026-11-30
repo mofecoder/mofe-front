@@ -9,7 +9,7 @@ import { ImageUploadError } from '~/utils/imageSanitizer'
 defineOptions({ inheritAttrs: false })
 
 const model = defineModel<string | null | undefined>({ default: '' })
-const props = defineProps<{ disabled?: boolean; readonly?: boolean }>()
+const props = defineProps<{ disabled?: boolean, readonly?: boolean }>()
 const attrs = useAttrs()
 
 const userStore = useUserStore()
@@ -166,7 +166,10 @@ function onFileSelected(e: Event) {
       :readonly="readonly"
       :loading="uploading"
     />
-    <div v-if="canUpload" class="d-flex align-center flex-wrap ga-2 mb-2">
+    <div
+      v-if="canUpload"
+      class="d-flex align-center flex-wrap ga-2 mb-2"
+    >
       <v-btn
         size="small"
         variant="tonal"

@@ -27,7 +27,10 @@ const emits = defineEmits<{
           </tr>
         </thead>
         <tbody>
-          <tr v-for="item in items" :key="item.id">
+          <tr
+            v-for="item in items"
+            :key="item.id"
+          >
             <td>
               <v-btn
                 density="comfortable"
@@ -57,7 +60,12 @@ const emits = defineEmits<{
       </v-table>
     </v-card-text>
     <v-card-actions>
-      <v-btn block color="red" prepend-icon="mdi-close" @click="emits('close')">
+      <v-btn
+        block
+        color="red"
+        prepend-icon="mdi-close"
+        @click="emits('close')"
+      >
         閉じる
       </v-btn>
     </v-card-actions>

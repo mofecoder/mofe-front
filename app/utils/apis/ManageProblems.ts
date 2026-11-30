@@ -51,21 +51,21 @@ export const manageProblemsApi = () => {
 
     testcases: (id: number) =>
       api<TestcasesResponse>(`/problems/${id}/testcases`),
-    testcase: (p: { problemId: number; testcaseId: number }) =>
+    testcase: (p: { problemId: number, testcaseId: number }) =>
       api<TestcaseResponse>(
         `/problems/${p.problemId}/testcases/${p.testcaseId}`
       ),
     createTestcase: (id: number, body: TestcaseParams) =>
       api<unknown>(`/problems/${id}/testcases`, { method: 'POST', body }),
     updateTestcase: (
-      p: { problemId: number; testcaseId: number },
+      p: { problemId: number, testcaseId: number },
       body: TestcaseParams
     ) =>
       api<unknown>(`/problems/${p.problemId}/testcases/${p.testcaseId}`, {
         method: 'PUT',
         body
       }),
-    deleteTestcase: (p: { problemId: number; testcaseId: number }) =>
+    deleteTestcase: (p: { problemId: number, testcaseId: number }) =>
       api<unknown>(`/problems/${p.problemId}/testcases/${p.testcaseId}`, {
         method: 'DELETE'
       }),
@@ -81,8 +81,8 @@ export const manageProblemsApi = () => {
         ...opts
       }),
     changeTestcaseState: (
-      p: { problemId: number; testcaseId: number },
-      body: { testcaseSetId: number; state: boolean }
+      p: { problemId: number, testcaseId: number },
+      body: { testcaseSetId: number, state: boolean }
     ) =>
       api<unknown>(
         `/problems/${p.problemId}/testcases/${p.testcaseId}/change_state`,
@@ -90,28 +90,28 @@ export const manageProblemsApi = () => {
       ),
     addToTestcaseSet: (
       id: number,
-      body: { testcaseIds: number[]; testcaseSetId: number }
+      body: { testcaseIds: number[], testcaseSetId: number }
     ) =>
       api<unknown>(`/problems/${id}/testcases/change_state_multiple`, {
         method: 'PATCH',
         body
       }),
 
-    testcaseSet: (p: { problemId: number; testcaseSetId: number }) =>
+    testcaseSet: (p: { problemId: number, testcaseSetId: number }) =>
       api<TestcaseSet>(
         `/problems/${p.problemId}/testcase_sets/${p.testcaseSetId}`
       ),
     createTestcaseSet: (id: number, body: TestcaseSetParams) =>
       api<unknown>(`/problems/${id}/testcase_sets`, { method: 'POST', body }),
     updateTestcaseSet: (
-      p: { problemId: number; testcaseSetId: number },
+      p: { problemId: number, testcaseSetId: number },
       body: TestcaseSetParams
     ) =>
       api<unknown>(`/problems/${p.problemId}/testcase_sets/${p.testcaseSetId}`, {
         method: 'PUT',
         body
       }),
-    deleteTestcaseSet: (p: { problemId: number; testcaseSetId: number }) =>
+    deleteTestcaseSet: (p: { problemId: number, testcaseSetId: number }) =>
       api<unknown>(`/problems/${p.problemId}/testcase_sets/${p.testcaseSetId}`, {
         method: 'DELETE'
       }),

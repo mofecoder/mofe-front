@@ -1,8 +1,8 @@
 type SelectItemKey =
-  | boolean
-  | string
-  | (string | number)[]
-  | ((item: Record<string, any>, fallback?: any) => any)
+  | boolean |
+  string |
+  (string | number)[] |
+  ((item: Record<string, any>, fallback?: any) => any)
 type DataTableCompareFunction<T = any> = (a: T, b: T) => number
 export type DataTableHeader = {
   key: string

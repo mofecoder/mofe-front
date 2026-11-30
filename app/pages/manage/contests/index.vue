@@ -34,9 +34,16 @@ const items = computed(
 </script>
 
 <template>
-  <v-data-table :headers="headers" :items="items" locale="ja">
+  <v-data-table
+    :headers="headers"
+    :items="items"
+    locale="ja"
+  >
     <template #top>
-      <v-toolbar flat color="transparent">
+      <v-toolbar
+        flat
+        color="transparent"
+      >
         <v-toolbar-title>コンテスト一覧</v-toolbar-title>
         <v-spacer />
         <v-btn
@@ -45,8 +52,9 @@ const items = computed(
           to="/manage/contests/new"
           variant="tonal"
           prepend-icon="mdi-plus"
-          >コンテストを作成</v-btn
         >
+          コンテストを作成
+        </v-btn>
       </v-toolbar>
     </template>
     <template #item.edit="{ item }">

@@ -716,10 +716,10 @@ ${floatTypeName} randUniform(const ${floatTypeName} x, const ${floatTypeName} y)
               snippet = `Var(pow(10.0, ${value}.asNumber()))`
             } else {
               const dic = {
-                abs: 'fabs',
-                ceiling: 'ceil',
-                ln: 'log',
-                log: 'log10',
+                'abs': 'fabs',
+                'ceiling': 'ceil',
+                'ln': 'log',
+                'log': 'log10',
                 'e ^': 'exp'
               }
 

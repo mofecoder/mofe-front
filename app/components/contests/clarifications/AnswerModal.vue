@@ -42,7 +42,10 @@ async function answer() {
 </script>
 
 <template>
-  <v-dialog :model-value="true" persistent>
+  <v-dialog
+    :model-value="true"
+    persistent
+  >
     <v-card :loading="!clarification">
       <v-card-title>質問に回答</v-card-title>
       <template v-if="clarification">
@@ -68,8 +71,20 @@ async function answer() {
           />
         </v-card-text>
         <v-card-actions>
-          <v-btn variant="flat" color="red" @click="cancel">キャンセル</v-btn>
-          <v-btn variant="flat" color="primary" @click="answer">回答する</v-btn>
+          <v-btn
+            variant="flat"
+            color="red"
+            @click="cancel"
+          >
+            キャンセル
+          </v-btn>
+          <v-btn
+            variant="flat"
+            color="primary"
+            @click="answer"
+          >
+            回答する
+          </v-btn>
         </v-card-actions>
       </template>
     </v-card>

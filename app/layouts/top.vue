@@ -88,10 +88,16 @@ const drawer = ref(!display.mobile.value)
 <template>
   <v-app>
     <nuxt-loading-indicator />
-    <v-app-bar class="header" color="deep-orange-lighten-5">
+    <v-app-bar
+      class="header"
+      color="deep-orange-lighten-5"
+    >
       <template #prepend>
         <template v-if="$vuetify.display.mobile">
-          <v-app-bar-nav-icon variant="text" @click.stop="drawer = !drawer" />
+          <v-app-bar-nav-icon
+            variant="text"
+            @click.stop="drawer = !drawer"
+          />
         </template>
       </template>
       <template #title>
@@ -103,8 +109,14 @@ const drawer = ref(!display.mobile.value)
       </template>
     </v-app-bar>
 
-    <v-navigation-drawer v-model="drawer" color="deep-orange-lighten-5">
-      <v-list rounded class="px-3 pt-6">
+    <v-navigation-drawer
+      v-model="drawer"
+      color="deep-orange-lighten-5"
+    >
+      <v-list
+        rounded
+        class="px-3 pt-6"
+      >
         <v-list-item
           v-for="item in links"
           :key="item.title"
@@ -141,7 +153,9 @@ const drawer = ref(!display.mobile.value)
       class="d-flex flex-column justify-center bg-grey-lighten-3"
       absolute
     >
-      <p class="mb-0 mr-3">Copyright 2020 - {{ year }} CafeCoder & MOFE</p>
+      <p class="mb-0 mr-3">
+        Copyright 2020 - {{ year }} CafeCoder & MOFE
+      </p>
       <NuxtLink to="/privacy_policy">プライバシーポリシー</NuxtLink>
     </v-footer>
   </v-app>

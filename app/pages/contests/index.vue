@@ -41,7 +41,10 @@ const transform = (value: Contest[] | undefined) => {
 <template>
   <v-container>
     <v-row>
-      <v-col cols="12" lg="6">
+      <v-col
+        cols="12"
+        lg="6"
+      >
         <h4>開催中のコンテスト</h4>
         <v-list
           nav
@@ -64,7 +67,10 @@ const transform = (value: Contest[] | undefined) => {
           :items="transform(data?.future)"
         />
       </v-col>
-      <v-col cols="12" lg="6">
+      <v-col
+        cols="12"
+        lg="6"
+      >
         <h4>過去のコンテスト</h4>
         <v-list
           nav

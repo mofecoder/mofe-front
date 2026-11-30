@@ -21,7 +21,11 @@ const checkStatus = (contest: Contest) => {
 <template>
   <v-container class="pa-0">
     <template v-if="contests">
-      <v-list lines="two" nav density="comfortable">
+      <v-list
+        lines="two"
+        nav
+        density="comfortable"
+      >
         <v-list-subheader>コンテスト一覧（最新10件）</v-list-subheader>
         <v-list-item
           v-for="contest in contests.slice(0, 10)"
@@ -54,7 +58,13 @@ const checkStatus = (contest: Contest) => {
             >
               予定
             </v-avatar>
-            <v-avatar v-else color="gray" variant="tonal" size="large" tile>
+            <v-avatar
+              v-else
+              color="gray"
+              variant="tonal"
+              size="large"
+              tile
+            >
               終了
             </v-avatar>
           </template>

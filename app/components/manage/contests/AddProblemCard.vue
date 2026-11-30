@@ -125,7 +125,12 @@ const tableTasks = computed(
     <v-card-title>{{ editingProblem ? '問題を編集' : '問題を追加' }}</v-card-title>
     <v-card-text>
       <v-row v-if="!editingProblem">
-        <v-col cols="6" sm="5" md="3" lg="2">
+        <v-col
+          cols="6"
+          sm="5"
+          md="3"
+          lg="2"
+        >
           <v-text-field
             v-model.number="problemId"
             type="number"
@@ -136,17 +141,27 @@ const tableTasks = computed(
             variant="solo"
           />
         </v-col>
-        <v-col cols="5" sm="4" md="2">
+        <v-col
+          cols="5"
+          sm="4"
+          md="2"
+        >
           <v-btn
             color="primary"
             block
             :disabled="!problemId"
             :loading="status === 'loading'"
             @click="showProblem"
-            >表示</v-btn
           >
+            表示
+          </v-btn>
         </v-col>
-        <v-col cols="11" sm="9" md="7" lg="4">
+        <v-col
+          cols="11"
+          sm="9"
+          md="7"
+          lg="4"
+        >
           <v-btn
             color="cyan-lighten-1"
             block
@@ -178,7 +193,11 @@ const tableTasks = computed(
         </v-col>
       </v-row>
       <v-row v-if="editingProblem || (problem && !problemMessage)">
-        <v-col cols="4" sm="3" lg="2">
+        <v-col
+          cols="4"
+          sm="3"
+          lg="2"
+        >
           <v-select
             v-model="position"
             variant="outlined"
@@ -187,11 +206,19 @@ const tableTasks = computed(
             :items="positions"
             :hide-details="!!swapTarget"
           />
-          <p v-if="swapTarget" class="text-caption mt-1">
+          <p
+            v-if="swapTarget"
+            class="text-caption mt-1"
+          >
             「{{ swapTarget.name }}」と入れ替えます
           </p>
         </v-col>
-        <v-col v-if="editingProblem" cols="8" sm="9" lg="10">
+        <v-col
+          v-if="editingProblem"
+          cols="8"
+          sm="9"
+          lg="10"
+        >
           <div class="d-flex flex-wrap ga-2">
             <v-btn
               color="primary"
@@ -201,11 +228,20 @@ const tableTasks = computed(
             >
               位置を変更する
             </v-btn>
-            <v-btn color="red" prepend-icon="mdi-delete" @click="remove">
+            <v-btn
+              color="red"
+              prepend-icon="mdi-delete"
+              @click="remove"
+            >
               コンテストから削除
             </v-btn>
             <v-spacer />
-            <v-btn color="red" variant="text" prepend-icon="mdi-close" @click="emits('cancelEdit')">
+            <v-btn
+              color="red"
+              variant="text"
+              prepend-icon="mdi-close"
+              @click="emits('cancelEdit')"
+            >
               キャンセル
             </v-btn>
           </div>
@@ -216,14 +252,20 @@ const tableTasks = computed(
             label="27問以降も表示する"
           />
         </v-col>
-        <v-col v-else cols="8" sm="6" lg="4">
+        <v-col
+          v-else
+          cols="8"
+          sm="6"
+          lg="4"
+        >
           <v-btn
             color="green-darken-2"
             prepend-icon="mdi-plus"
             :disabled="!position"
             @click="add"
-            >この問題を追加する</v-btn
           >
+            この問題を追加する
+          </v-btn>
           <v-checkbox
             v-model="showAll"
             class="mt-1"

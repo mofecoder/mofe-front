@@ -244,7 +244,10 @@ const addSetMultiple = async () => {
 <template>
   <v-container class="testcase">
     <v-row>
-      <v-col cols="12" xl="5">
+      <v-col
+        cols="12"
+        xl="5"
+      >
         <v-alert
           title="採点の仕組み"
           type="info"
@@ -257,21 +260,36 @@ const addSetMultiple = async () => {
           満点はすべてのテストケースセットの配点の合計となります。<br>
           採点順・表示順はテストケース名の辞書順です。
         </v-alert>
-        <v-card class="mb-8" variant="outlined" :loading="!testcaseSets">
+        <v-card
+          class="mb-8"
+          variant="outlined"
+          :loading="!testcaseSets"
+        >
           <v-card-title>テストケースセット一覧</v-card-title>
           <v-card-text class="set-list">
             <v-table v-if="testcaseSets">
               <thead>
                 <tr>
-                  <th class="text-center">テストケースセット名</th>
-                  <th class="text-center">集計方法</th>
-                  <th class="text-center">配点</th>
-                  <th class="text-center">サンプル</th>
+                  <th class="text-center">
+                    テストケースセット名
+                  </th>
+                  <th class="text-center">
+                    集計方法
+                  </th>
+                  <th class="text-center">
+                    配点
+                  </th>
+                  <th class="text-center">
+                    サンプル
+                  </th>
                   <th />
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="set in testcaseSets" :key="set.name">
+                <tr
+                  v-for="set in testcaseSets"
+                  :key="set.name"
+                >
                   <td v-text="set.name" />
                   <td
                     class="text-center"
@@ -310,13 +328,20 @@ const addSetMultiple = async () => {
                 </tr>
               </tbody>
             </v-table>
-            <v-btn color="primary" prepend-icon="mdi-tab-plus" @click="addSet"
-              >テストケースセットを追加</v-btn
+            <v-btn
+              color="primary"
+              prepend-icon="mdi-tab-plus"
+              @click="addSet"
             >
+              テストケースセットを追加
+            </v-btn>
           </v-card-text>
         </v-card>
       </v-col>
-      <v-col cols="12" xl="7">
+      <v-col
+        cols="12"
+        xl="7"
+      >
         <v-card
           class="mb-8"
           variant="outlined"
@@ -324,7 +349,11 @@ const addSetMultiple = async () => {
         >
           <v-card-title>テストケース一覧</v-card-title>
           <v-card-text class="testcase-list">
-            <v-table v-if="testcases" density="compact" class="testcases-table">
+            <v-table
+              v-if="testcases"
+              density="compact"
+              class="testcases-table"
+            >
               <thead>
                 <tr>
                   <th>
@@ -351,7 +380,10 @@ const addSetMultiple = async () => {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(testcase, i) in testcases" :key="testcase.name">
+                <tr
+                  v-for="(testcase, i) in testcases"
+                  :key="testcase.name"
+                >
                   <td>
                     <v-checkbox-btn
                       :model-value="selecting.has(testcase.id)"
@@ -449,7 +481,10 @@ const addSetMultiple = async () => {
             </div>
           </v-card-text>
         </v-card>
-        <v-card variant="outlined" :loading="uploadLoading">
+        <v-card
+          variant="outlined"
+          :loading="uploadLoading"
+        >
           <v-card-title>テストケースをアップロードする</v-card-title>
           <v-card-text>
             <v-expansion-panels class="mb-8">
@@ -470,8 +505,9 @@ const addSetMultiple = async () => {
                 prepend-icon="mdi-folder-upload"
                 block
                 :disabled="!file || uploadLoading"
-                >アップロードする</v-btn
               >
+                アップロードする
+              </v-btn>
             </v-form>
             <v-alert
               v-if="ok != null"
@@ -483,7 +519,11 @@ const addSetMultiple = async () => {
                 テストケースのアップロードに{{ ok ? '成功' : '失敗' }}しました
               </v-alert-title>
               <ul v-if="messages">
-                <li v-for="item in messages" :key="item" v-text="item" />
+                <li
+                  v-for="item in messages"
+                  :key="item"
+                  v-text="item"
+                />
               </ul>
             </v-alert>
           </v-card-text>
@@ -508,7 +548,10 @@ const addSetMultiple = async () => {
     @save="saveSet"
     @close="closeSetModal"
   />
-  <v-snackbar v-model="updateCompleteSnackbar" color="success">
+  <v-snackbar
+    v-model="updateCompleteSnackbar"
+    color="success"
+  >
     テストケースを更新しました
   </v-snackbar>
 </template>
