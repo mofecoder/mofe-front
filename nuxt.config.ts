@@ -76,10 +76,7 @@ const nuxtConfig = defineNuxtConfig({
     public: {
       apiBase: '',
       apiV4Base: '',
-      gaTrackingId: '',
-      // デバッグ提出のチェックボックスを出すか（NUXT_PUBLIC_DEBUG_SUBMISSION）。
-      // 出力を保存するのは新しい judge（go-judge）だけなので、本番を切り替えるまで出さない
-      debugSubmission: false
+      gaTrackingId: ''
     }
   },
   routeRules: {

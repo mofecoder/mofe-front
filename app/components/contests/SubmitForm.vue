@@ -12,9 +12,8 @@ const props = defineProps<{
   canDebug?: boolean
 }>()
 
-const config = useRuntimeConfig()
 const showDebug = computed(
-  () => props.canDebug === true && config.public.debugSubmission === true
+  () => props.canDebug === true
 )
 const debug = ref(false)
 
