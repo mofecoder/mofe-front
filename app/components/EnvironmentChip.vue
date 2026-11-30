@@ -12,8 +12,9 @@ const environments = {
 } satisfies Record<string, VChip['$props']>
 
 const config = useRuntimeConfig()
+const apiBase = config.public.apiBase
 let api = 'production'
-if (config.public.apiBase.includes('localhost')) {
+if (apiBase.includes('localhost') && !apiBase.includes('/_prod/')) {
   api = 'Dev'
 }
 

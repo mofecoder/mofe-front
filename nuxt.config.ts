@@ -85,6 +85,14 @@ const nuxtConfig = defineNuxtConfig({
     '/admin/**': { ssr: false },
     '/manage/**': { ssr: false }
   },
+  $development: {
+    // `pnpm dev:prod` 用: 本番 API を dev サーバー経由で中継し、CORS を回避して本番データで UI を確認する。
+    // ログインすると本番に書き込めてしまうので、閲覧だけに使う
+    routeRules: {
+      '/_prod/api/**': { proxy: 'https://api.mofecoder.com/api/**' },
+      '/_prod/v4/**': { proxy: 'https://api.mofecoder.com/v4/**' }
+    }
+  },
   nitro: {
     // nitro は node_modules を副作用なしとして tree-shaking するため、
     // 副作用 import の dayjs/locale/ja がサーバーバンドルから消えて SSR が英語表記になる。

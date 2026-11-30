@@ -9,10 +9,8 @@ import type {
 const props = defineProps<{
   testcaseResults: TestcaseResult[]
   sampleCount: number | null
-  // デバッグ提出の出力を取るのに使う
   contestSlug?: string
   submissionId?: number
-  // TLE ノックアウトで実行しなかったケースの名前
   skippedTestcases?: string[]
 }>()
 
@@ -22,7 +20,6 @@ const isHidden = computed(() =>
 
 const isAdmin = props.testcaseResults.some((x) => x.score !== undefined)
 
-// デバッグ提出の出力の列を出すか（見られる人にだけ outputs のキーがある）
 const hasOutputs = computed(() =>
   props.testcaseResults.some((x) => x.outputs !== undefined)
 )
@@ -34,8 +31,6 @@ type Row =
   | { kind: 'result', result: TestcaseResult, index: number } |
   { kind: 'skip', name: string }
 
-// 表の行。名前が見えているときだけ、飛ばしたケースを名前順に混ぜる。
-// 結果は backend が名前順に並べているので、その順のまま、間に飛ばしたケースを差し込む
 const rows = computed<Row[]>(() => {
   const skipped = props.skippedTestcases ?? []
   if (isHidden.value || skipped.length === 0) {
@@ -69,15 +64,13 @@ const getTestcaseName = (index: number): string => {
 }
 
 const STREAM_LABELS: Record<OutputStream, string> = {
-  user_stdout: '提出の標準出力',
-  user_stderr: '提出の標準エラー出力',
-  checker_stdout: 'checker の標準出力',
-  checker_stderr: 'checker の標準エラー出力'
+  user_stdout: 'user stdout',
+  user_stderr: 'user stderr',
+  checker_stdout: 'checker stdout',
+  checker_stderr: 'checker stderr'
 }
 
-// 開いている行（testcase_result の id）。詳細ページは判定中に再取得するので、添字ではなく id で持つ
 const opened = reactive(new Set<number>())
-// 取ってきた出力（`${id}:${stream}`）。一度取ったら持っておく
 const texts = reactive(new Map<string, string>())
 const failures = reactive(new Map<string, string>())
 const loading = reactive(new Set<string>())
@@ -154,7 +147,7 @@ function describe(s: TestcaseOutputStream): string {
   if (s.saved == null) return ''
   if (!s.truncated) return formatBytes(s.saved)
   const total = s.size == null ? '' : ` / 全体 ${formatBytes(s.size)}`
-  return `先頭 ${formatBytes(s.saved)} まで${total}`
+  return `先頭 ${formatBytes(s.saved)} ${total}`
 }
 </script>
 

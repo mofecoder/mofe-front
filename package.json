@@ -8,6 +8,7 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "nuxt dev --dotenv .env.local",
+    "dev:prod": "nuxt dev --dotenv .env.prod-proxy",
     "build": "nuxt build",
     "start": "nuxt start",
     "generate": "nuxt generate",
