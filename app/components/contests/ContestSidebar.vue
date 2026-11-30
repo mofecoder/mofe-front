@@ -12,6 +12,12 @@ const props = defineProps<{
 const opened = defineModel<string[]>('opened')
 const dayjs = useDayjs()
 
+// コードテストは新しいジャッジの言語だけ。使える言語が無い（MOFE_JUDGE_LANGUAGES=old）ときは出さない
+const { activeLanguages } = useLanguages()
+const codeTestAvailable = computed(() =>
+  activeLanguages.value.some((l) => !l.legacy)
+)
+
 const afterContest = computed(() => {
   return props.contest && dayjs(props.contest.endAt).isBefore(Date())
 })
@@ -109,6 +115,12 @@ const tasks = computed(() => {
       exact
       prepend-icon="mdi-account-group"
       title="チームの提出"
+    />
+    <v-list-item
+      v-if="codeTestAvailable"
+      :to="`/contests/${contestName}/code_test`"
+      prepend-icon="mdi-console"
+      title="コードテスト"
     />
     <v-list-item
       :to="`/contests/${contestName}/standings`"

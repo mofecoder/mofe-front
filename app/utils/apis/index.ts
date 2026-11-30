@@ -4,6 +4,7 @@ import type { Post } from '~/types/post'
 
 export * from './Admin'
 export * from './Auth'
+export * from './CodeTests'
 export * from './Contests'
 export * from './Languages'
 export * from './ManageContests'
