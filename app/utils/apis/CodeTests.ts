@@ -1,4 +1,8 @@
-import type { CodeTest, CreateCodeTestParams } from '~/types/codeTest'
+import type {
+  CodeTest,
+  CreateCodeTestParams,
+  LatestCodeTestResponse
+} from '~/types/codeTest'
 
 // コードテスト (v4)
 export const codeTestsApi = () => {
@@ -9,6 +13,11 @@ export const codeTestsApi = () => {
         method: 'POST',
         body: { codeTest: params }
       }),
-    show: (id: number) => api<CodeTest>(`/code_tests/${id}`)
+    show: (id: number) => api<CodeTest>(`/code_tests/${id}`),
+    // コンテストでの自分の最新のコードテスト（query は自動で変換されないので snake_case で書く）
+    latest: (contestSlug: string) =>
+      api<LatestCodeTestResponse>('/code_tests/latest', {
+        query: { contest_slug: contestSlug }
+      })
   }
 }

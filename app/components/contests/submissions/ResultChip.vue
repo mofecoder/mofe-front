@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import type { PropType } from 'vue'
 import type { SubmissionResult } from '~/types/submissions'
 
-const TOOLTIP_TEXT: Record<SubmissionResult, string> = {
+type ResultType = SubmissionResult | CodeTestStatus
+
+const TOOLTIP_TEXT: Record<ResultType, string> = {
   AC: '正解 (Accepted)',
+  OK: '',
   TLE: '実行時間制限超過 (Time Limit Exceeded)',
   WA: '不正解 (Wrong Answer)',
   RE: '実行時エラー (Runtime Error)',
@@ -14,13 +16,32 @@ const TOOLTIP_TEXT: Record<SubmissionResult, string> = {
   CE: 'コンパイルエラー (Compilation Error)',
   WJ: 'ジャッジ待ち (Waiting for Judging)',
   WR: 'リジャッジ待ち (Waiting for Rejudging)',
-  CP: 'コンパイル中 (Compiling)'
+  CP: 'コンパイル中 (Compiling)',
+  WIP: ''
+}
+
+const LONG_TEXT: Record<ResultType, string> = {
+  AC: '正解',
+  OK: '実行完了',
+  TLE: '実行時間制限超過',
+  WA: '不正解',
+  RE: '実行時エラー',
+  OLE: '出力制限超過',
+  MLE: 'メモリ制限超過',
+  QLE: 'クエリ数超過',
+  IE: '内部エラー',
+  CE: 'コンパイルエラー',
+  WJ: 'ジャッジ待ち',
+  WR: 'リジャッジ待ち',
+  CP: 'コンパイル中',
+  WIP: '実行中'
 }
 
 const icon = computed(
   () =>
     ({
       AC: 'mdi-check',
+      OK: 'mdi-check',
       TLE: 'mdi-timer-sand-full',
       WA: 'mdi-close-thick',
       CE: 'mdi-wrench',
@@ -31,27 +52,23 @@ const icon = computed(
       IE: 'mdi-skull',
       WJ: '',
       WR: '',
-      CP: ''
+      CP: '',
+      WIP: ''
     })[props.status]
 )
-const props = defineProps({
-  status: {
-    type: String as PropType<SubmissionResult>,
-    required: true
-  },
-  dense: Boolean,
-  judgeStatus: {
-    type: Object as PropType<{ completed: number; all: number } | null>,
-    default: null
-  },
-  hideIcon: {
-    type: Boolean,
-    default: false
-  },
-  noMinWidth: {
-    type: Boolean,
-    default: false
-  }
+const props = withDefaults(defineProps<{
+  status: ResultType
+  dense?: boolean
+  judgeStatus?: { completed: number, all: number } | null
+  hideIcon?: boolean
+  noMinWidth?: boolean
+  longText?: boolean
+}>(), {
+  judgeStatus: null,
+  dense: false,
+  hideIcon: false,
+  noMinWidth: false,
+  longText: false
 })
 
 const tooltipText = computed(() => {
@@ -74,15 +91,21 @@ const smallText = computed(() => {
     : `${props.judgeStatus.completed}/${props.judgeStatus.all}`
 })
 </script>
+
 <template>
-  <v-tooltip location="top" text="tooltipText">
+  <v-tooltip
+    location="top"
+    text="tooltipText"
+    :disabled="longText"
+  >
     <template #activator="{ props: p }">
       <div
         :class="[
           `result-${status}`,
           dense && 'chip-dense',
           judgeStatus && 'chip-judging',
-          noMinWidth && 'chip-no-min-width'
+          noMinWidth && 'chip-no-min-width',
+          longText && 'chip-long-text'
         ]"
         v-bind="p"
       >
@@ -96,17 +119,26 @@ const smallText = computed(() => {
             :color="['WJ', 'WR'].includes(status) ? 'cyan' : 'deep-orange'"
           />
           <v-progress-circular
-            v-else-if="['WJ', 'WR', 'CP'].includes(status)"
+            v-else-if="['WJ', 'WR', 'CP', 'WIP'].includes(status)"
             :size="dense ? 16 : 24"
             :width="2"
             color="blue-grey-darken-2"
             class="mr-1"
             indeterminate
           />
-          <v-icon v-else class="mr-1 icon" size="small">{{ icon }}</v-icon>
+          <v-icon
+            v-else
+            class="mr-1 icon"
+            size="small"
+          >
+            {{ icon }}
+          </v-icon>
         </template>
-        {{ text }}
-        <span v-if="smallText" class="chip-subtext">{{ smallText }}</span>
+        {{ longText ? LONG_TEXT[status] : text }}
+        <span
+          v-if="smallText"
+          class="chip-subtext"
+        >{{ smallText }}</span>
       </div>
     </template>
     <span v-text="tooltipText" />
@@ -122,7 +154,6 @@ $color-ce: #a544ff;
 [class^='result'] {
   display: inline-block;
   border-radius: 4px;
-  font-weight: bold;
   box-sizing: content-box;
   height: 1.5em;
   min-width: 65px;
@@ -132,6 +163,9 @@ $color-ce: #a544ff;
   cursor: default;
   > .icon {
     margin-top: -2px;
+  }
+  &:not(.chip-long-text) {
+    font-weight: bold;
   }
 }
 .chip-dense {
@@ -145,7 +179,8 @@ $color-ce: #a544ff;
   min-width: unset;
 }
 
-.result-AC {
+.result-AC,
+.result-OK {
   border-color: $color-ac;
   color: $color-ac;
 }

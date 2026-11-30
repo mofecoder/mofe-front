@@ -3,6 +3,7 @@ import { tasksApi } from '~/utils/apis'
 import type { ProblemDetail } from '~/types/problems'
 import type { TaskDetail } from '~/types/task'
 import type { Language } from '~/types/language'
+import LanguageSelector from '~/components/contests/LanguageSelector.vue'
 
 const props = defineProps<{
   contestSlug: string
@@ -24,18 +25,11 @@ const submitted = ref(false)
 const sourceFileText = ref<string | null>(null)
 const source = ref('')
 const { activeLanguages, languages, findCurrentLanguage } = useLanguages()
-const language = ref<Language | null>(null)
+const language = ref<Language>()
+const file = ref<File>()
 const error = ref<string | null>(null)
 
-const selectableLanguages = computed(() =>
-  activeLanguages.value.map((lang) => ({
-    title: lang.name,
-    value: lang
-  }))
-)
-
-// 旧ジャッジの言語（S8b）は出力を保存しないので、デバッグ提出できない
-const debugDisabled = computed(() => language.value?.legacy === true)
+const debugDisabled = computed(() => language?.value?.legacy === true)
 
 // 前回の言語を選ぶ（S8b）。
 // 1. submitLang（このフォームで選んだ key。【旧】も含む）がそのまま選べればそれ
@@ -79,24 +73,15 @@ onMounted(() => {
   )
 })
 
-function langFilter(value: string, queryText: string) {
-  function toHalf(str: string): string {
-    const offset = 'Ａ'.charCodeAt(0) - 'A'.charCodeAt(0)
-    return str.replace(/[Ａ-Ｚａ-ｚ０-９]/g, (s) =>
-      String.fromCharCode(s.charCodeAt(0) - offset)
-    )
-  }
+watch(file, (value) => {
+  if (!value) return
 
-  return value.toLowerCase().includes(toHalf(queryText).toLowerCase())
-}
-
-function onFileInputChange(file: File) {
   const reader = new FileReader()
   reader.onload = () => {
-    if (file.name.endsWith('.sb3')) {
+    if (value.name.endsWith('.sb3')) {
       const converter = new Sb3ToCppConverter()
       converter
-        .convertFromZip(file)
+        .convertFromZip(value)
         .then((text) => {
           sourceFileText.value = text
         })
@@ -108,8 +93,8 @@ function onFileInputChange(file: File) {
     }
   }
 
-  reader.readAsText(file)
-}
+  reader.readAsText(value)
+})
 
 async function submit() {
   if (!('position' in props.problem)) return
@@ -150,48 +135,39 @@ async function submit() {
 </script>
 
 <template>
-  <v-alert v-if="error" class="mb-6" variant="tonal" type="error">{{
-    error
-  }}</v-alert>
-  <div class="submit-head justify-start">
-    <v-autocomplete
-      v-model="language"
-      class="submit-head__select"
-      :items="selectableLanguages"
-      label="提出する言語"
-      :custom-filter="langFilter"
-      hide-details
-      variant="outlined"
-      density="compact"
-    />
-    <v-tooltip
-      v-if="language"
-      location="top"
-      :text="`&quot;${language.name}&quot; のコンパイル・実行コマンド等の情報`"
-    >
-      <template #activator="{ props: p }">
-        <v-btn
-          icon="mdi-information-outline"
-          v-bind="p"
-          variant="text"
-          target="_blank"
-          :to="`/languages?lang=${language.key}`"
-        />
-      </template>
-    </v-tooltip>
-  </div>
+  <v-alert
+    v-if="error"
+    class="mb-6"
+    variant="tonal"
+    type="error"
+  >
+    {{ error }}
+  </v-alert>
+  <LanguageSelector
+    v-model="language"
+    class="mb-4"
+    select-label="提出する言語"
+    :languages="activeLanguages"
+  />
   <ClientOnly>
-    <CodeEditor v-model="source" class="submit__editor" :language="language" />
+    <CodeEditor
+      v-model="source"
+      class="submit__editor"
+      :language="language"
+    />
   </ClientOnly>
-  <v-file-input label="ソースファイルを選択" @change="onFileInputChange" />
+  <v-file-input
+    v-model="file"
+    label="ソースファイルを選択"
+  />
   <v-checkbox
     v-if="showDebug"
     v-model="debug"
-    label="デバッグ提出（各テストケースの出力を3日間保存）"
+    label="デバッグ提出"
     density="compact"
     :disabled="debugDisabled"
     :hint="
-      debugDisabled ? '旧ジャッジの言語ではデバッグ提出できません。' : undefined
+      debugDisabled ? '旧ジャッジの言語ではデバッグ提出できません。' : 'テストケースの出力を保存（3日間）'
     "
     :persistent-hint="debugDisabled"
     :hide-details="!debugDisabled"
@@ -207,28 +183,3 @@ async function submit() {
     提出
   </v-btn>
 </template>
-
-<style scoped lang="scss">
-.submit-head {
-  display: flex;
-
-  &__title {
-    display: flex;
-    align-items: center;
-    font-size: 1.45rem;
-    font-weight: bold;
-    margin-right: 1rem;
-  }
-
-  &__select {
-    max-width: 20em;
-  }
-}
-
-.p-tooltip {
-  order: 1;
-  &-0 {
-    order: 0;
-  }
-}
-</style>

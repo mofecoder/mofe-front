@@ -1,23 +1,28 @@
-// コードテスト（v4 /code_tests）
+export type CodeTestStatus = 'WJ' | 'CP' | 'WIP' | 'OK' | 'CE' | 'TLE' | 'MLE' | 'OLE' | 'RE' | 'IE'
 export interface CodeTest {
   id: number
   lang: string
   // WJ / CP / WIP は判定中。結果は OK / CE / TLE / MLE / OLE / RE / IE
-  status: string
+  status: CodeTestStatus
   standardIn: string | null
-  // 先頭 100,000 文字
   standardOut: string | null
   standardError: string | null
-  // 元のバイト数（null は不明）
   stdoutSize: number | null
   stderrSize: number | null
-  // CE のときだけ
   compileError: string | null
-  // OK で 0、RE で終了コード（シグナルは 128 + 番号）、TLE / MLE は null
   exitCode: number | null
   executionTime: number | null
   executionMemory: number | null
   createdAt: string
+}
+
+// GET /v4/code_tests/latest。まだ無ければ null
+export interface LatestCodeTest extends CodeTest {
+  // バケットから読めなかったときは null
+  source: string | null
+}
+export interface LatestCodeTestResponse {
+  codeTest: LatestCodeTest | null
 }
 
 export interface CreateCodeTestParams {
@@ -27,4 +32,4 @@ export interface CreateCodeTestParams {
   stdin: string
 }
 
-export const PENDING_CODE_TEST_STATUSES = ['WJ', 'CP', 'WIP']
+export const PENDING_CODE_TEST_STATUSES: CodeTestStatus[] = ['WJ', 'CP', 'WIP']
