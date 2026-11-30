@@ -55,7 +55,7 @@ const rows = computed<Row[]>(() => {
 })
 
 const getTestcaseName = (index: number): string => {
-  if (!isHidden.value) return props.testcaseResults[index].testcaseName!
+  if (!isHidden.value) return props.testcaseResults[index]?.testcaseName ?? ''
   if (index < props.sampleCount!) {
     return 'サンプル'
   } else {
@@ -143,7 +143,7 @@ function formatBytes(n: number): string {
 }
 
 function describe(s: TestcaseOutputStream): string {
-  if (s.error != null) return '保存できませんでした'
+  if (s.error != null) return ''
   if (s.saved == null) return ''
   if (!s.truncated) return formatBytes(s.saved)
   const total = s.size == null ? '' : ` / 全体 ${formatBytes(s.size)}`
@@ -168,9 +168,7 @@ function describe(s: TestcaseOutputStream): string {
         </th>
         <th>実行時間</th>
         <th>メモリ使用量</th>
-        <th v-if="hasOutputs">
-          出力
-        </th>
+        <th v-if="hasOutputs" />
       </tr>
     </thead>
     <tbody>
@@ -228,15 +226,16 @@ function describe(s: TestcaseOutputStream): string {
               v-if="hasOutputs"
               class="row-outputs"
             >
-              <v-btn
+              <v-icon-btn
                 v-if="row.result.outputs"
-                variant="tonal"
+                :active="opened.has(row.result.id)"
+                variant="flat"
                 size="small"
                 density="comfortable"
+                icon="mdi-eye-off-outline"
+                active-icon="mdi-eye-outline"
                 @click="toggle(row.result)"
-              >
-                {{ opened.has(row.result.id) ? '閉じる' : '表示' }}
-              </v-btn>
+              />
             </td>
           </tr>
           <tr v-if="row.result.outputs && opened.has(row.result.id)">
@@ -264,20 +263,12 @@ function describe(s: TestcaseOutputStream): string {
                     <div class="output__head">
                       <strong>{{ STREAM_LABELS[s.stream] }}</strong>
                       <span class="output__size">{{ describe(s) }}</span>
-                      <v-chip
-                        v-if="s.truncated && s.error == null"
-                        size="x-small"
-                        color="warning"
-                        variant="tonal"
-                        label
-                      >
-                        途中まで
-                      </v-chip>
                       <v-spacer />
                       <v-btn
                         v-if="canFetch(row.result, s)"
                         size="small"
-                        variant="text"
+                        color="secondary"
+                        variant="tonal"
                         prepend-icon="mdi-download"
                         @click="download(row.result, s)"
                       >
@@ -327,6 +318,7 @@ function describe(s: TestcaseOutputStream): string {
 }
 .row-result {
   min-width: 100px;
+  text-align: center;
 }
 .row-memory,
 .row-time,

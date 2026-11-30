@@ -81,7 +81,6 @@ const tooltipText = computed(() => {
 })
 
 const text = computed(() => {
-  if (props.status === 'SKIP') return LONG_TEXT.SKIP
   if (!props.judgeStatus) {
     return props.status
   }
@@ -165,7 +164,7 @@ $color-skip: #9e9e9e;
   min-width: 65px;
   width: auto;
   text-align: center;
-  padding: 0.2em 10px;
+  padding: 0.2em 0;
   cursor: default;
   > .icon {
     margin-top: -2px;

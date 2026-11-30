@@ -29,12 +29,12 @@ const range = computed({
   }
 })
 
-const formatRange = ([start, end]: [Date, Date]) => {
+const formatRange = ([start, end]: Date[]) => {
   const start2 = dayjs(start)
   const end2 = dayjs(end)
 
   const date = (a: Dayjs) =>
-    a.year() === dayjs().year() ? a.format('M/D') : a.format('YYYY/M/D')
+    a.year() === dayjs().year() ? a.format('M/D (ddd)') : a.format('YYYY/M/D (ddd)')
 
   const startD = date(start2)
   const endD = date(end2)
@@ -66,14 +66,15 @@ const submit = () => {
           <v-row cols="12">
             <vue-date-picker
               v-model="range"
+              class="picker"
               menu-class-name="picker"
               range
               timezone="Asia/Tokyo"
               week-start="0"
               :time-config="{ minutesGridIncrement: 5 }"
               :teleport="true"
-              :flow="['calendar', 'hours', 'minutes']"
-              :formats="{ format: formatRange }"
+              :flow="{ steps: ['calendar', 'hours', 'minutes'] }"
+              :formats="{ input: formatRange, preview: formatRange }"
             />
           </v-row>
           <v-row>
@@ -110,6 +111,9 @@ const submit = () => {
 </template>
 
 <style lang="scss">
+.picker {
+  width: 100%;
+}
 .dp__action_row {
   flex-direction: column;
   justify-content: center;

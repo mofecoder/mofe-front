@@ -186,7 +186,6 @@ const togglePublished = async () => {
           <v-col
             cols="12"
             :lg="showSets && !showResults ? 5 : 12"
-            :xl="showResults || submission.compileError ? 3 : 12"
           >
             <v-table density="comfortable">
               <tbody>
@@ -261,12 +260,10 @@ const togglePublished = async () => {
               </tbody>
             </v-table>
           </v-col>
-          <v-spacer />
           <v-col
             v-if="showSets"
             cols="12"
             lg="5"
-            xl="4"
           >
             <h4>セットごとの結果</h4>
             <ContestsSubmissionsTestcaseSetsTable
@@ -277,7 +274,6 @@ const togglePublished = async () => {
             v-if="showResults"
             cols="12"
             lg="7"
-            xl="5"
           >
             <h4>ジャッジ結果</h4>
             <ContestsSubmissionsTestcaseResultsTable

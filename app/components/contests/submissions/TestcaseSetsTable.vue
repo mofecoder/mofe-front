@@ -16,8 +16,7 @@ const getResults = (results: TestcaseSetResult['results']) => {
     'mle',
     'ole',
     're',
-    'qle',
-    'skip'
+    'qle'
   ] as const) {
     if (status in results) {
       res.push([status.toUpperCase() as Result, results[status]])
@@ -25,7 +24,6 @@ const getResults = (results: TestcaseSetResult['results']) => {
   }
   return res
 }
-// バーの割合。緑が AC、黄色が AC 以外の実行したケース、残り（灰色）が飛ばしたケース
 const getBar = (results: TestcaseSetResult['results']) => {
   const all = Object.values(results).reduce((a, b) => a + b, 0)
   if (all === 0) return { ac: 0, ran: 0 }

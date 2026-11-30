@@ -53,7 +53,6 @@ const { data: testcasesData } = await useAsyncData(
 )
 const knockoutWarning = computed(
   () =>
-    problem.value?.tleKnockout === true &&
     (testcasesData.value?.testcaseSets ?? []).some(
       (set) => set.aggregateType !== 'all'
     )
@@ -135,7 +134,7 @@ const download = async () => {
           <v-alert
             class="mb-2"
             variant="tonal"
-            title="動的点数設定（β）について"
+            title="動的点数設定について"
             type="warning"
           >
             次の方法で、テストケースセットごとの点数を動的に設定できます。<br>
@@ -160,6 +159,7 @@ const download = async () => {
             TLE / OLE / QLE / RE
             となった場合（チェッカーで設定した場合も含む）は、 当該ケースは 0
             点となります。<br>
+            TLE ノックアウトによりスキップされたケースは集計に含まれません。<br>
             ※複数回出力したときの動作は未定義です。
           </v-alert>
           <v-alert
@@ -220,15 +220,6 @@ const download = async () => {
         ユーザが提出ごとに選択できます。
         TLE が出た後は部分点の得られるテストケースだけを実行します。
       </p>
-      <v-switch
-        :model-value="problem.tleKnockout === true"
-        label="TLE ノックアウトを有効化"
-        color="warning"
-        hide-details
-        :loading="knockoutSaving"
-        :disabled="knockoutSaving"
-        @update:model-value="updateKnockout($event === true)"
-      />
       <v-alert
         v-if="knockoutWarning"
         class="mt-2"
@@ -238,6 +229,15 @@ const download = async () => {
       >
         {{ TLE_KNOCKOUT_WARNING }}
       </v-alert>
+      <v-switch
+        :model-value="problem.tleKnockout === true"
+        label="TLE ノックアウトを有効化"
+        color="warning"
+        hide-details
+        :loading="knockoutSaving"
+        :disabled="knockoutSaving"
+        @update:model-value="updateKnockout($event === true)"
+      />
     </template>
   </v-container>
 </template>
