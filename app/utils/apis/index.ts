@@ -3,6 +3,7 @@ import type { Problem } from '~/types/problems'
 import type { Post } from '~/types/post'
 
 export * from './Admin'
+export * from './AdminDashboard'
 export * from './Auth'
 export * from './CodeTests'
 export * from './Contests'

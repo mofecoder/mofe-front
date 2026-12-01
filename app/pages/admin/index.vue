@@ -79,6 +79,16 @@ const updateRating = async () => {
       <v-row>
         <v-col>
           <v-btn
+            to="/admin/dashboard"
+            variant="tonal"
+            prepend-icon="mdi-view-dashboard"
+            color="primary"
+            block
+          >
+            ダッシュボードへ
+          </v-btn>
+          <v-btn
+            class="mt-2"
             to="/manage/contests"
             variant="tonal"
             prepend-icon="mdi-application-cog"

@@ -136,12 +136,6 @@ async function download(result: TestcaseResult, s: TestcaseOutputStream) {
   }
 }
 
-function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KiB`
-  return `${(n / 1024 / 1024).toFixed(1)} MiB`
-}
-
 function describe(s: TestcaseOutputStream): string {
   if (s.error != null) return ''
   if (s.saved == null) return ''

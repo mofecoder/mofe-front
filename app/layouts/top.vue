@@ -53,6 +53,14 @@ const admin = [
       to: '/admin'
     }
   },
+  {
+    title: 'ダッシュボード',
+    props: {
+      prependIcon: 'mdi-view-dashboard',
+      rounded: 'xl',
+      to: '/admin/dashboard'
+    }
+  },
   problemsLink,
   {
     title: 'コンテスト管理',
