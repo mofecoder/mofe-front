@@ -67,7 +67,13 @@ const STREAM_LABELS: Record<OutputStream, string> = {
   user_stdout: 'user stdout',
   user_stderr: 'user stderr',
   checker_stdout: 'checker stdout',
-  checker_stderr: 'checker stderr'
+  checker_stderr: 'checker stderr',
+  interactor_stdout: 'interactor tout',
+  interactor_stderr: 'interactor stderr'
+}
+// ラベルだけでは分かりにくいストリームの補足
+const STREAM_HINTS: Partial<Record<OutputStream, string>> = {
+  interactor_stdout: 'interactor の結果のファイル（out.txt）'
 }
 
 const opened = reactive(new Set<number>())
@@ -255,6 +261,10 @@ function describe(s: TestcaseOutputStream): string {
                   >
                     <div class="output__head">
                       <strong>{{ STREAM_LABELS[s.stream] }}</strong>
+                      <span
+                        v-if="STREAM_HINTS[s.stream]"
+                        class="output__hint"
+                      >{{ STREAM_HINTS[s.stream] }}</span>
                       <span class="output__size">{{ describe(s) }}</span>
                       <v-spacer />
                       <v-btn
@@ -349,7 +359,8 @@ function describe(s: TestcaseOutputStream): string {
     gap: 0.5rem;
   }
 
-  &__size {
+  &__size,
+  &__hint {
     font-size: 0.85em;
     opacity: 0.7;
   }

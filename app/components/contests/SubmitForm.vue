@@ -5,6 +5,7 @@ import type { TaskDetail } from '~/types/task'
 import type { Language } from '~/types/language'
 import LanguageSelector from '~/components/contests/LanguageSelector.vue'
 import { TLE_KNOCKOUT_HINT, TLE_KNOCKOUT_LEGACY } from '~/constants/tleKnockout'
+import { INTERACTIVE_LEGACY } from '~/constants/interactive'
 
 const props = defineProps<{
   contestSlug: string
@@ -36,6 +37,13 @@ const error = ref<string | null>(null)
 const debugDisabled = computed(() => language?.value?.legacy === true)
 // 旧ジャッジは列を読まないので、デバッグ提出と同じく旧ジャッジの言語では使えない
 const knockoutDisabled = debugDisabled
+// 旧ジャッジは判定方式を知らないので、インタラクティブ問題には旧ジャッジの言語で提出できない
+const interactiveLegacy = computed(
+  () =>
+    'position' in props.problem &&
+    props.problem.judgeType === 'interactive' &&
+    language.value?.legacy === true
+)
 
 // 前回の言語を選ぶ（S8b）。
 // 1. submitLang（このフォームで選んだ key。【旧】も含む）がそのまま選べればそれ
@@ -104,6 +112,7 @@ watch(file, (value) => {
 
 async function submit() {
   if (!('position' in props.problem)) return
+  if (interactiveLegacy.value) return
 
   const sourceCode = source.value || sourceFileText.value || ''
   if (!/\S/.test(sourceCode)) {
@@ -157,6 +166,15 @@ async function submit() {
     select-label="提出する言語"
     :languages="activeLanguages"
   />
+  <v-alert
+    v-if="interactiveLegacy"
+    class="mb-4"
+    type="warning"
+    variant="tonal"
+    density="compact"
+  >
+    {{ INTERACTIVE_LEGACY }}
+  </v-alert>
   <ClientOnly>
     <CodeEditor
       v-model="source"
@@ -193,7 +211,7 @@ async function submit() {
     color="primary"
     class="mt-2"
     :loading="submitted"
-    :disabled="!language"
+    :disabled="!language || interactiveLegacy"
     prepend-icon="mdi-file-upload"
     @click="submit"
   >

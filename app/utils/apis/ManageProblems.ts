@@ -1,6 +1,7 @@
 import type { FetchOptions } from 'ofetch'
 import type {
   AggregateType,
+  JudgeType,
   Problem,
   ProblemDetail,
   ProblemParams,
@@ -45,6 +46,12 @@ export const manageProblemsApi = () => {
       api<ProblemDetail>(`/problems/${id}`, {
         method: 'PUT',
         body: { problem: { tleKnockout } }
+      }),
+    // 判定方式だけを変える
+    updateJudgeType: (id: number, judgeType: JudgeType) =>
+      api<ProblemDetail>(`/problems/${id}`, {
+        method: 'PUT',
+        body: { problem: { judgeType } }
       }),
 
     addTester: (id: number, body: { userName: string }) =>
@@ -126,6 +133,11 @@ export const manageProblemsApi = () => {
     updateChecker: (id: number, form: FormData) =>
       api<string>(`/problems/${id}/checker`, { method: 'POST', body: form }),
     downloadChecker: (id: number) =>
-      api<string>(`/problems/${id}/checker`, { responseType: 'text' })
+      api<string>(`/problems/${id}/checker`, { responseType: 'text' }),
+    // FormData (file) で送る
+    updateInteractor: (id: number, form: FormData) =>
+      api<unknown>(`/problems/${id}/interactor`, { method: 'POST', body: form }),
+    downloadInteractor: (id: number) =>
+      api<string>(`/problems/${id}/interactor`, { responseType: 'text' })
   }
 }
