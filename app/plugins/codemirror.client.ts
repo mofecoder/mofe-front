@@ -10,6 +10,12 @@ import 'codemirror/mode/fortran/fortran'
 import 'codemirror/mode/crystal/crystal'
 import 'codemirror/mode/perl/perl'
 import 'codemirror/mode/shell/shell'
+// php は htmlmixed、xml、javascript、css、clike を読み込む（application/x-httpd-php）
+import 'codemirror/mode/php/php'
+// javascript は text/javascript と text/typescript の両方
+import 'codemirror/mode/javascript/javascript'
+import 'codemirror/mode/swift/swift'
+// Zig のモードは無いので text/x-zig はプレーンテキストになる
 
 export default defineNuxtPlugin(async (nuxtApp) => {
   nuxtApp.vueApp.use(InstallCodeMirror)
