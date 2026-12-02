@@ -383,6 +383,10 @@ function onFileSelected(e: Event) {
     min-width: 0;
     // rows 行の高さ (v-textarea と同じく 1 行 1.5em)。auto-grow なしなら固定してスクロールする
     height: calc(var(--markdown-textarea-rows) * 1.5em);
+    min-height: calc(var(--markdown-textarea-rows) * 1.5em);
+    // v-textarea と同じく、右下のつまみで縦に広げられるようにする (中のスクロールは .cm-scroller が行う)
+    resize: vertical;
+    overflow: hidden;
     font-size: inherit;
     color: inherit;
   }
