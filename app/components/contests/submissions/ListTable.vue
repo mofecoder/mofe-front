@@ -27,11 +27,6 @@ const props = defineProps<{
   loading: boolean
 }>()
 
-const footerProps = reactive({
-  showCurrentPage: true,
-  showFirstLastPage: true
-})
-
 const rejudgeIds: Set<number> = reactive(new Set())
 
 const loadingInner = ref(false)
@@ -186,7 +181,9 @@ const filterStatus = computed({
     :items-length="submissions.meta.pagination.count"
     :items-per-page-options="[10, 20, 50, 100, 200]"
     :loading="loading || loadingInner"
-    :footer-props="footerProps"
+    :page="page"
+    :sort-by="sortBy"
+    show-current-page
     density="compact"
     @update:sort-by="(s) => emits('update:sortBy', s)"
     @update:items-per-page="(cnt) => emits('update:count', cnt)"
@@ -241,9 +238,6 @@ const filterStatus = computed({
         density="compact"
         @update:model-value="setRejudgeStatus($event, submissionsData[index]!)"
       />
-    </template>
-    <template #expanded-row>
-      EXPANDED ROW
     </template>
   </v-data-table-server>
   <div v-if="rejudgeIds.size">

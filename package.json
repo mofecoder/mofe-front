@@ -64,7 +64,6 @@
     "markdown-it-link-attributes": "^4.0.1",
     "markdown-it-mark": "^4.0.0",
     "markdown-it-sub": "^2.0.0",
-    "markdown-it-texmath": "^1.0.0",
     "nuxt": "^4.7.0",
     "pinia": "^4.1.0",
     "spark-md5": "^3.0.2",

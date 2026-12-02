@@ -45,7 +45,8 @@ const submit = async () => {
       endAt: params.dateRange[1].format(),
       description: params.description,
       penaltyTime: parseInt(params.penalty) * 60,
-      standingsMode: params.standingsMode
+      standingsMode: params.standingsMode,
+      officialMode: params.officialMode
     })
   } catch (e) {
     alert(getErrorMessage(e, 'コンテストの作成に失敗しました'))

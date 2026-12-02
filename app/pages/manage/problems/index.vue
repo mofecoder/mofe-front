@@ -65,11 +65,15 @@ const items = computed(() =>
     </template>
     <template #item.contestName="{ item }">
       <NuxtLink
-        v-if="item"
+        v-if="item.contestSlug"
         :to="`/contests/${item.contestSlug}`"
       >
-        {{ item.contestSlug }}
+        {{ item.contestName }}
       </NuxtLink>
+      <span
+        v-else
+        class="text-medium-emphasis"
+      >未所属</span>
     </template>
     <template #item.edit="{ item }">
       <v-btn

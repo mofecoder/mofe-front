@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { VForm } from 'vuetify/components'
 import { useUserStore } from '~/store/user'
-import { passwordRules } from '~/constants/password'
 import { checkPasswordFormat } from '~/utils/validation'
 
 useHead({
@@ -85,7 +84,8 @@ const rules = {
 
 const userStore = useUserStore()
 const submit = async () => {
-  if (!(await form.value?.validate())) return
+  const result = await form.value?.validate()
+  if (!result?.valid) return
   const { ok, errors } = await userStore.signUp(
     params.email,
     params.name,
@@ -137,10 +137,10 @@ const submit = async () => {
           />
           <v-text-field
             v-model="params.name"
-            counter="16"
+            counter="20"
             :rules="rules.name"
             label="ユーザ名"
-            hint="半角英数3文字以上16文字以下 英字必須 大小文字区別なし"
+            hint="半角英数3文字以上20文字以下 英字必須 大小文字区別なし"
             max-errors="2"
             persistent-hint
             required
@@ -156,7 +156,6 @@ const submit = async () => {
             max-errors="2"
             persistent-hint
             autocomplete="new-password"
-            :asswordrules="passwordRules"
             required
           />
           <v-text-field

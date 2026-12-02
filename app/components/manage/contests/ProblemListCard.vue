@@ -4,14 +4,16 @@ import type { ProblemType } from '~/components/manage/contests/ProblemCardTable.
 defineProps<{
   tasks?: ProblemType[]
   contestSlug: string
+  loading?: boolean
 }>()
 defineEmits<{
+  add: []
   edit: [number]
 }>()
 </script>
 
 <template>
-  <v-card>
+  <v-card :loading="loading">
     <v-card-title>問題一覧</v-card-title>
     <v-card-text>
       <ManageContestsProblemCardTable

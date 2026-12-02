@@ -51,7 +51,9 @@ const handleError = (e: unknown) => {
 }
 
 const submit = async () => {
-  if (!form.value?.validate) return
+  if (!form.value) return
+  const { valid } = await form.value.validate()
+  if (!valid) return
   loading.value = true
 
   if (resetToken.value) {

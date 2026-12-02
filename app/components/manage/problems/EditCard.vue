@@ -54,7 +54,6 @@ const usePartialScores = computed({
   },
   set(value: boolean) {
     problem.value!.partialScores = value ? '' : null
-    console.dir(problem.value)
   }
 })
 

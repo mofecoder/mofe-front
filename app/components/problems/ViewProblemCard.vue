@@ -3,6 +3,7 @@ import type { TaskDetail } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 import { useUserStore } from '~/store/user'
 import { INTERACTIVE_FLUSH_NOTE } from '~/constants/interactive'
+import { MEMORY_LIMIT_MB } from '~/constants/limits'
 
 const props = defineProps<{
   contestSlug?: string
@@ -118,7 +119,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
           </v-tooltip>
           <v-tooltip
             location="bottom"
-            :text="`メモリ制限 1024 MB`"
+            :text="`メモリ制限 ${MEMORY_LIMIT_MB} MB`"
           >
             <template #activator="{ props: p }">
               <v-chip
@@ -129,7 +130,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                 color="teal"
                 prepend-icon="mdi-memory"
               >
-                <span class="text-teal-darken-3">1024</span>
+                <span class="text-teal-darken-3">{{ MEMORY_LIMIT_MB }}</span>
                 <template #append>
                   <span class="chip-sub">MB</span>
                 </template>
@@ -244,10 +245,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                 </v-btn>
               </div>
               <div class="statement">
-                <code
-                  class="sample__code"
-                  v-html="sample.input"
-                />
+                <code class="sample__code">{{ sample.input }}</code>
               </div>
             </v-col>
             <v-col
@@ -269,10 +267,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                 </v-btn>
               </div>
               <div class="statement">
-                <code
-                  class="sample__code"
-                  v-html="sample.output"
-                />
+                <code class="sample__code">{{ sample.output }}</code>
               </div>
               <MarkdownContent
                 v-if="sample.explanation"

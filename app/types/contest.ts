@@ -39,6 +39,7 @@ export interface ContestCreateParam extends Contest {
   description: string
   penaltyTime: number
   standingsMode: 'icpc' | 'atcoder'
+  officialMode?: boolean
 }
 
 export interface ContestEditParam {
