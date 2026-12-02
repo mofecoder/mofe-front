@@ -33,6 +33,7 @@ Nuxt 4 (`compatibilityVersion: 4`) + Vuetify 4 + Pinia。ソースは `app/` 配
 - **Markdown / 数式 / エディタ**: `plugins/markdownit.ts` + `components/MarkdownContent.vue` (markdown-it + texmath + KaTeX + highlight.js)。KaTeX は脆弱性の修正版 (0.18.2 以上) を直接使っている。
 - **コードエディタ**: CodeMirror 6 の公式パッケージ (`@codemirror/*`) を `EditorView` で直接使う (Vue のラッパーは使わない)。`composables/useCodeMirror.ts` が土台 (EditorView の作成と破棄、v-model との同期、readOnly とライト / ダークの切り替え、`reconfigure`)。`components/CodeEditor.vue` が提出フォーム・コードテスト・提出詳細のエディタ。
   - 言語は `utils/codeLanguages.ts` の表で backend の `mime` から引き、使うときに遅延 import する (言語ごとに chunk が分かれる)。lezer の言語は構文で、legacy-modes の言語はインデントで折りたたむ。対応のない mime (`text/plain`、`text/x-zig` など) は色分けなし。
+  - コンパイルエラーは `utils/compileDiagnostics.ts` の `parseCompileDiagnostics` (純粋な関数) で行と列を取り出し、`CodeEditor` の `diagnostics` に渡すと該当行に波線とガターのマークが出る (コードテストと提出詳細)。ジャッジのソースファイル名が `Main.<拡張子>` に固定されていることを手がかりにしている。当てはまらない形式は空の配列になる。
   - **言語を足したら `nuxt.config.ts` の `vite.optimizeDeps.include` にも同じパッケージを足す**。開発時に初めて読み込む依存があると事前バンドルがやり直しになり、`@codemirror/state` が 2 つ読み込まれてエディタが動かなくなる。
 - **レイアウト / ページ**: `layouts/` は default / contest / top の 3 種。コンテスト配下は `pages/contests/[contestName]/` と `components/contests/`、管理画面は `pages/manage/` と `components/manage/`。
 - 定数は `app/constants/`、型は `app/types/` に集約。`app/types/contestAdmin.js` と `contestAdmin.ts` が重複して存在する (`.js` は CommonJS 形式のコンパイル残骸)。型は `.ts` 側を編集すること。

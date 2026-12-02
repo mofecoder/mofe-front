@@ -47,6 +47,11 @@ const running = ref(false)
 const error = ref<string | null>(null)
 const result = ref<CodeTest | null>(null)
 
+// コンパイルエラーをエディタの該当行に出す。結果のあとに編集しても、マークは位置に追従する
+const diagnostics = computed(() =>
+  parseCompileDiagnostics(result.value?.compileError)
+)
+
 const isPending = (c: CodeTest) => PENDING_CODE_TEST_STATUSES.includes(c.status)
 
 let timer: ReturnType<typeof setTimeout> | null = null
@@ -165,6 +170,7 @@ async function run() {
             <CodeEditor
               v-model="source"
               :language="language ?? undefined"
+              :diagnostics="diagnostics"
             />
           </ClientOnly>
           <v-textarea

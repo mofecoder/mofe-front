@@ -62,6 +62,11 @@ const language = computed(() => {
   return findLanguage(submission.value.lang)
 })
 
+// コンパイルエラーをエディタの該当行に出す
+const diagnostics = computed(() =>
+  parseCompileDiagnostics(submission.value?.compileError)
+)
+
 const autoHeight = ref(false)
 const showCopiedMessage = ref(false)
 const copySource = () => {
@@ -177,6 +182,7 @@ const togglePublished = async () => {
                 :model-value="source"
                 :language="language"
                 :auto-height="autoHeight"
+                :diagnostics="diagnostics"
                 read-only
               />
             </div>

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 // ソースコードのエディタ (CodeMirror 6)
-import { Compartment, EditorState, type Extension } from '@codemirror/state'
+import {
+  Compartment,
+  EditorState,
+  type Extension,
+  type Text
+} from '@codemirror/state'
 import { drawSelection, keymap, lineNumbers } from '@codemirror/view'
 import {
   defaultKeymap,
@@ -16,6 +21,13 @@ import {
 } from '@codemirror/language'
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search'
+import {
+  lintGutter,
+  lintKeymap,
+  setDiagnostics,
+  type Diagnostic
+} from '@codemirror/lint'
+import type { CodeDiagnostic } from '~/types/codeDiagnostic'
 import type { Language } from '~/types/language'
 import { loadCodeLanguage } from '~/utils/codeLanguages'
 
@@ -25,6 +37,8 @@ const props = defineProps<{
   autoHeight?: boolean
   // 色分けなどの言語に使う
   language?: Pick<Language, 'mime'>
+  // 行に出すメッセージ (コンパイルエラーなど)。編集するとマークは位置に追従する
+  diagnostics?: CodeDiagnostic[]
 }>()
 const emits = defineEmits<{
   'update:modelValue': [value: string]
@@ -38,13 +52,14 @@ const model = computed({
 
 const languageCompartment = new Compartment()
 
-const { reconfigure } = useCodeMirror({
+const { view, reconfigure } = useCodeMirror({
   parent,
   model,
   readOnly: () => props.readOnly,
   extensions: [
     lineNumbers(),
     foldGutter(),
+    lintGutter(),
     history(),
     drawSelection(),
     indentOnInput(),
@@ -59,6 +74,7 @@ const { reconfigure } = useCodeMirror({
       ...historyKeymap,
       ...searchKeymap,
       ...foldKeymap,
+      ...lintKeymap,
       indentWithTab
     ]),
     languageCompartment.of([])
@@ -89,6 +105,34 @@ watch(
     reconfigure(languageCompartment, extension)
   },
   { immediate: true }
+)
+
+// 行と列を位置に変える。範囲外の行は捨て、範囲は行末までにする
+function toDiagnostics(doc: Text, list: CodeDiagnostic[]): Diagnostic[] {
+  const result: Diagnostic[] = []
+  for (const d of list) {
+    if (d.line < 1 || d.line > doc.lines) continue
+    const line = doc.line(d.line)
+    // 列がなければ、行の最初の空白でない文字から
+    const from = d.column
+      ? Math.min(line.from + d.column - 1, line.to)
+      : line.from + Math.max(line.text.search(/\S/), 0)
+    result.push({
+      from,
+      to: line.to,
+      severity: d.severity,
+      message: d.message
+    })
+  }
+  return result
+}
+
+watch(
+  [view, () => props.diagnostics],
+  ([v, list]) => {
+    if (!v) return
+    v.dispatch(setDiagnostics(v.state, toDiagnostics(v.state.doc, list ?? [])))
+  }
 )
 </script>
 
