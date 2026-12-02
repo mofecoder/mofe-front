@@ -7,13 +7,11 @@ const nuxtConfig = defineNuxtConfig({
   },
   devtools: { enabled: true },
   alias: {
-    'katex/contrib/auto-render': 'katex/dist/contrib/auto-render.js',
-    'codemirror/mode': 'codemirror/mode'
+    'katex/contrib/auto-render': 'katex/dist/contrib/auto-render.js'
   },
   build: {
     transpile: [
       'vuetify',
-      'codemirror/lib/codemirror.css',
       '@vuepic/vue-datepicker'
     ]
   },
@@ -50,15 +48,41 @@ const nuxtConfig = defineNuxtConfig({
     ssr: {
       noExternal: ['vuetify']
     },
-    // Vite の事前バンドルで useStack が分割されると、ダイアログ内のメニューや
-    // セレクトが z-index 2000 に沈む (Vuetify 4 の既知問題) ため明示的に含める。
     optimizeDeps: {
       include: [
+        // Vite の事前バンドルで useStack が分割されると、ダイアログ内のメニューや
+        // セレクトが z-index 2000 に沈む (Vuetify 4 の既知問題) ため明示的に含める。
         'vuetify/components/VOverlay',
         'vuetify/components/VDialog',
         'vuetify/components/VMenu',
         'vuetify/components/VSelect',
-        'vuetify/components/VTooltip'
+        'vuetify/components/VTooltip',
+        // CodeMirror の言語は遅延 import するので、開発時に初めて読み込むと事前バンドルがやり直しになり、
+        // @codemirror/state が 2 つ読み込まれてエディタが動かなくなる。使うものを最初から含める
+        // (言語を足したら app/utils/codeLanguages.ts と合わせてここにも足す)
+        '@codemirror/state',
+        '@codemirror/view',
+        '@codemirror/commands',
+        '@codemirror/language',
+        '@codemirror/autocomplete',
+        '@codemirror/search',
+        '@codemirror/lint',
+        '@codemirror/theme-one-dark',
+        '@codemirror/lang-cpp',
+        '@codemirror/lang-java',
+        '@codemirror/lang-python',
+        '@codemirror/lang-go',
+        '@codemirror/lang-rust',
+        '@codemirror/lang-php',
+        '@codemirror/lang-javascript',
+        '@codemirror/lang-markdown',
+        '@codemirror/legacy-modes/mode/clike',
+        '@codemirror/legacy-modes/mode/swift',
+        '@codemirror/legacy-modes/mode/ruby',
+        '@codemirror/legacy-modes/mode/fortran',
+        '@codemirror/legacy-modes/mode/crystal',
+        '@codemirror/legacy-modes/mode/perl',
+        '@codemirror/legacy-modes/mode/shell'
       ]
     },
     define: {
