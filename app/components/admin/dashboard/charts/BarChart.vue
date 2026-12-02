@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<{
   series: BarSeries[]
   height?: number
   stacked?: boolean
-  // 目盛りとツールチップの値の表し方 (既定は整数)
+  // 目盛りとツールチップの値の表し方 (デフォルトは整数)
   formatValue?: (value: number) => string
 }>(), {
   height: 240,

@@ -43,7 +43,7 @@ const selected = computed({
       >
         <template #text>
           <p v-if="lang.legacy">
-            旧ジャッジで判定します。
+            旧ジャッジでジャッジします。
           </p>
           <p v-if="lang.compileCommand">
             コンパイルコマンド：<code v-text="lang.compileCommand" />

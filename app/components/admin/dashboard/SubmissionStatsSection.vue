@@ -37,7 +37,7 @@ const hourlyLabels = computed(() =>
 )
 const hourlySeries = computed(() => [
   { label: '提出', data: (props.data?.hourly ?? []).map((h) => h.submitted) },
-  { label: '判定', data: (props.data?.hourly ?? []).map((h) => h.judged) }
+  { label: 'ジャッジ', data: (props.data?.hourly ?? []).map((h) => h.judged) }
 ])
 
 const statusChart = computed(() => {
@@ -99,7 +99,7 @@ function seconds(sec: number | null | undefined): string {
             class="h-100"
           >
             <v-card-title class="text-subtitle-1">
-              1 時間ごとの提出数と判定数
+              1 時間ごとの提出数とジャッジ数
             </v-card-title>
             <v-card-text>
               <AdminDashboardChartsBarChart
@@ -268,7 +268,7 @@ function seconds(sec: number | null | undefined): string {
                     <span
                       v-else
                       class="text-medium-emphasis"
-                    >旧ジャッジ・未判定</span>
+                    >旧ジャッジ・ジャッジ前</span>
                   </td>
                   <td class="text-right">
                     {{ row.count.toLocaleString() }}

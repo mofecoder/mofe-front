@@ -45,7 +45,7 @@ const interactiveLegacy = computed(
     language.value?.legacy === true
 )
 
-// 前回の言語を選ぶ（S8b）。
+// 前回の言語を選ぶ。
 // 1. submitLang（このフォームで選んだ key。【旧】も含む）がそのまま選べればそれ
 // 2. submitLang か、今までの lang（旧 innerName の cpp23_gcc:12.2.0 など）を、旧ジャッジの
 //    項目を除いて key か alias で引き、その新しい言語（本人が【旧】を選んだときだけ【旧】になる）

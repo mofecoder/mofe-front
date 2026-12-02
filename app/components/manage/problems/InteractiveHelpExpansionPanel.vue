@@ -39,7 +39,7 @@ const qleLine = 'tout << "MofeJudge::Status(QLE)" << std::endl;'
           interactor が異常終了したり、CPU 10 秒・メモリ 1 GiB を超えたりしても IE。tout は 64 KiB まで。
         </li>
         <li>
-          判定の順番: 提出の TLE / MLE → interactor の WA → 提出の RE → AC。
+          結果の優先順位: 提出の TLE / MLE → interactor の WA → 提出の RE → AC。
           提出が途中で終わって interactor が読めなくなった（EOF）、書けなくなったときも WA です。
         </li>
         <li>

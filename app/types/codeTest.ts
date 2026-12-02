@@ -2,7 +2,7 @@ export type CodeTestStatus = 'WJ' | 'CP' | 'WIP' | 'OK' | 'CE' | 'TLE' | 'MLE' |
 export interface CodeTest {
   id: number
   lang: string
-  // WJ / CP / WIP は判定中。結果は OK / CE / TLE / MLE / OLE / RE / IE
+  // WJ / CP / WIP はジャッジ中。結果は OK / CE / TLE / MLE / OLE / RE / IE
   status: CodeTestStatus
   standardIn: string | null
   standardOut: string | null

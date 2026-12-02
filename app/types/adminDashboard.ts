@@ -79,7 +79,7 @@ export type SubmissionStats = {
   hourly: { hour: string, submitted: number, judged: number }[]
   byStatus: StatusCount[]
   byLanguage: { lang: string, name: string, legacy: boolean, count: number }[]
-  // worker が null は旧ジャッジ (または未判定)
+  // worker が null は旧ジャッジ (またはジャッジ前)
   byWorker: { worker: string | null, hostname: string | null, count: number, ie: number }[]
   wait: {
     count: number

@@ -48,7 +48,7 @@ const submit = async () => {
   emits('update')
 }
 
-// TLE ノックアウト（既定は無効）。警告を出すために、テストケースのタブと同じキーでセットを取る
+// TLE ノックアウト（デフォルトは無効）。警告を出すために、テストケースのタブと同じキーでセットを取る
 const { data: testcasesData } = await useAsyncData(
   () => `manage:testcases:${props.problemId}`,
   () => manageProblemsRepo.testcases(props.problemId)

@@ -1,4 +1,4 @@
-// GET /api/languages の要素（元は judge の languages.toml。S8）
+// GET /api/languages の要素（元は judge の languages.toml）
 export interface LanguageAlias {
   // 過去の提出の lang の値（例: cpp23_gcc:12.2.0）
   lang: string
@@ -13,7 +13,7 @@ export interface Language {
   mime: string
   // false は過去の提出の表示だけに使う旧言語
   active: boolean
-  // 旧ジャッジが判定する言語（新旧のジャッジの並行運用のあいだだけある。S8b）。
+  // 旧ジャッジがジャッジする言語（新旧のジャッジの並行運用のあいだだけある）。
   // コマンドとライブラリは旧ジャッジのもの（Text と dc はコンパイルが null）。デバッグ提出はできない
   legacy: boolean
   libraries: string

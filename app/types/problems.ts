@@ -49,7 +49,7 @@ export interface ProblemDetail {
   contest: Contest | null
   submissionLimit1: number | null
   submissionLimit2: number | null
-  // この問題で TLE ノックアウトを使えるか（既定は false）
+  // この問題で TLE ノックアウトを使えるか（デフォルトは false）
   tleKnockout: boolean
   judgeType: JudgeType
   // interactor のソースのパス（無ければ null）

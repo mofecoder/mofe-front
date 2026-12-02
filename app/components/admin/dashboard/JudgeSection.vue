@@ -127,7 +127,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
               heartbeat: {{ formatDuration(secondsSince(worker.heartbeatAt) ?? 0) }}前
             </div>
             <div class="text-body-2">
-              直近 1 時間の判定: {{ worker.judgedLastHour.toLocaleString() }} 件
+              直近 1 時間のジャッジ: {{ worker.judgedLastHour.toLocaleString() }} 件
             </div>
             <div class="text-caption text-medium-emphasis mt-1">
               {{ worker.cpuModel ?? 'CPU 不明' }}
@@ -150,7 +150,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
         md="3"
       >
         <AdminDashboardStatTile
-          label="判定待ち・判定中の提出"
+          label="ジャッジ待ち・ジャッジ中の提出"
           :value="data.queue.submissions.total"
           :hint="`lease 中 ${data.queue.submissions.leased} ・ 未取得 ${data.queue.submissions.unleased}`"
         />

@@ -34,7 +34,7 @@ export function useLanguages() {
   }
 
   // 旧ジャッジの項目（legacy）を除いて、key か alias で引く。前回の旧 innerName
-  // （cpp23_gcc:12.2.0 など）を新しい言語に読み替えるため（S8b）
+  // （cpp23_gcc:12.2.0 など）を新しい言語に読み替えるため
   const findCurrentLanguage = (lang: string): Language | undefined =>
     languages.value.find(
       (l) =>
