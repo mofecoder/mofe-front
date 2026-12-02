@@ -1,15 +1,43 @@
 <script setup lang="ts">
-// Markdown を書くテキストエリア。画像のアップロード (ボタン / ドラッグ＆ドロップ / 貼り付け) ができる
+// Markdown を書く欄 (CodeMirror 6)。画像のアップロード (ボタン / ドラッグ＆ドロップ / 貼り付け) ができる
 // アップロードが終わるとカーソル位置に ![](公開 URL) を挿入する
-// v-textarea の属性 (label, rules, maxlength など) はそのまま渡せる
+// v-textarea と同じ見た目にするため、v-input と v-field で囲み、クラスも v-textarea と同じものを付ける。
+// v-textarea の属性 (label, rules, counter, maxlength, auto-grow, rows, variant など) はそのまま渡せる
+import {
+  Compartment,
+  EditorState,
+  Transaction,
+  type Extension
+} from '@codemirror/state'
+import { drawSelection, EditorView, keymap } from '@codemirror/view'
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
+import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
+import { searchKeymap } from '@codemirror/search'
+import { markdown } from '@codemirror/lang-markdown'
 import { UPLOAD_ACCEPT, UPLOAD_MAX_BYTES } from '~/constants/uploads'
 import { useUserStore } from '~/store/user'
+import { codeLanguageDescriptions } from '~/utils/codeLanguages'
 import { ImageUploadError } from '~/utils/imageSanitizer'
 
 defineOptions({ inheritAttrs: false })
 
+type FieldVariant = 'filled' | 'outlined' | 'plain' | 'underlined' | 'solo' | 'solo-inverted' | 'solo-filled'
+
 const model = defineModel<string | null | undefined>({ default: '' })
-const props = defineProps<{ disabled?: boolean, readonly?: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    label?: string
+    variant?: FieldVariant
+    counter?: boolean | number | string
+    maxlength?: number | string
+    autoGrow?: boolean
+    rows?: number | string
+    disabled?: boolean
+    readonly?: boolean
+  }>(),
+  { variant: 'filled', rows: 5 }
+)
+// rules / hint / density などは v-input にそのまま渡す。@keydown なども v-input の要素に付く
 const attrs = useAttrs()
 
 const userStore = useUserStore()
@@ -23,49 +51,132 @@ const enabled = computed(
 
 const { upload } = useImageUpload()
 
-const root = ref<HTMLElement | null>(null)
+const id = useId()
+const parent = ref<HTMLElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const uploading = ref(false)
 const dragging = ref(false)
 const errors = ref<string[]>([])
-// 一度もフォーカスしていなければ末尾に挿入する (selectionStart が 0 のままなので)
-// v-textarea の @focus は内部の textarea に届かないので、ルートの focusin で拾う
 const focused = ref(false)
+// 一度もフォーカスしていなければ末尾に挿入する (カーソルが先頭のままなので)
+let everFocused = false
 
 const maxMb = UPLOAD_MAX_BYTES / 1024 / 1024
 
-function textareaElement(): HTMLTextAreaElement | null {
-  return root.value?.querySelector('textarea.v-field__input') ?? null
-}
+const text = computed({
+  get: () => model.value ?? '',
+  set: (value: string) => {
+    model.value = value
+  }
+})
+const length = computed(() => text.value.length)
+const maxLength = computed(() => {
+  if (props.maxlength != null && props.maxlength !== '') {
+    return Number(props.maxlength)
+  }
+  if (typeof props.counter === 'number' || typeof props.counter === 'string') {
+    const n = Number(props.counter)
+    return Number.isFinite(n) && n > 0 ? n : undefined
+  }
+  return undefined
+})
+const hasCounter = computed(
+  () => props.counter !== undefined && props.counter !== false
+)
+const rows = computed(() => Math.max(Number(props.rows) || 1, 1))
 
-// アップロードボタンなど、textarea 以外へのフォーカスは数えない
-function onFocusIn(e: FocusEvent) {
-  if (e.target === textareaElement()) focused.value = true
+// maxlength を超える入力は受け付けない。ただし減らす変更 (削除など) と、外 (v-model) からの変更は通す
+const maxLengthFilter = EditorState.transactionFilter.of((tr) => {
+  const max = maxLength.value
+  if (!max || !tr.docChanged || !tr.annotation(Transaction.userEvent)) {
+    return tr
+  }
+  if (tr.newDoc.length <= max || tr.newDoc.length <= tr.startState.doc.length) {
+    return tr
+  }
+  return []
+})
+
+const editableCompartment = new Compartment()
+const editableExtension = (disabled: boolean): Extension =>
+  disabled ? EditorView.editable.of(false) : []
+
+const { view, reconfigure } = useCodeMirror({
+  parent,
+  model: text,
+  readOnly: () => props.readonly || props.disabled,
+  transparent: true,
+  extensions: [
+    markdown({ codeLanguages: codeLanguageDescriptions }),
+    EditorView.lineWrapping,
+    history(),
+    drawSelection(),
+    closeBrackets(),
+    // Tab はフォーカスの移動に使うので indentWithTab は入れない。
+    // Mod-Enter (空行の挿入) は、呼び出し側の Ctrl+Enter での送信とぶつかるので外す
+    keymap.of([
+      ...closeBracketsKeymap,
+      ...defaultKeymap.filter((binding) => binding.key !== 'Mod-Enter'),
+      ...historyKeymap,
+      ...searchKeymap
+    ]),
+    maxLengthFilter,
+    editableCompartment.of(editableExtension(!!props.disabled)),
+    EditorView.contentAttributes.of({ 'aria-labelledby': `${id}-label` }),
+    EditorView.updateListener.of((update) => {
+      if (!update.focusChanged) return
+      focused.value = update.view.hasFocus
+      if (focused.value) everFocused = true
+    }),
+    EditorView.domEventHandlers({
+      paste: (e) => onPaste(e),
+      drop: (e) => onDrop(e)
+    })
+  ]
+})
+
+watch(
+  () => !!props.disabled,
+  (disabled) => reconfigure(editableCompartment, editableExtension(disabled))
+)
+
+// 枠の余白 (エディタの外) をクリックしてもフォーカスする
+function onFieldClick() {
+  const v = view.value
+  if (!v || props.disabled || v.hasFocus) return
+  v.focus()
 }
 
 function currentSelection(): [number, number] {
-  const el = textareaElement()
-  if (!el) {
-    const length = (model.value ?? '').length
-    return [length, length]
-  }
-  if (!focused.value) return [el.value.length, el.value.length]
-  return [el.selectionStart, el.selectionEnd]
+  const v = view.value
+  if (!v) return [length.value, length.value]
+  const docLength = v.state.doc.length
+  if (!everFocused) return [docLength, docLength]
+  const { from, to } = v.state.selection.main
+  return [from, to]
 }
 
 // [start, end) を text で置き換え、カーソルを挿入した文字列の後ろに置く
-function insertText(text: string, [start, end]: [number, number]) {
-  const value = model.value ?? ''
-  const from = Math.min(start, value.length)
-  const to = Math.min(Math.max(end, from), value.length)
-  model.value = value.slice(0, from) + text + value.slice(to)
-  nextTick(() => {
-    const el = textareaElement()
-    if (!el) return
-    const pos = from + text.length
-    el.focus()
-    el.setSelectionRange(pos, pos)
+function insertText(insert: string, [start, end]: [number, number]) {
+  const v = view.value
+  if (!v) return
+  const docLength = v.state.doc.length
+  const from = Math.min(start, docLength)
+  const to = Math.min(Math.max(end, from), docLength)
+  const max = maxLength.value
+  if (max && docLength - (to - from) + insert.length > max) {
+    errors.value.push(
+      `文字数の上限 (${max} 文字) を超えるため、画像のリンクを挿入できませんでした。`
+    )
+    return
+  }
+  v.dispatch({
+    changes: { from, to, insert },
+    selection: { anchor: from + insert.length },
+    scrollIntoView: true,
+    userEvent: 'input.paste'
   })
+  v.focus()
 }
 
 async function uploadFiles(files: File[]) {
@@ -106,12 +217,17 @@ function onDragOver(e: DragEvent) {
   dragging.value = true
 }
 
-function onDrop(e: DragEvent) {
+// エディタの中ではエディタのハンドラ (domEventHandlers) から、余白では外側の div から呼ばれる。
+// 両方から呼ばれないように、処理したら preventDefault し、その印を見る。処理したら true を返す
+function onDrop(e: DragEvent): boolean {
   dragging.value = false
-  // テキストのドロップはそのまま textarea に任せる
-  if (!enabled.value || !hasFiles(e)) return
+  if (e.defaultPrevented) return false
+  // テキストのドロップはそのままエディタに任せる
+  if (!hasFiles(e)) return false
+  // エディタはファイルの中身をテキストとして挿入してしまうので、アップロードできなくても止める
   e.preventDefault()
-  uploadFiles(Array.from(e.dataTransfer?.files ?? []))
+  if (enabled.value) uploadFiles(Array.from(e.dataTransfer?.files ?? []))
+  return true
 }
 
 // クリップボードのテキストを優先して貼るか
@@ -129,14 +245,16 @@ function prefersText(data: DataTransfer, files: File[]): boolean {
     .every((line) => names.has(line))
 }
 
-function onPaste(e: ClipboardEvent) {
-  if (!enabled.value || !e.clipboardData) return
+// 画像として処理したら true を返す (false ならエディタがテキストとして貼る)
+function onPaste(e: ClipboardEvent): boolean {
+  if (!enabled.value || !e.clipboardData) return false
   const files = Array.from(e.clipboardData.files).filter((f) =>
     f.type.startsWith('image/')
   )
-  if (files.length === 0 || prefersText(e.clipboardData, files)) return
+  if (files.length === 0 || prefersText(e.clipboardData, files)) return false
   e.preventDefault()
   uploadFiles(files)
+  return true
 }
 
 function onFileSelected(e: Event) {
@@ -150,22 +268,64 @@ function onFileSelected(e: Event) {
 
 <template>
   <div
-    ref="root"
     class="markdown-textarea"
     :class="{ 'markdown-textarea--dragging': dragging }"
-    @paste="onPaste"
     @dragover="onDragOver"
     @dragleave="dragging = false"
     @drop="onDrop"
-    @focusin="onFocusIn"
   >
-    <v-textarea
-      v-model="model"
+    <v-input
+      :id="id"
       v-bind="attrs"
+      :model-value="model"
+      class="v-textarea v-text-field"
+      :class="{
+        'v-textarea--auto-grow': autoGrow,
+        'markdown-textarea--auto-grow': autoGrow
+      }"
+      :style="{ '--markdown-textarea-rows': rows }"
       :disabled="disabled"
       :readonly="readonly"
-      :loading="uploading"
-    />
+      :focused="focused"
+      :center-affix="false"
+    >
+      <template #default="{ isDirty, isValid }">
+        <v-field
+          :id="id"
+          :label-id="`${id}-label`"
+          :label="label"
+          :variant="variant"
+          :focused="focused"
+          :dirty="isDirty.value"
+          :active="focused || isDirty.value"
+          :loading="uploading"
+          :disabled="disabled"
+          :error="isValid.value === false"
+          :center-affix="false"
+          @click="onFieldClick"
+        >
+          <template #default="{ props: fieldProps }">
+            <div
+              ref="parent"
+              :class="fieldProps.class"
+              class="markdown-textarea__editor"
+            />
+          </template>
+        </v-field>
+      </template>
+      <template
+        v-if="hasCounter"
+        #details
+      >
+        <span />
+        <v-counter
+          :active="focused"
+          :value="length"
+          :max="maxLength"
+          :disabled="disabled"
+        />
+      </template>
+    </v-input>
     <div
       v-if="canUpload"
       class="d-flex align-center flex-wrap ga-2 mb-2"
@@ -203,7 +363,7 @@ function onFileSelected(e: Event) {
   </div>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .markdown-textarea--dragging :deep(.v-field) {
   outline: 2px dashed rgb(var(--v-theme-primary));
   outline-offset: 2px;
@@ -211,5 +371,42 @@ function onFileSelected(e: Event) {
 
 .markdown-textarea__errors {
   white-space: pre-line;
+}
+
+.markdown-textarea__editor {
+  // v-field__input は中央揃えの flex なので、エディタを幅いっぱいに広げる
+  align-items: stretch;
+  cursor: text;
+
+  :deep(.cm-editor) {
+    flex: 1 1 100%;
+    min-width: 0;
+    // rows 行の高さ (v-textarea と同じく 1 行 1.5em)。auto-grow なしなら固定してスクロールする
+    height: calc(var(--markdown-textarea-rows) * 1.5em);
+    font-size: inherit;
+    color: inherit;
+  }
+
+  :deep(.cm-editor.cm-focused) {
+    outline: none;
+  }
+
+  :deep(.cm-scroller) {
+    font-family: inherit;
+    line-height: 1.5;
+  }
+
+  :deep(.cm-content) {
+    padding: 0;
+  }
+
+  :deep(.cm-line) {
+    padding: 0;
+  }
+}
+
+.markdown-textarea--auto-grow .markdown-textarea__editor :deep(.cm-editor) {
+  height: auto;
+  min-height: calc(var(--markdown-textarea-rows) * 1.5em);
 }
 </style>
