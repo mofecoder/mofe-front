@@ -2,6 +2,8 @@
 import checkersRaw from '~/constants/checkers'
 import { manageProblemsApi } from '~/utils/apis'
 import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
+import { INTERACTIVE_NO_INTERACTOR } from '~/constants/interactive'
+import type { JudgeType } from '~/types/problems'
 
 const emits = defineEmits<{
   update: []
@@ -72,144 +74,274 @@ const updateKnockout = async (value: boolean) => {
   }
 }
 
-const download = async () => {
-  const res = await manageProblemsRepo.downloadChecker(props.problemId)
+// 判定方式（通常 / インタラクティブ）
+const judgeTypes: { title: string, value: JudgeType }[] = [
+  { title: '通常', value: 'batch' },
+  { title: 'インタラクティブ', value: 'interactive' }
+]
+const interactive = computed(() => problem.value?.judgeType === 'interactive')
+const judgeTypeSaving = ref(false)
+
+const updateJudgeType = async (value: JudgeType) => {
+  if (value === problem.value?.judgeType) return
+  judgeTypeSaving.value = true
+  try {
+    await manageProblemsRepo.updateJudgeType(props.problemId, value)
+    await refresh()
+  } catch (e) {
+    alert(getErrorMessage(e, '判定方式を保存できませんでした。'))
+  } finally {
+    judgeTypeSaving.value = false
+  }
+}
+
+// interactor（インタラクティブ問題）
+const interactorFile = ref<File | null>(null)
+const interactorUploading = ref(false)
+
+const uploadInteractor = async () => {
+  if (!interactorFile.value) {
+    alert('interactor のファイルを選択してください')
+    return
+  }
+  const formData = new FormData()
+  formData.append('file', interactorFile.value)
+  interactorUploading.value = true
+  try {
+    await manageProblemsRepo.updateInteractor(props.problemId, formData)
+    interactorFile.value = null
+    await refresh()
+  } catch (e) {
+    alert(getErrorMessage(e, 'interactor をアップロードできませんでした。'))
+  } finally {
+    interactorUploading.value = false
+  }
+}
+
+// ソースを取ってきてファイルとして保存する（チェッカーと interactor で共通）
+const downloadSource = async (fetch: () => Promise<string>, fileName: string) => {
+  let res: string
+  try {
+    res = await fetch()
+  } catch (e) {
+    alert(getErrorMessage(e, 'ダウンロードできませんでした。'))
+    return
+  }
 
   const a = document.createElement('a')
-  a.href = window.URL.createObjectURL(new Blob([res], { type: 'text/x-c' }))
-  a.target = '_blank'
-  a.download = `checker-${problem.value?.id}.cpp`
+  a.href = URL.createObjectURL(new Blob([res], { type: 'text/x-c' }))
+  a.download = fileName
   a.click()
   URL.revokeObjectURL(a.href)
-  document.removeChild(a)
 }
+
+const download = () =>
+  downloadSource(
+    () => manageProblemsRepo.downloadChecker(props.problemId),
+    `checker-${props.problemId}.cpp`
+  )
+
+const downloadInteractor = () =>
+  downloadSource(
+    () => manageProblemsRepo.downloadInteractor(props.problemId),
+    `interactor-${props.problemId}.cpp`
+  )
 </script>
 
 <template>
   <v-container>
-    <v-alert
-      class="mb-2"
-      variant="tonal"
-      type="info"
-    >
-      <v-alert-title>ジャッジの設定方法</v-alert-title>
-      <p class="body1">
-        デフォルトチェッカーまたはカスタムチェッカーを利用することができます。
-      </p>
-      <p class="body1">
-        デフォルトチェッカーは
-        <a
-          href="https://github.com/MikeMirzayanov/testlib/blob/master/checkers"
-          target="_blank"
-        >testlib のサンプル</a>
-        を利用しています。
-      </p>
-      <p class="body1">
-        カスタムチェッカーを利用する場合は，testlib を使って作成してください。
-        (サンプルを参考にしてください)
-      </p>
-    </v-alert>
+    <template v-if="problem">
+      <h3 class="mb-2">
+        判定方式
+      </h3>
+      <v-btn-toggle
+        :model-value="problem.judgeType"
+        class="mb-6"
+        color="primary"
+        variant="outlined"
+        density="comfortable"
+        mandatory
+        divided
+        :disabled="judgeTypeSaving"
+        @update:model-value="updateJudgeType($event)"
+      >
+        <v-btn
+          v-for="t in judgeTypes"
+          :key="t.value"
+          :value="t.value"
+        >
+          {{ t.title }}
+        </v-btn>
+      </v-btn-toggle>
+    </template>
 
-    <v-expansion-panels class="mb-4">
-      <v-expansion-panel class="description">
-        <v-expansion-panel-title>用語の説明</v-expansion-panel-title>
-        <v-expansion-panel-text>
-          <p class="body2">
-            「チェッカー」:ユーザのプログラムの出力に対して，正誤を判定するプログラムのこと.
-          </p>
-          <p class="body2">
-            「トークン」:
-            出力の文字列を空白区切りで分けた，それぞれの項目のこと．
-          </p>
-          <p class="body2">
-            トークンに分ける際，空白の種類の違いは無視されます．
-          </p>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-      <v-expansion-panel class="description">
-        <v-expansion-panel-title>
-          カスタムチェッカーの独自動作について（動的点数設定など）
-        </v-expansion-panel-title>
-        <v-expansion-panel-text>
-          <v-alert
-            class="mb-2"
-            variant="tonal"
-            title="動的点数設定について"
-            type="warning"
-          >
-            次の方法で、テストケースセットごとの点数を動的に設定できます。<br>
-            <ol class="mt-1 mb-2">
-              <li>
-                テストケースセットの「集計方法」を「合計」「最大」「最小」のいずれかに設定する。
-              </li>
-              <li>
-                カスタムチェッカーを選択し、チェッカーでは標準出力に
-                <code>MofeJudge::Score(0)</code>
-                と（文字列で）1行で出力する。（<code>0</code>
-                の部分に点数を入れる）
-              </li>
-            </ol>
-            「合計」の場合はセット内のテストケースに対する点数の合計値、
-            「最大」では最大値、「最小」では最小値が点数になります。<br>
-            出力しなかったケースについては集計対象外となり、対象ケースが 1
-            つも存在しない場合には 0 点となります。<br>
-            設定した配点については表示のみとなり、集計には利用されません。
-            （設定によっては点数が配点を超えることがあります）。<br>
-            提出自体に対する点数は、テストケースセットごとの点数の合計です。<br>
-            TLE / OLE / QLE / RE
-            となった場合（チェッカーで設定した場合も含む）は、 当該ケースは 0
-            点となります。<br>
-            TLE ノックアウトによりスキップされたケースは集計に含まれません。<br>
-            ※複数回出力したときの動作は未定義です。
-          </v-alert>
-          <v-alert
-            class="mb-4"
-            variant="tonal"
-            color="info"
-          >
-            カスタムチェッカーにて標準出力に
-            <code>MofeJudge::Status(QLE)</code>
-            と1行に出力すると、テストケースの結果を QLE にすることができます。
-            （そのほかに OLE と WA に対応）<br>
-            ※複数回出力したときの動作は未定義です。
-          </v-alert>
-        </v-expansion-panel-text>
-      </v-expansion-panel>
-    </v-expansion-panels>
-    <v-select
-      v-model="checker"
-      class="select-checker"
-      :items="checkers"
-      label="チェッカーを選択"
-    />
-    <template v-if="checker === 'custom'">
+    <template v-if="interactive">
+      <v-alert
+        v-if="!problem?.interactorPath"
+        class="mb-4"
+        type="warning"
+        variant="tonal"
+      >
+        {{ INTERACTIVE_NO_INTERACTOR }}
+      </v-alert>
+      <v-expansion-panels class="mb-4">
+        <ManageProblemsInteractiveHelpExpansionPanel />
+      </v-expansion-panels>
       <p class="body2">
         コンパイル時間短縮のため、無駄なヘッダー (特に
         <code>bits/stdc++.h</code>) の include は控えてください。
       </p>
       <v-file-input
-        label="チェッカーファイル"
+        v-model="interactorFile"
+        label="interactor のファイル"
         accept=".cc,.cpp"
-        @change="updateFile($event.target.files[0] || null)"
       />
+      <v-btn
+        color="primary"
+        block
+        prepend-icon="mdi-upload"
+        :loading="interactorUploading"
+        @click="uploadInteractor"
+      >
+        interactor をアップロード
+      </v-btn>
+      <v-btn
+        v-if="problem?.interactorPath"
+        class="mt-4"
+        color="secondary"
+        block
+        prepend-icon="mdi-download"
+        @click="downloadInteractor"
+      >
+        interactor をダウンロード
+      </v-btn>
     </template>
-    <v-btn
-      color="primary"
-      block
-      prepend-icon="mdi-content-save"
-      @click="submit"
-    >
-      保存
-    </v-btn>
-    <v-btn
-      class="mt-4"
-      color="secondary"
-      block
-      prepend-icon="mdi-download"
-      @click="download"
-    >
-      チェッカーファイルをダウンロード
-    </v-btn>
+
+    <template v-else>
+      <v-alert
+        class="mb-2"
+        variant="tonal"
+        type="info"
+      >
+        <v-alert-title>ジャッジの設定方法</v-alert-title>
+        <p class="body1">
+          デフォルトチェッカーまたはカスタムチェッカーを利用することができます。
+        </p>
+        <p class="body1">
+          デフォルトチェッカーは
+          <a
+            href="https://github.com/MikeMirzayanov/testlib/blob/master/checkers"
+            target="_blank"
+          >testlib のサンプル</a>
+          を利用しています。
+        </p>
+        <p class="body1">
+          カスタムチェッカーを利用する場合は，testlib を使って作成してください。
+          (サンプルを参考にしてください)
+        </p>
+      </v-alert>
+
+      <v-expansion-panels class="mb-4">
+        <v-expansion-panel class="description">
+          <v-expansion-panel-title>用語の説明</v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <p class="body2">
+              「チェッカー」:ユーザのプログラムの出力に対して，正誤を判定するプログラムのこと.
+            </p>
+            <p class="body2">
+              「トークン」:
+              出力の文字列を空白区切りで分けた，それぞれの項目のこと．
+            </p>
+            <p class="body2">
+              トークンに分ける際，空白の種類の違いは無視されます．
+            </p>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+        <v-expansion-panel class="description">
+          <v-expansion-panel-title>
+            カスタムチェッカーの独自動作について（動的点数設定など）
+          </v-expansion-panel-title>
+          <v-expansion-panel-text>
+            <v-alert
+              class="mb-2"
+              variant="tonal"
+              title="動的点数設定について"
+              type="warning"
+            >
+              次の方法で、テストケースセットごとの点数を動的に設定できます。<br>
+              <ol class="mt-1 mb-2">
+                <li>
+                  テストケースセットの「集計方法」を「合計」「最大」「最小」のいずれかに設定する。
+                </li>
+                <li>
+                  カスタムチェッカーを選択し、チェッカーでは標準出力に
+                  <code>MofeJudge::Score(0)</code>
+                  と（文字列で）1行で出力する。（<code>0</code>
+                  の部分に点数を入れる）
+                </li>
+              </ol>
+              「合計」の場合はセット内のテストケースに対する点数の合計値、
+              「最大」では最大値、「最小」では最小値が点数になります。<br>
+              出力しなかったケースについては集計対象外となり、対象ケースが 1
+              つも存在しない場合には 0 点となります。<br>
+              設定した配点については表示のみとなり、集計には利用されません。
+              （設定によっては点数が配点を超えることがあります）。<br>
+              提出自体に対する点数は、テストケースセットごとの点数の合計です。<br>
+              TLE / OLE / QLE / RE
+              となった場合（チェッカーで設定した場合も含む）は、 当該ケースは 0
+              点となります。<br>
+              TLE ノックアウトによりスキップされたケースは集計に含まれません。<br>
+              ※複数回出力したときの動作は未定義です。
+            </v-alert>
+            <v-alert
+              class="mb-4"
+              variant="tonal"
+              color="info"
+            >
+              カスタムチェッカーにて標準出力に
+              <code>MofeJudge::Status(QLE)</code>
+              と1行に出力すると、テストケースの結果を QLE にすることができます。
+              （そのほかに OLE と WA に対応）<br>
+              ※複数回出力したときの動作は未定義です。
+            </v-alert>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
+      <v-select
+        v-model="checker"
+        class="select-checker"
+        :items="checkers"
+        label="チェッカーを選択"
+      />
+      <template v-if="checker === 'custom'">
+        <p class="body2">
+          コンパイル時間短縮のため、無駄なヘッダー (特に
+          <code>bits/stdc++.h</code>) の include は控えてください。
+        </p>
+        <v-file-input
+          label="チェッカーファイル"
+          accept=".cc,.cpp"
+          @change="updateFile($event.target.files[0] || null)"
+        />
+      </template>
+      <v-btn
+        color="primary"
+        block
+        prepend-icon="mdi-content-save"
+        @click="submit"
+      >
+        保存
+      </v-btn>
+      <v-btn
+        class="mt-4"
+        color="secondary"
+        block
+        prepend-icon="mdi-download"
+        @click="download"
+      >
+        チェッカーファイルをダウンロード
+      </v-btn>
+    </template>
 
     <template v-if="problem">
       <v-divider class="my-6" />

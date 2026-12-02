@@ -1,3 +1,5 @@
+import type { JudgeType } from '~/types/problems'
+
 export type Difficulty =
   | 'Milk' |
   'Assam' |
@@ -33,4 +35,5 @@ export interface TaskDetail extends Task {
   samples: Sample[]
   // この問題で TLE ノックアウトを使えるか（問題の設定と既定から決まる）
   tleKnockout: boolean
+  judgeType: JudgeType
 }

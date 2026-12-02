@@ -1,6 +1,9 @@
 import type { Difficulty, Sample } from '~/types/task'
 import type { Contest } from '~/types/contest'
 
+// 判定方式。interactive は提出と interactor をパイプでつないで判定する
+export type JudgeType = 'batch' | 'interactive'
+
 export interface ProblemParams {
   name: string
   difficulty: Difficulty
@@ -48,6 +51,9 @@ export interface ProblemDetail {
   submissionLimit2: number | null
   // この問題で TLE ノックアウトを使えるか（既定は false）
   tleKnockout: boolean
+  judgeType: JudgeType
+  // interactor のソースのパス（無ければ null）
+  interactorPath: string | null
 }
 
 export type AggregateType = 'all' | 'sum' | 'max' | 'min'

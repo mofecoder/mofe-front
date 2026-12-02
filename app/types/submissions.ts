@@ -41,7 +41,9 @@ export type OutputStream =
   | 'user_stdout' |
   'user_stderr' |
   'checker_stdout' |
-  'checker_stderr'
+  'checker_stderr' |
+  'interactor_stdout' |
+  'interactor_stderr'
 
 export interface TestcaseOutputStream {
   stream: OutputStream

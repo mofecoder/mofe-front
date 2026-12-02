@@ -2,6 +2,7 @@
 import type { TaskDetail } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 import { useUserStore } from '~/store/user'
+import { INTERACTIVE_FLUSH_NOTE } from '~/constants/interactive'
 
 const props = defineProps<{
   contestSlug?: string
@@ -30,6 +31,8 @@ const path = computed(() =>
     : ''
 )
 const { user } = useUserStore()
+
+const interactive = computed(() => props.problem.judgeType === 'interactive')
 </script>
 
 <template>
@@ -40,8 +43,16 @@ const { user } = useUserStore()
   >
     <template v-if="problem">
       <v-card-title class="task-card-title">
-        <h2 class="d-flex">
+        <h2 class="d-flex align-center flex-wrap ga-2">
           {{ title }}
+          <v-chip
+            v-if="interactive"
+            color="deep-purple"
+            variant="tonal"
+            prepend-icon="mdi-swap-horizontal"
+          >
+            インタラクティブ
+          </v-chip>
         </h2>
         <div class="d-flex ga-2 flex-wrap mb-4">
           <v-btn
@@ -162,6 +173,15 @@ const { user } = useUserStore()
         </div>
       </v-card-title>
       <v-card-text class="mt-3 task-card-text">
+        <v-alert
+          v-if="interactive"
+          class="mb-4"
+          type="info"
+          variant="tonal"
+          density="compact"
+        >
+          {{ INTERACTIVE_FLUSH_NOTE }}
+        </v-alert>
         <section>
           <h3>問題文</h3>
           <MarkdownContent

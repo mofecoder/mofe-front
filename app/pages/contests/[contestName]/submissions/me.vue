@@ -59,7 +59,12 @@ watch(
 )
 
 async function rejudge(submissionIds: number[]) {
-  await contestsRepo.rejudge(contestName.value!, { submissionIds })
+  try {
+    await contestsRepo.rejudge(contestName.value!, { submissionIds })
+  } catch (e) {
+    alert(getErrorMessage(e, 'リジャッジできませんでした。'))
+    return
+  }
   await refresh()
 }
 
