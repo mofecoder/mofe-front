@@ -159,6 +159,11 @@ watch(
     font-size: 13px;
   }
 
+  // CodeMirror 既定のフォーカス時の点線の枠は出さない (CodeMirror 5 のときと同じ)
+  :deep(.cm-editor.cm-focused) {
+    outline: none;
+  }
+
   :deep(.cm-editor .cm-scroller) {
     font-family: 'JetBrains Mono', 'NotoSans JP', Menlo, Monaco, Consolas,
       'Courier New', monospace;
