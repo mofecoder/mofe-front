@@ -126,7 +126,9 @@ const TESTCASE_SHOW_MAX = 10
                   :status="status"
                   dense
                 />
-                <div>× {{ count }}</div>
+                <div class="ml-2">
+                  × {{ count }}
+                </div>
               </div>
             </div>
             <v-progress-linear
