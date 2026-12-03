@@ -77,10 +77,18 @@ const current = computed(
             {{ current.position }} - {{ current.name }}
           </NuxtLink>
         </v-card-title>
-        <v-card-text>
+        <v-card-text class="editorial-content">
           <MarkdownContent :markdown="current.editorial" />
         </v-card-text>
       </v-card>
     </template>
   </v-container>
 </template>
+
+<style scoped lang="scss">
+@use '@/styles/markdown';
+
+.editorial-content {
+  @include markdown.markdown();
+}
+</style>
