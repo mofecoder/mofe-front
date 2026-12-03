@@ -23,20 +23,24 @@ const { data: problem, refresh } = await useAsyncData(
   () => manageProblemsRepo.get(problemId.value)
 )
 
+const readOnly = computed(() => problem.value?.canEdit === false)
+
 useHead(() => ({
-  title: `[${problemId.value}] 問題の編集`
+  title: `[${problemId.value}] 問題の${readOnly.value ? '閲覧' : '編集'}`
 }))
 
-const tabs = ['overview', 'testcases', 'judge', 'editorial', 'preview']
-const tabNames = ['問題概要', 'テストケース', 'ジャッジ', '解説', '表示確認']
-const components = [
-  EditCard,
-  EditTestcasesCard,
-  EditJudgeCard,
-  EditEditorialCard,
-  CheckProblemCard
+const editTabs = [
+  { value: 'overview', title: '問題概要', component: EditCard },
+  { value: 'testcases', title: 'テストケース', component: EditTestcasesCard },
+  { value: 'judge', title: 'ジャッジ', component: EditJudgeCard },
+  { value: 'editorial', title: '解説', component: EditEditorialCard }
 ]
-const selected = ref(tabs[0])
+const previewTab = { value: 'preview', title: '表示確認', component: CheckProblemCard }
+const tabs = computed(() => readOnly.value ? [previewTab] : [...editTabs, previewTab])
+const selected = ref(readOnly.value ? 'preview' : 'overview')
+watch(readOnly, (value) => {
+  selected.value = value ? 'preview' : 'overview'
+})
 </script>
 
 <template>
@@ -62,9 +66,10 @@ const selected = ref(tabs[0])
       </v-btn>
     </div>
     <h3 v-if="problem">
-      編集中: [{{ problemId }}] {{ problem.name }}
+      {{ readOnly ? '閲覧中' : '編集中' }}: [{{ problemId }}] {{ problem.name }}
     </h3>
     <v-card
+      v-if="problem"
       class="mt-2"
       :class="{ 'editorial-tab': selected === 'editorial' }"
     >
@@ -74,11 +79,11 @@ const selected = ref(tabs[0])
         color="secondary"
       >
         <v-tab
-          v-for="(tab, i) in tabs"
-          :key="tab"
-          :value="tab"
+          v-for="tab in tabs"
+          :key="tab.value"
+          :value="tab.value"
         >
-          {{ tabNames[i] }}
+          {{ tab.title }}
         </v-tab>
       </v-tabs>
       <v-window
@@ -86,13 +91,13 @@ const selected = ref(tabs[0])
         :continuous="false"
       >
         <v-window-item
-          v-for="(tab, i) in tabs"
-          :key="i"
-          :value="tab"
+          v-for="tab in tabs"
+          :key="tab.value"
+          :value="tab.value"
           eager
         >
           <component
-            :is="components[i]"
+            :is="tab.component"
             :problem-id="problemId"
             @update="refresh"
           />

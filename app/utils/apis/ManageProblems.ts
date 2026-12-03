@@ -33,7 +33,10 @@ type RequestOptions = Pick<FetchOptions, 'signal' | 'retry' | 'timeout'>
 export const manageProblemsApi = () => {
   const api = useNuxtApp().$api
   return {
-    list: () => api<Problem[]>('/problems'),
+    list: ({ includeTested }: { includeTested?: boolean } = {}) =>
+      api<Problem[]>('/problems', {
+        query: includeTested ? { include_tested: 'true' } : {}
+      }),
     unsetProblems: () =>
       api<AdminProblem[]>('/manage/problems/unset_problems'),
     get: (id: number) => api<ProblemDetail>(`/problems/${id}`),

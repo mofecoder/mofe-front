@@ -25,6 +25,7 @@ export interface ProblemBase {
 export interface Problem extends ProblemBase {
   id: number
   writerUser: string
+  tester: boolean
   contest: null | {
     slug: string
     name: string
@@ -33,6 +34,7 @@ export interface Problem extends ProblemBase {
 
 export interface ProblemDetail {
   id: number
+  canEdit: boolean
   slug: string | null
   executionTimeLimit: number
   name: string
