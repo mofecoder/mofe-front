@@ -95,7 +95,7 @@ async function release() {
         :disabled="Number(minutes) === 0"
       />
       <p class="text-body-small text-medium-emphasis">
-        凍結中は、提出の一覧と解説も、解除されるまで管理者以外に公開されません。
+        凍結中は、提出の一覧も解除されるまで管理者以外に公開されません。解説は凍結に関係なく終了後に公開されます。
       </p>
     </v-card-text>
     <v-card-actions>
