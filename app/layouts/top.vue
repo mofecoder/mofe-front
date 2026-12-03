@@ -108,6 +108,7 @@ onMounted(() => {
         <template v-if="$vuetify.display.mobile">
           <v-app-bar-nav-icon
             variant="text"
+            aria-label="メニューを開く"
             @click.stop="drawer = !drawer"
           />
         </template>

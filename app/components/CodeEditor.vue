@@ -159,9 +159,15 @@ watch(
     font-size: 13px;
   }
 
-  // CodeMirror 既定のフォーカス時の点線の枠は出さない (CodeMirror 5 のときと同じ)
+  // CodeMirror 既定のフォーカス時の点線の枠は、マウスで触ったときは出さない (CodeMirror 5 のときと同じ)。
+  // キーボードで移動してきたとき (:focus-visible) は、どこにいるか分かるよう枠を出す
   :deep(.cm-editor.cm-focused) {
     outline: none;
+  }
+
+  :deep(.cm-editor.cm-focused:has(.cm-content:focus-visible)) {
+    outline: 2px solid rgb(var(--v-theme-primary));
+    outline-offset: 1px;
   }
 
   :deep(.cm-editor .cm-scroller) {

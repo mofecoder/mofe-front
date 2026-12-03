@@ -74,6 +74,7 @@ const items = computed(() => {
           <td>
             <v-btn
               icon="mdi-eye"
+              aria-label="問題を見る"
               variant="text"
               size="small"
               density="comfortable"
@@ -82,6 +83,7 @@ const items = computed(() => {
             <v-icon-btn
               v-if="showEdit"
               icon="mdi-pencil"
+              aria-label="問題を編集"
               variant="text"
               size="small"
               @click="emits('edit', item.id)"

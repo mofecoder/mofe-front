@@ -13,6 +13,7 @@
             color="secondary"
             v-bind="props"
             icon="mdi-account-group"
+            aria-label="チームのメンバー"
             size="small"
             variant="text"
           />
@@ -35,6 +36,7 @@
       v-if="submissions && !user.teamMember"
       class="ms-1"
       icon="mdi-text-box-search"
+      aria-label="このユーザの提出を見る"
       size="x-small"
       variant="text"
       density="compact"

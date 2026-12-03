@@ -234,6 +234,7 @@ function describe(s: TestcaseOutputStream): string {
                 variant="flat"
                 size="small"
                 icon="mdi-eye-off-outline"
+                aria-label="出力の表示を切り替え"
                 active-icon="mdi-eye-outline"
                 @click="toggle(row.result)"
               />

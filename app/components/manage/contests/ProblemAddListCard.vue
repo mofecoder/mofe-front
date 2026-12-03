@@ -51,6 +51,7 @@ const emits = defineEmits<{
               <v-btn
                 :to="`/manage/problems/${item.id}`"
                 icon="mdi-pencil"
+                aria-label="問題を編集"
                 density="comfortable"
                 variant="text"
               />

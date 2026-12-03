@@ -77,6 +77,7 @@ const search = ref('')
           <v-icon-btn
             size="small"
             icon="mdi-arrow-up-circle"
+            aria-label="writer にする"
             variant="text"
             @click="update(item.id, item.name, 'writer')"
           />
@@ -86,6 +87,7 @@ const search = ref('')
           <v-icon-btn
             size="small"
             icon="mdi-arrow-down-circle"
+            aria-label="member に戻す"
             variant="text"
             @click="update(item.id, item.name, 'member')"
           />

@@ -223,6 +223,7 @@ const filterStatus = computed({
       <v-btn
         density="compact"
         icon="mdi-eye"
+        aria-label="提出の詳細を見る"
         variant="text"
         :to="`/contests/${contestSlug}/submissions/${submissionsData[index]!.id}`"
       />

@@ -389,6 +389,7 @@ const addSetMultiple = async () => {
                   <td>
                     <v-icon-btn
                       icon="mdi-pencil"
+                      aria-label="テストケースセットを編集"
                       size="small"
                       variant="text"
                       @click="editSet(set.id)"
@@ -396,6 +397,7 @@ const addSetMultiple = async () => {
                     <v-icon-btn
                       v-if="!['all', 'sample'].includes(set.name)"
                       icon="mdi-delete"
+                      aria-label="テストケースセットを削除"
                       size="small"
                       variant="text"
                       @click="deleteSet(set.id)"
@@ -491,6 +493,7 @@ const addSetMultiple = async () => {
                   <td>
                     <v-icon-btn
                       icon="mdi-pencil"
+                      aria-label="テストケースを編集"
                       :disabled="testcaseLoading"
                       variant="text"
                       size="small"
@@ -498,6 +501,7 @@ const addSetMultiple = async () => {
                     />
                     <v-icon-btn
                       icon="mdi-delete"
+                      aria-label="テストケースを削除"
                       :disabled="testcaseLoading"
                       variant="text"
                       size="small"

@@ -78,6 +78,7 @@ const items = computed(() =>
     <template #item.edit="{ item }">
       <v-btn
         icon="mdi-pencil"
+        aria-label="問題を編集"
         variant="text"
         size="small"
         density="comfortable"

@@ -74,6 +74,7 @@ const onPaste = (event: ClipboardEvent) => {
             <v-list-item-action start>
               <v-icon-btn
                 icon="mdi-close"
+                aria-label="削除"
                 size="small"
                 variant="text"
                 @click="$emit('remove', user)"

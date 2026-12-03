@@ -60,6 +60,7 @@ const items = computed(() => {
           <v-btn
             size="small"
             icon="mdi-pencil"
+            aria-label="記事を編集"
             variant="text"
             :to="`/admin/posts/${item.id}`"
           />

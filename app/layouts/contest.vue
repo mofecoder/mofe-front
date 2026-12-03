@@ -79,6 +79,7 @@ const role = computed(() => {
       <template #prepend>
         <v-app-bar-nav-icon
           variant="text"
+          aria-label="メニューを開く"
           class="d-lg-none contest-header__nav-icon"
           @click.stop="drawer = !drawer"
         >
@@ -88,6 +89,7 @@ const role = computed(() => {
       <template v-if="contest">
         <v-btn
           icon="mdi-tea"
+          aria-label="トップへ"
           to="/"
         />
         <!-- 狭い画面でもコンテスト名を出す (長いときは省略する) -->

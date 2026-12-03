@@ -39,6 +39,7 @@ function filter(value: string, queryText: string) {
       <template #activator="{ props: p }">
         <v-btn
           icon="mdi-information-outline"
+          aria-label="言語の詳細"
           v-bind="p"
           variant="text"
           target="_blank"

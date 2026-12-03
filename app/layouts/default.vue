@@ -15,6 +15,7 @@ const year = dayjs().year()
         <v-btn
           :active="false"
           icon="mdi-home"
+          aria-label="トップへ"
           to="/"
         />
       </template>

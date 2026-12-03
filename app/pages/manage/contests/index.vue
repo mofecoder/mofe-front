@@ -63,6 +63,7 @@ const items = computed(
         density="comfortable"
         :to="`/contests/${item.slug}`"
         icon="mdi-eye"
+        aria-label="コンテストを見る"
         variant="text"
       />
       <v-btn
@@ -70,6 +71,7 @@ const items = computed(
         density="comfortable"
         :to="`/manage/contests/${item.slug}`"
         icon="mdi-pencil"
+        aria-label="コンテストを編集"
         variant="text"
       />
     </template>
