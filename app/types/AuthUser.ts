@@ -6,6 +6,8 @@ export interface AuthUser {
   uid: string
   allowPasswordChange: boolean
   role: string
+  managesContests: boolean
+  managesProblems: boolean
   atcoderId: string | null
   writerRequestCode: string | null
 }

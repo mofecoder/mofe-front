@@ -34,6 +34,7 @@ const links = [
 ]
 
 const userStore = useUserStore()
+const manageLinks = useManageLinks()
 
 const problemsLink = {
   title: '問題管理',
@@ -137,11 +138,16 @@ onMounted(() => {
         >
           {{ item.title }}
         </v-list-item>
-        <template v-if="role === 'writer'">
+        <template v-if="manageLinks.length">
           <v-divider inset />
-          <v-list-item v-bind="problemsLink.props">
-            {{ problemsLink.title }}
-          </v-list-item>
+          <v-list-item
+            v-for="item in manageLinks"
+            :key="item.to"
+            :title="item.title"
+            :prepend-icon="item.icon"
+            :to="item.to"
+            rounded="xl"
+          />
         </template>
         <template v-if="role === 'admin'">
           <v-list-subheader>管理画面</v-list-subheader>

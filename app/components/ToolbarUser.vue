@@ -8,6 +8,7 @@ defineProps<{
 
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
+const manageLinks = useManageLinks()
 
 const route = useRoute()
 // メニューの activator は 1 つだけ描く。CSS で隠したボタンにも props を渡すと、
@@ -75,23 +76,32 @@ const signOut = async () => {
               title="アカウント設定"
               to="/user"
             />
-            <v-list-item
-              v-if="user.role === 'admin'"
-              prepend-icon="mdi-security"
-              title="管理ページ"
-              to="/admin"
-            />
-            <v-list-item
-              prepend-icon="mdi-application-cog"
-              title="コンテスト管理"
-              to="/manage/contests"
-            />
-            <v-list-item
-              v-if="user.role === 'writer' || user.role === 'admin'"
-              prepend-icon="mdi-text-box-multiple-outline"
-              title="問題管理"
-              to="/manage/problems"
-            />
+            <template v-if="userStore.isAdmin">
+              <v-list-item
+                prepend-icon="mdi-security"
+                title="管理ページ"
+                to="/admin"
+              />
+              <v-list-item
+                prepend-icon="mdi-application-cog"
+                title="コンテスト管理"
+                to="/manage/contests"
+              />
+              <v-list-item
+                prepend-icon="mdi-text-box-multiple-outline"
+                title="問題管理"
+                to="/manage/problems"
+              />
+            </template>
+            <template v-else>
+              <v-list-item
+                v-for="item in manageLinks"
+                :key="item.to"
+                :title="item.title"
+                :prepend-icon="item.icon"
+                :to="item.to"
+              />
+            </template>
             <v-divider />
             <v-list-subheader>テーマ</v-list-subheader>
             <v-list-item
