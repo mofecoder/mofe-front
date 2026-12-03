@@ -9,6 +9,10 @@ export interface Contest {
   endAt: string
 }
 
+export interface ManageContest extends Contest {
+  canEdit: boolean
+}
+
 export interface ContestDetail extends Contest {
   tasks?: Task[]
   description: string

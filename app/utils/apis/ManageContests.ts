@@ -3,13 +3,14 @@ import type {
   Contest,
   ContestCreateParam,
   ContestDetailManage,
-  ContestEditParam
+  ContestEditParam,
+  ManageContest
 } from '~/types/contest'
 
 export const manageContestsApi = () => {
   const api = useNuxtApp().$api
   return {
-    list: () => api<Contest[]>('/manage/contests'),
+    list: () => api<ManageContest[]>('/manage/contests'),
     get: (slug: string) => api<ContestDetailManage>(`/manage/contests/${slug}`),
     create: (body: ContestCreateParam) =>
       api<Contest>('/contests', { method: 'POST', body }),

@@ -29,6 +29,7 @@ const items = computed(
     contests.value?.map((contest) => ({
       name: contest.name,
       slug: contest.slug,
+      canEdit: contest.canEdit,
       startAt: dayjs(contest.startAt).format('YYYY/MM/DD HH:mm'),
       endAt: dayjs(contest.endAt).format('YYYY/MM/DD HH:mm')
     })) || []
@@ -40,7 +41,7 @@ const items = computed(
     :headers="headers"
     :items="items"
     locale="ja"
-    no-data-text="管理しているコンテストはありません"
+    no-data-text="担当しているコンテストはありません"
   >
     <template #top>
       <v-toolbar
@@ -89,6 +90,7 @@ const items = computed(
         variant="text"
       />
       <v-btn
+        v-if="item.canEdit"
         size="small"
         density="comfortable"
         :to="`/manage/contests/${item.slug}`"

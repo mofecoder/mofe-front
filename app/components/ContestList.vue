@@ -26,9 +26,9 @@ const checkStatus = (contest: Contest) => {
         nav
         density="comfortable"
       >
-        <v-list-subheader>コンテスト一覧（最新10件）</v-list-subheader>
+        <v-list-subheader>コンテスト一覧</v-list-subheader>
         <v-list-item
-          v-for="contest in contests.slice(0, 10)"
+          v-for="contest in contests"
           :key="contest.slug"
           :to="`/contests/${contest.slug}`"
         >
