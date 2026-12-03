@@ -15,6 +15,7 @@ export interface ProblemParams {
   executionTimeLimit: number
   submissionLimit1: string | number | null
   submissionLimit2: string | number | null
+  editorial?: string | null
 }
 
 export interface ProblemBase {
@@ -54,6 +55,7 @@ export interface ProblemDetail {
   judgeType: JudgeType
   // interactor のソースのパス（無ければ null）
   interactorPath: string | null
+  editorial: string | null
 }
 
 export type AggregateType = 'all' | 'sum' | 'max' | 'min'

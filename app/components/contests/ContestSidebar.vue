@@ -142,10 +142,9 @@ const tasks = computed(() => {
       title="順位表"
     />
     <v-list-item
-      v-if="afterContest || (contest && contest.editorial)"
-      :href="contest.editorial ?? undefined"
-      :disabled="contest.editorial == null"
-      target="_blank"
+      v-if="afterContest || contest.hasEditorials"
+      :to="contest.hasEditorials ? `/contests/${contestName}/editorial` : undefined"
+      :disabled="!contest.hasEditorials"
       prepend-icon="mdi-file-document-outline"
       title="解説"
     />

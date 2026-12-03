@@ -29,6 +29,7 @@ export interface ContestDetail extends Contest {
   freezeMinutes: number | null
   unfreezeAt: string | null
   frozen: boolean
+  hasEditorials: boolean
 }
 
 export interface ContestDetailManage extends ContestDetail {
