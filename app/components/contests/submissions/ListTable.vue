@@ -27,7 +27,23 @@ const props = defineProps<{
   loading: boolean
 }>()
 
-const rejudgeIds: Set<number> = reactive(new Set())
+const selectedIds = reactive(new Set<number>())
+const canRejudge = computed(() => Boolean(props.writtenTasks?.length))
+const selectionLimitReached = computed(() => !canRejudge.value && selectedIds.size >= 2)
+const compareTo = computed(() => {
+  if (selectedIds.size !== 2) return
+  const [a, b] = selectedIds
+  return {
+    path: `/contests/${props.contestSlug}/submissions/compare`,
+    query: { a, b }
+  }
+})
+
+watch(() => props.contestSlug, () => selectedIds.clear())
+watch(canRejudge, (allowed) => {
+  if (allowed) return
+  for (const id of [...selectedIds].slice(2)) selectedIds.delete(id)
+})
 
 const loadingInner = ref(false)
 
@@ -38,27 +54,18 @@ useIntervalFn(
   () => props.interval
 )
 
-const headers = computed(() => {
-  const ret: DataTableHeader[] = [
-    { title: '日時', key: 'date' },
-    { title: 'ユーザ', key: 'user' },
-    { title: '問題', key: 'task' },
-    { title: '言語', key: 'lang' },
-    { title: '得点', key: 'score', align: 'end' },
-    { title: '結果', key: 'status', align: 'center' },
-    { title: '実行時間', key: 'executionTime', align: 'end' },
-    { title: 'メモリ', key: 'executionMemory', align: 'end' },
-    { title: '', key: 'action', sortable: false }
-  ]
-  if (props.writtenTasks?.length) {
-    ret.unshift({
-      title: '',
-      key: 'rejudge',
-      sortable: false
-    })
-  }
-  return ret
-})
+const headers: DataTableHeader[] = [
+  { title: '', key: 'selection', sortable: false },
+  { title: '日時', key: 'date' },
+  { title: 'ユーザ', key: 'user' },
+  { title: '問題', key: 'task' },
+  { title: '言語', key: 'lang' },
+  { title: '得点', key: 'score', align: 'end' },
+  { title: '結果', key: 'status', align: 'center' },
+  { title: '実行時間', key: 'executionTime', align: 'end' },
+  { title: 'メモリ', key: 'executionMemory', align: 'end' },
+  { title: '', key: 'action', sortable: false }
+]
 
 const { findLanguage, languageGroups } = useLanguages()
 
@@ -107,14 +114,15 @@ async function reload() {
   emits('refresh', false)
 }
 
-function setRejudgeStatus(value: boolean, item: { id: number }) {
-  if (value) rejudgeIds.add(item.id)
-  else rejudgeIds.delete(item.id)
+function setSelected(id: number, value: boolean | null) {
+  if (!value) selectedIds.delete(id)
+  else if (!selectionLimitReached.value) selectedIds.add(id)
 }
 
 function rejudge() {
-  emits('rejudge', Array.from(rejudgeIds))
-  rejudgeIds.clear()
+  if (!canRejudge.value || !selectedIds.size) return
+  emits('rejudge', Array.from(selectedIds))
+  selectedIds.clear()
 }
 
 const filterTask = computed({
@@ -251,20 +259,34 @@ const filterLang = computed({
     <template #item.executionMemory="{ item }">
       {{ item.executionMemory == null ? '' : `${item.executionMemory} KB` }}
     </template>
-    <template #item.rejudge="{ index }">
+    <template #item.selection="{ item }">
       <v-checkbox-btn
-        :model-value="rejudgeIds.has(submissionsData[index]!.id)"
+        :model-value="selectedIds.has(item.id)"
+        :disabled="selectionLimitReached && !selectedIds.has(item.id)"
+        :aria-label="`提出 #${item.id} を選択`"
         density="compact"
-        @update:model-value="setRejudgeStatus($event, submissionsData[index]!)"
+        @update:model-value="setSelected(item.id, $event)"
       />
     </template>
   </v-data-table-server>
-  <div v-if="rejudgeIds.size">
+  <div
+    v-if="compareTo || (canRejudge && selectedIds.size)"
+    class="d-flex flex-wrap ga-2"
+  >
     <v-btn
+      v-if="canRejudge && selectedIds.size"
       color="orange-lighten-3"
       @click="rejudge"
     >
-      選択した提出 ({{ rejudgeIds.size }} 件) をリジャッジする
+      選択した提出 ({{ selectedIds.size }} 件) をリジャッジする
+    </v-btn>
+    <v-btn
+      v-if="compareTo"
+      color="primary"
+      prepend-icon="mdi-compare-horizontal"
+      :to="compareTo"
+    >
+      選択した2件を比較する
     </v-btn>
   </div>
 </template>
