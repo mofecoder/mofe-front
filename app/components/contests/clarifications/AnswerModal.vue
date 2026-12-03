@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { contestsApi } from '~/utils/apis'
+import { MAX_ANSWER_CHARS } from '~/constants/limits'
 
 const props = defineProps<{
   contestSlug: string
@@ -61,7 +62,8 @@ async function answer() {
             rows="3"
             label="回答"
             hint="回答を空欄にして全体公開すると、「質問」の内容がアナウンス扱いになります。"
-            counter="255"
+            :counter="MAX_ANSWER_CHARS"
+            :maxlength="MAX_ANSWER_CHARS"
             persistent-hint
           />
           <v-switch

@@ -3,6 +3,7 @@ import type { CodeTest } from '~/types/codeTest'
 import { PENDING_CODE_TEST_STATUSES } from '~/types/codeTest'
 import type { Language } from '~/types/language'
 import { codeTestsApi } from '~/utils/apis'
+import { sourceSizeError } from '~/constants/limits'
 import { useUserStore } from '~/store/user'
 import LanguageSelector from '~/components/contests/LanguageSelector.vue'
 
@@ -119,7 +120,8 @@ watch(
 
 async function run() {
   if (!language.value || !contestName.value) return
-  error.value = null
+  error.value = sourceSizeError(source.value)
+  if (error.value) return
   running.value = true
   try {
     const c = await codeTestsRepo.create({

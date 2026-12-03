@@ -6,6 +6,7 @@ import type { Language } from '~/types/language'
 import LanguageSelector from '~/components/contests/LanguageSelector.vue'
 import { TLE_KNOCKOUT_HINT, TLE_KNOCKOUT_LEGACY } from '~/constants/tleKnockout'
 import { INTERACTIVE_LEGACY } from '~/constants/interactive'
+import { sourceSizeError } from '~/constants/limits'
 
 const props = defineProps<{
   contestSlug: string
@@ -119,6 +120,12 @@ async function submit() {
     alert('空のソースは提出できません。')
     return
   }
+  const sizeError = sourceSizeError(sourceCode)
+  if (sizeError) {
+    error.value = sizeError
+    return
+  }
+  error.value = null
   if (import.meta.client) {
     localStorage.setItem('submitLang', language.value!.key)
   }
@@ -136,7 +143,9 @@ async function submit() {
     )
     await router.push(`/contests/${props.contestSlug}/submissions/me`)
   } catch (err) {
-    if (getErrorStatus(err) === 425) {
+    if (getErrorStatus(err) === 413) {
+      error.value = getErrorMessage(err, 'ソースが大きすぎます。')
+    } else if (getErrorStatus(err) === 425) {
       error.value = getErrorMessage(err, '提出制限により提出できません。')
     } else if (getErrorStatus(err) === 403) {
       error.value = getErrorMessage(err, '提出できません。')

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Task } from '~/types/task'
+import { MAX_QUESTION_CHARS } from '~/constants/limits'
 
 const props = defineProps<{
   value: boolean
@@ -56,7 +57,8 @@ const items = computed(() => {
           v-model="content"
           rows="3"
           label="質問"
-          counter="255"
+          :counter="MAX_QUESTION_CHARS"
+          :maxlength="MAX_QUESTION_CHARS"
         />
       </v-card-text>
       <v-card-actions>
