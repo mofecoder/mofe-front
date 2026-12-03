@@ -12,15 +12,25 @@ export function useAnnouncements(contestName: MaybeRefOrGetter<string | undefine
     (clarifications.value ?? []).filter((c) => c.kind === 'announcement')
   )
 
-  const dismissedKey = computed(() => `${toValue(contestName)}_announcements_dismissed`)
+  // コンテストが決まっていないときは null (読み込みも保存もしない)
+  const dismissedKey = computed(() => {
+    const name = toValue(contestName)
+    return name ? `${name}_announcements_dismissed` : null
+  })
   const dismissed = ref<number[]>([])
+  const load = (key: string | null) => {
+    dismissed.value = key ? JSON.parse(localStorage.getItem(key) ?? '[]') : []
+  }
+  // localStorage はクライアントだけなので、マウントの後に読み込み、コンテストが変わったら読み直す
   onMounted(() => {
-    dismissed.value = JSON.parse(localStorage.getItem(dismissedKey.value) ?? '[]')
+    watch(dismissedKey, load, { immediate: true })
   })
 
   function dismiss(id: number) {
     dismissed.value = [...dismissed.value, id]
-    localStorage.setItem(dismissedKey.value, JSON.stringify(dismissed.value))
+    if (dismissedKey.value) {
+      localStorage.setItem(dismissedKey.value, JSON.stringify(dismissed.value))
+    }
   }
 
   const unread = computed(() =>
