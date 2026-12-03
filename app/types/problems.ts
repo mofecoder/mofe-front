@@ -15,7 +15,6 @@ export interface ProblemParams {
   executionTimeLimit: number
   submissionLimit1: string | number | null
   submissionLimit2: string | number | null
-  editorial?: string | null
 }
 
 export interface ProblemBase {

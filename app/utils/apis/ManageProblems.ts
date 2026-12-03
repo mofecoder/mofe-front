@@ -41,6 +41,11 @@ export const manageProblemsApi = () => {
       api<ProblemDetail>('/problems', { method: 'POST', body }),
     update: (id: number, body: { problem: ProblemParams }) =>
       api<ProblemDetail>(`/problems/${id}`, { method: 'PUT', body }),
+    updateEditorial: (id: number, editorial: string) =>
+      api<ProblemDetail>(`/problems/${id}`, {
+        method: 'PUT',
+        body: { problem: { editorial } }
+      }),
     // TLE ノックアウトの設定だけを変える
     updateTleKnockout: (id: number, tleKnockout: boolean) =>
       api<ProblemDetail>(`/problems/${id}`, {

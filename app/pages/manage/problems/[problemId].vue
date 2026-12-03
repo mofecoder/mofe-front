@@ -2,6 +2,7 @@
 import EditCard from '~/components/manage/problems/EditCard.vue'
 import EditTestcasesCard from '~/components/manage/problems/EditTestcasesCard.vue'
 import EditJudgeCard from '~/components/manage/problems/EditJudgeCard.vue'
+import EditEditorialCard from '~/components/manage/problems/EditEditorialCard.vue'
 import CheckProblemCard from '~/components/manage/problems/CheckProblemCard.vue'
 import { manageProblemsApi } from '~/utils/apis'
 
@@ -26,12 +27,13 @@ useHead(() => ({
   title: `[${problemId.value}] 問題の編集`
 }))
 
-const tabs = ['overview', 'testcases', 'judge', 'preview']
-const tabNames = ['問題概要', 'テストケース', 'ジャッジ', '表示確認']
+const tabs = ['overview', 'testcases', 'judge', 'editorial', 'preview']
+const tabNames = ['問題概要', 'テストケース', 'ジャッジ', '解説', '表示確認']
 const components = [
   EditCard,
   EditTestcasesCard,
   EditJudgeCard,
+  EditEditorialCard,
   CheckProblemCard
 ]
 const selected = ref(tabs[0])
@@ -62,7 +64,10 @@ const selected = ref(tabs[0])
     <h3 v-if="problem">
       編集中: [{{ problemId }}] {{ problem.name }}
     </h3>
-    <v-card class="mt-2">
+    <v-card
+      class="mt-2"
+      :class="{ 'editorial-tab': selected === 'editorial' }"
+    >
       <v-tabs
         v-model="selected"
         align-tabs="center"
@@ -97,4 +102,12 @@ const selected = ref(tabs[0])
   </v-container>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+@media (min-width: 960px) {
+  .editorial-tab,
+  .editorial-tab :deep(.v-window) {
+    /* プレビューをページのスクロールに追従させる。 */
+    overflow: clip;
+  }
+}
+</style>

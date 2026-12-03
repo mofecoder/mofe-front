@@ -2,7 +2,6 @@
 import { ref, reactive } from 'vue'
 import { manageProblemsApi } from '~/utils/apis'
 import { Difficulties } from '~/constants/difficulty'
-import { MAX_EDITORIAL_CHARS } from '~/constants/limits'
 
 const toast = useToast()
 
@@ -22,7 +21,6 @@ const modals = reactive({
   problemStatement: false,
   constraints: false,
   partialScores: false,
-  editorial: false,
   input: false,
   output: false
 })
@@ -106,7 +104,6 @@ const onSubmit = async () => {
         inputFormat: problem.value.inputFormat,
         outputFormat: problem.value.outputFormat,
         statement: problem.value.statement,
-        editorial: problem.value.editorial ?? '',
         executionTimeLimit: problem.value.executionTimeLimit,
         submissionLimit1: problem.value.submissionLimit1,
         submissionLimit2: problem.value.submissionLimit2
@@ -310,34 +307,6 @@ const removeTester = async (name: string) => {
           :markdown="problem.constraints"
           :value="modals.constraints"
           @close="modals.constraints = false"
-        />
-        <!-- 解説 -->
-        <v-row class="justify-end">
-          <MarkdownPreviewButton @click="modals.editorial = true" />
-        </v-row>
-        <v-row class="mt-1">
-          <v-col
-            cols="12"
-            class="pt-0 pb-2"
-          >
-            <MarkdownTextarea
-              v-model="problem.editorial"
-              label="解説 (Markdown)"
-              hint="コンテストが終わって順位表の凍結が解除されると、参加者に公開されます。"
-              persistent-hint
-              variant="outlined"
-              auto-grow
-              :counter="MAX_EDITORIAL_CHARS"
-              :maxlength="MAX_EDITORIAL_CHARS"
-              @keydown.ctrl.enter="onSubmit"
-            />
-          </v-col>
-        </v-row>
-        <MarkdownPreviewModal
-          title="プレビュー - 解説"
-          :markdown="problem.editorial"
-          :value="modals.editorial"
-          @close="modals.editorial = false"
         />
         <!-- 部分点 -->
         <v-row class="justify-space-between">
