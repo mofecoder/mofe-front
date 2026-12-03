@@ -95,7 +95,7 @@ const tasks = computed(() => {
     <v-list-item
       :to="`/contests/${contestName}/clarifications`"
       prepend-icon="mdi-comment-question-outline"
-      title="質問"
+      title="質問・お知らせ"
     >
       <template
         v-if="unreadClarifications"

@@ -77,11 +77,21 @@ export const contestsApi = () => {
       api<Clarification>(`/contests/${p.slug}/clarifications/${p.id}`),
     createClarification: (
       slug: string,
-      body: { clarification: { task: string | null, question: string } }
+      body: {
+        clarification: {
+          task: string | null
+          question: string
+          kind?: 'announcement'
+        }
+      }
     ) =>
       api<Clarification>(`/contests/${slug}/clarifications`, {
         method: 'POST',
         body
+      }),
+    deleteClarification: (p: { slug: string, id: number }) =>
+      api<unknown>(`/contests/${p.slug}/clarifications/${p.id}`, {
+        method: 'DELETE'
       }),
     updateClarification: (
       p: { slug: string, id: number },

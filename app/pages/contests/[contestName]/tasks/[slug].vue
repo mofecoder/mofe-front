@@ -55,6 +55,10 @@ const canDebug = computed(
     class="pa-0"
     fluid
   >
+    <ContestsClarificationsAnnouncementBanner
+      :contest-name="contestName!"
+      :task-slug="slug"
+    />
     <ProblemsViewProblemCard
       :id="id"
       :problem="problem"

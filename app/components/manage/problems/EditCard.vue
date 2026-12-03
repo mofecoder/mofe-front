@@ -2,6 +2,7 @@
 import { ref, reactive } from 'vue'
 import { manageProblemsApi } from '~/utils/apis'
 import { Difficulties } from '~/constants/difficulty'
+import { MAX_EDITORIAL_CHARS } from '~/constants/limits'
 
 const toast = useToast()
 
@@ -326,8 +327,8 @@ const removeTester = async (name: string) => {
               persistent-hint
               variant="outlined"
               auto-grow
-              counter
-              maxlength="20000"
+              :counter="MAX_EDITORIAL_CHARS"
+              :maxlength="MAX_EDITORIAL_CHARS"
               @keydown.ctrl.enter="onSubmit"
             />
           </v-col>

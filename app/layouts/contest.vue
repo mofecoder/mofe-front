@@ -56,6 +56,25 @@ watch(unreadClarifications, (value, oldValue) => {
   }
 })
 
+const { announcements } = useAnnouncements(() => contest.value?.slug)
+const notification = useBrowserNotification()
+const newAnnouncement = ref(false)
+// 最初に読み込んだ分は新着にしない。2 回目以降の取得で増えた分だけを知らせる
+let knownAnnouncementIds: Set<number> | null = null
+watch(announcements, (list) => {
+  if (!contestStore.clarifications) return
+  const added = knownAnnouncementIds
+    ? list.filter((a) => !knownAnnouncementIds!.has(a.id))
+    : []
+  knownAnnouncementIds = new Set(list.map((a) => a.id))
+  if (added.length === 0) return
+  newAnnouncement.value = true
+  notification.notify('お知らせ', added[0]!.question)
+})
+watch(() => contest.value?.slug, () => {
+  knownAnnouncementIds = null
+})
+
 const { lgAndUp: desktop } = useDisplay()
 const opened = ref(['Problems'])
 const role = computed(() => {
@@ -137,6 +156,10 @@ const role = computed(() => {
     </v-navigation-drawer>
     <v-main>
       <v-container>
+        <ContestsClarificationsAnnouncementBanner
+          v-if="contest"
+          :contest-name="contest.slug"
+        />
         <slot />
         <v-snackbar
           v-model="newClarifications"
@@ -147,6 +170,16 @@ const role = computed(() => {
           close-on-content-click
         >
           質問が更新されました！
+        </v-snackbar>
+        <v-snackbar
+          v-model="newAnnouncement"
+          location="bottom right"
+          color="warning"
+          :timeout="-1"
+          close-on-back
+          close-on-content-click
+        >
+          新しいお知らせがあります！
         </v-snackbar>
       </v-container>
     </v-main>
