@@ -1,4 +1,5 @@
 import type { Clarification } from '~/types/clarification'
+import { useContestStore } from '~/store/contest'
 
 /**
  * コンテストのお知らせ。質問 (clarification) の一種として取得したものから絞り込む。

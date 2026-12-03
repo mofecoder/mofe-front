@@ -499,6 +499,9 @@ function updateSort(column: string | null) {
     }
 
     .sort-button {
+      background: none;
+      border: 0;
+      padding: 2px;
       cursor: pointer;
       color: inherit;
       font: inherit;
