@@ -3,6 +3,8 @@ import type { Dayjs } from 'dayjs'
 import type { ContestDetail } from '~/types/contest'
 import { manageContestsApi } from '~/utils/apis'
 
+const toast = useToast()
+
 const dayjs = useDayjs()
 
 definePageMeta({
@@ -49,7 +51,7 @@ const submit = async () => {
       officialMode: params.officialMode
     })
   } catch (e) {
-    alert(getErrorMessage(e, 'コンテストの作成に失敗しました'))
+    toast.error(getErrorMessage(e, 'コンテストの作成に失敗しました'))
     return
   }
   await router.push(`/manage/contests/${params.slug}`)

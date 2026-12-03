@@ -2,6 +2,8 @@
 import { VForm } from 'vuetify/components'
 import { manageProblemsApi } from '~/utils/apis'
 
+const toast = useToast()
+
 const props = defineProps<{
   value: boolean
   readonly?: boolean
@@ -57,7 +59,7 @@ watch(
         testcaseId: props.testcaseId
       })
     } catch {
-      alert('テストケースの取得に失敗しました。')
+      toast.error('テストケースの取得に失敗しました。')
     } finally {
       loading.value = false
     }

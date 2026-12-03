@@ -2,6 +2,8 @@
 import { useDisplay } from 'vuetify'
 import { contestsApi } from '~/utils/apis'
 
+const toast = useToast()
+
 definePageMeta({
   layout: 'contest',
   validate({ params }) {
@@ -69,8 +71,13 @@ const diagnostics = computed(() =>
 
 const autoHeight = ref(false)
 const showCopiedMessage = ref(false)
-const copySource = () => {
-  copy(source.value)
+const copySource = async () => {
+  try {
+    await copy(source.value)
+  } catch {
+    toast.error('コピーできませんでした。')
+    return
+  }
   if (import.meta.client) {
     showCopiedMessage.value = true
     useTimeoutFn(() => {
@@ -91,7 +98,7 @@ const togglePublished = async () => {
       id: id.value
     })
   } catch {
-    alert('公開状態の切り替えに失敗しました')
+    toast.error('公開状態の切り替えに失敗しました')
     return
   }
   await refresh()

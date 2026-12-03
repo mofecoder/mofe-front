@@ -13,6 +13,8 @@ useHead({
   title: 'ユーザの管理'
 })
 
+const toast = useToast()
+const { confirm } = useConfirm()
 const adminRepo = adminApi()
 const { data: users, refresh } = await useAsyncData('admin:users', () =>
   adminRepo.users()
@@ -35,9 +37,19 @@ const items = computed(() =>
   }))
 )
 
-const update = async (userId: number, role: User['role']) => {
-  await adminRepo.updateUserRole(userId, { role })
-  await refresh()
+const update = async (userId: number, name: string, role: User['role']) => {
+  const ok = await confirm({
+    title: '権限を変更しますか？',
+    text: `${name} を ${role} にします。`,
+    confirmText: '変更'
+  })
+  if (!ok) return
+  try {
+    await adminRepo.updateUserRole(userId, { role })
+    await refresh()
+  } catch (e) {
+    toast.error(getErrorMessage(e, '権限を変更できませんでした。'))
+  }
 }
 
 const search = ref('')
@@ -66,7 +78,7 @@ const search = ref('')
             size="small"
             icon="mdi-arrow-up-circle"
             variant="text"
-            @click="update(item.id, 'writer')"
+            @click="update(item.id, item.name, 'writer')"
           />
         </template>
         <template v-else-if="item.role === 'writer'">
@@ -75,7 +87,7 @@ const search = ref('')
             size="small"
             icon="mdi-arrow-down-circle"
             variant="text"
-            @click="update(item.id, 'member')"
+            @click="update(item.id, item.name, 'member')"
           />
         </template>
         <template v-else>

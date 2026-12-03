@@ -5,6 +5,8 @@ import AggregateTypes from '~/constants/aggregateTypes'
 import type { AggregateType } from '~/types/problems'
 import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
 
+const toast = useToast()
+
 const props = defineProps<{
   value: boolean
   readonly?: boolean
@@ -67,7 +69,7 @@ watch(
       startName.value = name
       params.value = { name, points: points.toString(), aggregateType }
     } catch {
-      alert('テストケースセットの取得に失敗しました。')
+      toast.error('テストケースセットの取得に失敗しました。')
     } finally {
       loading.value = false
     }

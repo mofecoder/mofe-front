@@ -3,6 +3,8 @@ import { ref, reactive } from 'vue'
 import { manageProblemsApi } from '~/utils/apis'
 import { Difficulties } from '~/constants/difficulty'
 
+const toast = useToast()
+
 const rules = {
   required: [(text: string) => /\S+/.test(text) || 'このフィールドは必須です']
 }
@@ -92,20 +94,25 @@ onUnmounted(() => {
 
 const onSubmit = async () => {
   if (!problem.value) return
-  await manageProblemsRepo.update(props.problemId, {
-    problem: {
-      name: problem.value.name,
-      difficulty: problem.value.difficulty,
-      constraints: problem.value.constraints,
-      partialScores: problem.value.partialScores,
-      inputFormat: problem.value.inputFormat,
-      outputFormat: problem.value.outputFormat,
-      statement: problem.value.statement,
-      executionTimeLimit: problem.value.executionTimeLimit,
-      submissionLimit1: problem.value.submissionLimit1,
-      submissionLimit2: problem.value.submissionLimit2
-    }
-  })
+  try {
+    await manageProblemsRepo.update(props.problemId, {
+      problem: {
+        name: problem.value.name,
+        difficulty: problem.value.difficulty,
+        constraints: problem.value.constraints,
+        partialScores: problem.value.partialScores,
+        inputFormat: problem.value.inputFormat,
+        outputFormat: problem.value.outputFormat,
+        statement: problem.value.statement,
+        executionTimeLimit: problem.value.executionTimeLimit,
+        submissionLimit1: problem.value.submissionLimit1,
+        submissionLimit2: problem.value.submissionLimit2
+      }
+    })
+  } catch (e) {
+    toast.error(getErrorMessage(e, '問題を保存できませんでした。'))
+    return
+  }
   updated.value = true
   changed.value = false
   emits('update')
@@ -129,7 +136,7 @@ const removeTester = async (name: string) => {
   try {
     await manageProblemsRepo.removeTester(props.problemId, { userName: name })
   } catch {
-    alert('テスターの削除に失敗しました。')
+    toast.error('テスターの削除に失敗しました。')
   } finally {
     await refresh()
     testerLoading.value = false

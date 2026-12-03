@@ -5,6 +5,8 @@ import { manageProblemsApi } from '~/utils/apis'
 import type { Difficulty } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 
+const toast = useToast()
+
 const rules = {
   required: [(text: string) => /\S+/.test(text) || 'このフィールドは必須です']
 }
@@ -51,7 +53,7 @@ const onSubmit = async () => {
       }
     })
   } catch (e) {
-    alert(getErrorMessage(e, '問題の作成に失敗しました'))
+    toast.error(getErrorMessage(e, '問題の作成に失敗しました'))
     return
   }
   await router.push(`/manage/problems/${created.id}`)

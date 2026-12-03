@@ -12,6 +12,7 @@ definePageMeta({
     return /\d+/g.test(route.params.postId)
   }
 })
+const toast = useToast()
 const route = useRoute()
 const postId = computed(() => {
   const pid = route.params.postId
@@ -66,10 +67,15 @@ async function submit() {
     content: post.value.content,
     publicStatus: post.value.publicStatus
   }
-  if (isCreating.value) {
-    await postsRepo.create(body)
-  } else {
-    await postsRepo.update(postId.value!, body)
+  try {
+    if (isCreating.value) {
+      await postsRepo.create(body)
+    } else {
+      await postsRepo.update(postId.value!, body)
+    }
+  } catch (e) {
+    toast.error(getErrorMessage(e, '記事を保存できませんでした。'))
+    return
   }
   await router.push('/admin/posts')
 }

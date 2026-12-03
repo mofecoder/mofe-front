@@ -5,6 +5,8 @@ import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
 import { INTERACTIVE_NO_INTERACTOR } from '~/constants/interactive'
 import type { JudgeType } from '~/types/problems'
 
+const toast = useToast()
+
 const emits = defineEmits<{
   update: []
 }>()
@@ -37,7 +39,7 @@ const updateFile = (f: File | null) => (file.value = f)
 
 const submit = async () => {
   if (checker.value === 'custom' && !file.value) {
-    alert('カスタムチェッカーファイルを選択してください')
+    toast.error('カスタムチェッカーファイルを選択してください')
     return
   }
   const formData = new FormData()
@@ -68,7 +70,7 @@ const updateKnockout = async (value: boolean) => {
     // キーが共通なので、ほかのタブの問題の情報も更新される
     await refresh()
   } catch (e) {
-    alert(getErrorMessage(e, 'TLE ノックアウトの設定を保存できませんでした。'))
+    toast.error(getErrorMessage(e, 'TLE ノックアウトの設定を保存できませんでした。'))
   } finally {
     knockoutSaving.value = false
   }
@@ -89,7 +91,7 @@ const updateJudgeType = async (value: JudgeType) => {
     await manageProblemsRepo.updateJudgeType(props.problemId, value)
     await refresh()
   } catch (e) {
-    alert(getErrorMessage(e, '判定方式を保存できませんでした。'))
+    toast.error(getErrorMessage(e, '判定方式を保存できませんでした。'))
   } finally {
     judgeTypeSaving.value = false
   }
@@ -101,7 +103,7 @@ const interactorUploading = ref(false)
 
 const uploadInteractor = async () => {
   if (!interactorFile.value) {
-    alert('interactor のファイルを選択してください')
+    toast.error('interactor のファイルを選択してください')
     return
   }
   const formData = new FormData()
@@ -112,7 +114,7 @@ const uploadInteractor = async () => {
     interactorFile.value = null
     await refresh()
   } catch (e) {
-    alert(getErrorMessage(e, 'interactor をアップロードできませんでした。'))
+    toast.error(getErrorMessage(e, 'interactor をアップロードできませんでした。'))
   } finally {
     interactorUploading.value = false
   }
@@ -124,7 +126,7 @@ const downloadSource = async (fetch: () => Promise<string>, fileName: string) =>
   try {
     res = await fetch()
   } catch (e) {
-    alert(getErrorMessage(e, 'ダウンロードできませんでした。'))
+    toast.error(getErrorMessage(e, 'ダウンロードできませんでした。'))
     return
   }
 

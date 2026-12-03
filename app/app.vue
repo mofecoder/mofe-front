@@ -30,6 +30,8 @@ if (import.meta.client) {
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
+  <ToastHost />
+  <ConfirmDialog />
 </template>
 
 <style lang="scss">

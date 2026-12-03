@@ -5,6 +5,9 @@ import type { ContestDetailManage } from '~/types/contest'
 import { useUserStore } from '~/store/user'
 import type { ProblemType } from '~/components/manage/contests/ProblemCardTable.vue'
 
+const toast = useToast()
+const { confirm } = useConfirm()
+
 definePageMeta({
   middleware: 'authenticated'
 })
@@ -90,21 +93,26 @@ const reload = async () =>
 const editInformation = async () => {
   if (!contest) return
   loading.information = true
-  await manageContestsRepo.update(slug.value!, {
-    name: contest.name,
-    kind: contest.kind,
-    penaltyTime: Number(contest.penaltyTime),
-    description: contest.description,
-    editorialUrl: contest.editorial || undefined,
-    officialMode: contest.officialMode,
-    standingsMode: contest.standingsMode,
-    allowTeamRegistration: contest.allowTeamRegistration,
-    allowOpenRegistration: contest.allowOpenRegistration,
-    closedPassword: contest.closedPassword
-  })
-  updated.value = true
-  await reload()
-  loading.information = false
+  try {
+    await manageContestsRepo.update(slug.value!, {
+      name: contest.name,
+      kind: contest.kind,
+      penaltyTime: Number(contest.penaltyTime),
+      description: contest.description,
+      editorialUrl: contest.editorial || undefined,
+      officialMode: contest.officialMode,
+      standingsMode: contest.standingsMode,
+      allowTeamRegistration: contest.allowTeamRegistration,
+      allowOpenRegistration: contest.allowOpenRegistration,
+      closedPassword: contest.closedPassword
+    })
+    updated.value = true
+    await reload()
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'コンテスト情報を保存できませんでした。'))
+  } finally {
+    loading.information = false
+  }
 }
 
 const timeRange = computed({
@@ -118,32 +126,54 @@ const timeRange = computed({
 const editTime = async () => {
   if (!contest) return
   loading.time = true
-  await manageContestsRepo.update(slug.value!, {
-    startAt: dayjs(contest.startAt).format(),
-    endAt: dayjs(contest.endAt).format()
-  })
-  updated.value = true
-  await reload()
-  loading.time = false
+  try {
+    await manageContestsRepo.update(slug.value!, {
+      startAt: dayjs(contest.startAt).format(),
+      endAt: dayjs(contest.endAt).format()
+    })
+    updated.value = true
+    await reload()
+  } catch (e) {
+    toast.error(getErrorMessage(e, '開催時間を保存できませんでした。'))
+  } finally {
+    loading.time = false
+  }
 }
 
 const addProblem = async (problemId: number, pos: string) => {
   loading.add = true
-  await manageContestsRepo.addTask(slug.value!, {
-    problemId,
-    problemSlug: `${slug.value}_${pos.toLowerCase()}`,
-    position: pos
-  })
-  await reload()
-  loading.add = false
+  try {
+    await manageContestsRepo.addTask(slug.value!, {
+      problemId,
+      problemSlug: `${slug.value}_${pos.toLowerCase()}`,
+      position: pos
+    })
+    await reload()
+  } catch (e) {
+    toast.error(getErrorMessage(e, '問題を追加できませんでした。'))
+  } finally {
+    loading.add = false
+  }
 }
 
 const remove = async (slug: string) => {
+  const ok = await confirm({
+    title: 'コンテストから問題を外しますか？',
+    text: `${slug} をこのコンテストから外します。問題そのものは削除されません。`,
+    color: 'error',
+    confirmText: '外す'
+  })
+  if (!ok) return
   loading.tasks = true
-  await manageContestsRepo.removeTask({ slug: contest.slug, taskSlug: slug })
-  await reload()
-  loading.tasks = false
-  editingProblem.value = null
+  try {
+    await manageContestsRepo.removeTask({ slug: contest.slug, taskSlug: slug })
+    await reload()
+    editingProblem.value = null
+  } catch (e) {
+    toast.error(getErrorMessage(e, '問題を外せませんでした。'))
+  } finally {
+    loading.tasks = false
+  }
 }
 
 // 編集中の問題 (null なら「問題を追加」カードは追加モード)
@@ -166,7 +196,7 @@ const moveProblem = async (taskSlug: string, pos: string) => {
     await reload()
     editingProblem.value = null
   } catch (e) {
-    alert(getErrorMessage(e, '問題の位置の変更に失敗しました。'))
+    toast.error(getErrorMessage(e, '問題の位置の変更に失敗しました。'))
   } finally {
     loading.add = false
   }
@@ -197,7 +227,7 @@ const removeAdmin = async (user: string) => {
   try {
     await manageContestsRepo.removeAdmin(contest.slug, { userName: user })
   } catch {
-    alert('管理者の削除に失敗しました。')
+    toast.error('管理者の削除に失敗しました。')
   } finally {
     await reload()
     loading.admins = false

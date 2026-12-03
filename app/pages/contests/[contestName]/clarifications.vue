@@ -15,6 +15,7 @@ useHead(() => ({
   title: `質問 - ${contest.value?.name}`
 }))
 
+const toast = useToast()
 const contestsRepo = contestsApi()
 const editingId = ref<number | null>(null)
 const questionFlag = ref(false)
@@ -35,11 +36,15 @@ const question = () => {
 }
 
 const submitQuestion = async (task: string | null, content: string) => {
-  await contestsRepo.createClarification(contestName.value!, {
-    clarification: { task, question: content }
-  })
-  await updateClarifications(true)
-  questionFlag.value = false
+  try {
+    await contestsRepo.createClarification(contestName.value!, {
+      clarification: { task, question: content }
+    })
+    await updateClarifications(true)
+    questionFlag.value = false
+  } catch (e) {
+    toast.error(getErrorMessage(e, '質問を送信できませんでした。'))
+  }
 }
 
 const closeQuestion = () => {

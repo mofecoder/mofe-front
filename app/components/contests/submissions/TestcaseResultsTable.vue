@@ -6,6 +6,8 @@ import type {
   TestcaseResult
 } from '~/types/submissions'
 
+const toast = useToast()
+
 const props = defineProps<{
   testcaseResults: TestcaseResult[]
   sampleCount: number | null
@@ -138,7 +140,7 @@ async function download(result: TestcaseResult, s: TestcaseOutputStream) {
     a.click()
     URL.revokeObjectURL(url)
   } catch (err) {
-    alert(getErrorMessage(err, 'ダウンロードできませんでした。'))
+    toast.error(getErrorMessage(err, 'ダウンロードできませんでした。'))
   }
 }
 

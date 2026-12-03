@@ -4,6 +4,9 @@ import { contestsApi, type FilterOptions } from '~/utils/apis'
 import type { SortItem } from '~/types/datatable'
 import { JUDGE_STATUSES } from '~/constants/judgeStatuses'
 
+const toast = useToast()
+const { confirm } = useConfirm()
+
 definePageMeta({
   layout: 'contest'
 })
@@ -107,10 +110,17 @@ const {
 )
 
 async function rejudge(submissionIds: number[]) {
+  const ok = await confirm({
+    title: `${submissionIds.length} 件の提出をリジャッジしますか？`,
+    text: '選択した提出の結果は、いったん待機中に戻ります。',
+    color: 'warning',
+    confirmText: 'リジャッジ'
+  })
+  if (!ok) return
   try {
     await contestsRepo.rejudge(contestName.value!, { submissionIds })
   } catch (e) {
-    alert(getErrorMessage(e, 'リジャッジできませんでした。'))
+    toast.error(getErrorMessage(e, 'リジャッジできませんでした。'))
     return
   }
   await refresh()

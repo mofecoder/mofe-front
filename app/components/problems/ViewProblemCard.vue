@@ -12,6 +12,16 @@ const props = defineProps<{
   isWriter?: boolean
 }>()
 
+const toast = useToast()
+async function copyText(text: string) {
+  try {
+    await copy(text)
+    toast.success('コピーしました')
+  } catch {
+    toast.error('コピーできませんでした。')
+  }
+}
+
 const timeLimit = computed(() => {
   const limit = props.problem.executionTimeLimit
   if (limit % 100 == 0) return [limit / 1000, 's', '秒']
@@ -239,7 +249,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                   variant="tonal"
                   size="small"
                   prepend-icon="mdi-content-copy"
-                  @click="copy(sample.input)"
+                  @click="copyText(sample.input)"
                 >
                   コピー
                 </v-btn>
@@ -261,7 +271,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                   variant="tonal"
                   size="small"
                   prepend-icon="mdi-content-copy"
-                  @click="copy(sample.output)"
+                  @click="copyText(sample.output)"
                 >
                   コピー
                 </v-btn>

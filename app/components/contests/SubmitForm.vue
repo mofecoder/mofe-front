@@ -8,6 +8,8 @@ import { TLE_KNOCKOUT_HINT, TLE_KNOCKOUT_LEGACY } from '~/constants/tleKnockout'
 import { INTERACTIVE_LEGACY } from '~/constants/interactive'
 import { sourceSizeError } from '~/constants/limits'
 
+const toast = useToast()
+
 const props = defineProps<{
   contestSlug: string
   problem: ProblemDetail | TaskDetail
@@ -101,7 +103,7 @@ watch(file, (value) => {
           sourceFileText.value = text
         })
         .catch((e) => {
-          alert(`Scratch3 プロジェクトを変換中にエラーが発生しました\n${e}`)
+          toast.error(`Scratch3 プロジェクトを変換中にエラーが発生しました\n${e}`)
         })
     } else {
       sourceFileText.value = reader.result?.toString() || null
@@ -117,7 +119,7 @@ async function submit() {
 
   const sourceCode = source.value || sourceFileText.value || ''
   if (!/\S/.test(sourceCode)) {
-    alert('空のソースは提出できません。')
+    toast.error('空のソースは提出できません。')
     return
   }
   const sizeError = sourceSizeError(sourceCode)
@@ -152,7 +154,7 @@ async function submit() {
     } else if (getErrorStatus(err) === 422) {
       error.value = getErrorMessage(err, 'この言語では提出できません。')
     } else {
-      alert(`提出に失敗しました。`)
+      toast.error(`提出に失敗しました。`)
       console.error(err)
     }
     submitted.value = false

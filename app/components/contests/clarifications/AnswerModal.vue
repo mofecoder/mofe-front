@@ -7,6 +7,7 @@ const props = defineProps<{
   clarificationId: number
 }>()
 
+const toast = useToast()
 const contestsRepo = contestsApi()
 const { data } = await useAsyncData(
   () => `clarification:${props.contestSlug}:${props.clarificationId}`,
@@ -31,13 +32,18 @@ function cancel() {
 }
 
 async function answer() {
-  await contestsRepo.updateClarification(
-    { slug: props.contestSlug, id: props.clarificationId },
-    {
-      answer: clarification.value!.answer,
-      publish: clarification.value!.publish
-    }
-  )
+  try {
+    await contestsRepo.updateClarification(
+      { slug: props.contestSlug, id: props.clarificationId },
+      {
+        answer: clarification.value!.answer,
+        publish: clarification.value!.publish
+      }
+    )
+  } catch (e) {
+    toast.error(getErrorMessage(e, '回答を保存できませんでした。'))
+    return
+  }
   emit('close', true)
 }
 </script>

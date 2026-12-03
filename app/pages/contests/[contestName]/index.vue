@@ -57,7 +57,15 @@ const message = ref<{
   color: 'error' | 'success' | 'warning' | 'info'
 } | null>(null)
 
+const { confirm } = useConfirm()
 const unregister = async () => {
+  const ok = await confirm({
+    title: '参加登録を取り消しますか？',
+    text: '取り消すと、コンテストの問題や提出ができなくなります。',
+    color: 'error',
+    confirmText: '取り消す'
+  })
+  if (!ok) return
   try {
     const res = await contestsRepo.unregister(contestSlug.value!)
     const messageRes = res?.message

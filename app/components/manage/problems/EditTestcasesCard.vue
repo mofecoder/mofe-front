@@ -8,6 +8,9 @@ import AggregateTypes from '~/constants/aggregateTypes'
 import type { Testcase, TestcaseSet } from '~/types/problems'
 import { TLE_KNOCKOUT_WARNING } from '~/constants/tleKnockout'
 
+const toast = useToast()
+const { confirm } = useConfirm()
+
 const props = defineProps<{
   problemId: number
 }>()
@@ -86,29 +89,50 @@ const uploadZip = async () => {
 }
 
 const updateTestcase = async (params: TestcaseParams) => {
-  await manageProblemsRepo.updateTestcase(
-    { problemId: props.problemId, testcaseId: testcaseId.value! },
-    params
-  )
-  await refreshTestcase()
-  testcaseDialog.value = false
-  updateCompleteSnackbar.value = true
+  try {
+    await manageProblemsRepo.updateTestcase(
+      { problemId: props.problemId, testcaseId: testcaseId.value! },
+      params
+    )
+    await refreshTestcase()
+    testcaseDialog.value = false
+    updateCompleteSnackbar.value = true
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'テストケースを更新できませんでした。'))
+  }
 }
 
 const deleteTestcase = async (id: number) => {
-  testcaseLoading.value = true
-  await manageProblemsRepo.deleteTestcase({
-    problemId: props.problemId,
-    testcaseId: id
+  const name = testcases.value.find((x) => x.id === id)?.name
+  const ok = await confirm({
+    title: 'テストケースを削除しますか？',
+    text: name ? `「${name}」を削除します。` : undefined,
+    color: 'error',
+    confirmText: '削除'
   })
-  await refreshTestcase()
-  testcaseLoading.value = false
+  if (!ok) return
+  testcaseLoading.value = true
+  try {
+    await manageProblemsRepo.deleteTestcase({
+      problemId: props.problemId,
+      testcaseId: id
+    })
+    await refreshTestcase()
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'テストケースを削除できませんでした。'))
+  } finally {
+    testcaseLoading.value = false
+  }
 }
 
 const createTestcase = async (params: TestcaseParams) => {
-  await manageProblemsRepo.createTestcase(props.problemId, params)
-  await refreshTestcase()
-  testcaseDialog.value = false
+  try {
+    await manageProblemsRepo.createTestcase(props.problemId, params)
+    await refreshTestcase()
+    testcaseDialog.value = false
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'テストケースを作成できませんでした。'))
+  }
 }
 
 const saveSet = async (params: TestcaseSetParams) => {
@@ -127,7 +151,7 @@ const saveSet = async (params: TestcaseSetParams) => {
       )
     }
   } catch (e) {
-    alert(
+    toast.error(
       `テストケースセットの${create ? '追加' : '更新'}に失敗しました: ${getErrorMessage(
         e,
         '不明なエラー'
@@ -160,13 +184,26 @@ const selectingHeader = (value: boolean) => {
 }
 
 const deleteAll = async () => {
-  testcaseLoading.value = true
-  await manageProblemsRepo.deleteTestcases(props.problemId, {
-    testcases: Array.from(selecting)
+  if (selecting.size === 0) return
+  const ok = await confirm({
+    title: `選択した ${selecting.size} 件のテストケースを削除しますか？`,
+    text: 'この操作は取り消せません。',
+    color: 'error',
+    confirmText: '削除'
   })
-  selecting.clear()
-  await refreshTestcase()
-  testcaseLoading.value = false
+  if (!ok) return
+  testcaseLoading.value = true
+  try {
+    await manageProblemsRepo.deleteTestcases(props.problemId, {
+      testcases: Array.from(selecting)
+    })
+    selecting.clear()
+    await refreshTestcase()
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'テストケースを削除できませんでした。'))
+  } finally {
+    testcaseLoading.value = false
+  }
 }
 
 const addSet = () => {
@@ -179,6 +216,14 @@ const editSet = (id: number | null) => {
 }
 
 const deleteSet = async (id: number) => {
+  const name = testcaseSets.value.find((x) => x.id === id)?.name
+  const ok = await confirm({
+    title: 'テストケースセットを削除しますか？',
+    text: name ? `「${name}」を削除します。` : undefined,
+    color: 'error',
+    confirmText: '削除'
+  })
+  if (!ok) return
   testcaseLoading.value = true
   try {
     await manageProblemsRepo.deleteTestcaseSet({
@@ -186,7 +231,7 @@ const deleteSet = async (id: number) => {
       testcaseSetId: id
     })
   } catch {
-    alert('テストケースセットの削除に失敗しました。')
+    toast.error('テストケースセットの削除に失敗しました。')
     return
   } finally {
     testcaseLoading.value = false
@@ -197,12 +242,17 @@ const deleteSet = async (id: number) => {
 const changeTestcaseState = async (i: number, j: number, v: boolean) => {
   if (!testcaseSets.value) return
   testcaseLoading.value = true
-  await manageProblemsRepo.changeTestcaseState(
-    { problemId: props.problemId, testcaseId: testcases.value[i]!.id },
-    { testcaseSetId: testcaseSets.value[j]!.id, state: v }
-  )
-  await refreshTestcase()
-  testcaseLoading.value = false
+  try {
+    await manageProblemsRepo.changeTestcaseState(
+      { problemId: props.problemId, testcaseId: testcases.value[i]!.id },
+      { testcaseSetId: testcaseSets.value[j]!.id, state: v }
+    )
+    await refreshTestcase()
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'テストケースセットへの追加を変更できませんでした。'))
+  } finally {
+    testcaseLoading.value = false
+  }
 }
 
 const viewTestcase = (id: number) => {
@@ -243,14 +293,18 @@ const updateAddingTarget = () => {
 
 const addSetMultiple = async () => {
   if (addingSet.value === undefined || !addingTarget.value) return
-  await manageProblemsRepo.addToTestcaseSet(props.problemId, {
-    testcaseIds: addingTarget.value.map((x) => x.id),
-    testcaseSetId: addingSet.value
-  })
-  addingPattern.value = undefined
-  addingSet.value = undefined
-  updateAddingTarget()
-  await refreshTestcase()
+  try {
+    await manageProblemsRepo.addToTestcaseSet(props.problemId, {
+      testcaseIds: addingTarget.value.map((x) => x.id),
+      testcaseSetId: addingSet.value
+    })
+    addingPattern.value = undefined
+    addingSet.value = undefined
+    updateAddingTarget()
+    await refreshTestcase()
+  } catch (e) {
+    toast.error(getErrorMessage(e, 'テストケースセットに追加できませんでした。'))
+  }
 }
 </script>
 
