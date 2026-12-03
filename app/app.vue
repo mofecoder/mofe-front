@@ -17,9 +17,8 @@ useHead({
 // テーマ: マウントの後に、保存した選択 (cookie) と OS の設定に合わせる。
 // 「システム」のときは OS の設定が変わったことにも追従する
 const themeMode = useThemeMode()
-const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
 onMounted(themeMode.apply)
-watch([themeMode.mode, systemDark], themeMode.apply)
+watch(themeMode.resolved, themeMode.apply)
 </script>
 
 <template>

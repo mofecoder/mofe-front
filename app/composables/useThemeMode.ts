@@ -22,14 +22,14 @@ export function useThemeMode() {
   })
   const theme = useTheme()
 
-  const prefersDark = () =>
-    import.meta.client && window.matchMedia('(prefers-color-scheme: dark)').matches
+  // OS の設定 (リアクティブ。SSR では false だが、apply() はマウントの後にしか呼ばない)
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
 
   // 今のモードで出すテーマの名前
   const resolved = computed<'light' | 'dark'>(() => {
     if (mode.value === 'dark') return 'dark'
     if (mode.value === 'light') return 'light'
-    return prefersDark() ? 'dark' : 'light'
+    return systemDark.value ? 'dark' : 'light'
   })
 
   const apply = () => {
