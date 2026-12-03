@@ -124,14 +124,6 @@ async function withdraw() {
               <td>{{ formatDate(application.startAt) }} 〜 {{ formatDate(application.endAt) }}</td>
             </tr>
             <tr>
-              <th>順位表の形式</th>
-              <td>{{ application.standingsMode === 'icpc' ? 'ICPC 形式' : 'AtCoder 形式' }}</td>
-            </tr>
-            <tr>
-              <th>ペナルティ</th>
-              <td>{{ application.penaltyTime / 60 }} 分</td>
-            </tr>
-            <tr>
               <th>共同管理者</th>
               <td>{{ application.admins.join(', ') || 'なし' }}</td>
             </tr>

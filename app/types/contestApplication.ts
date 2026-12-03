@@ -15,8 +15,6 @@ export interface ContestApplication {
 
 export interface ContestApplicationDetail extends ContestApplication {
   description: string | null
-  standingsMode: 'atcoder' | 'icpc'
-  penaltyTime: number
   message: string | null
   reviewComment: string | null
   admins: string[]
@@ -27,8 +25,6 @@ export interface ContestApplicationParams {
   name: string
   slug: string
   description: string
-  standingsMode: 'atcoder' | 'icpc'
-  penaltyTime: number
   startAt: string
   endAt: string
   message: string

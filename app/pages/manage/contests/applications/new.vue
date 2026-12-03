@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { contestApplicationsApi } from '~/utils/apis'
-import type { ContestApplicationParams } from '~/types/contestApplication'
 
 definePageMeta({
   middleware: 'authenticated',
   layout: 'top'
 })
 
-useHead({ title: 'コンテストの開催を申請する' })
+useHead({ title: 'コンテストの開催の申請' })
 
 const toast = useToast()
 const dayjs = useDayjs()
@@ -22,8 +21,6 @@ const params = reactive({
   name: '',
   slug: '',
   description: '',
-  standingsMode: 'atcoder' as ContestApplicationParams['standingsMode'],
-  penaltyMinutes: '0',
   startAt: dayjs().add(7, 'day').startOf('hour').format(INPUT_FORMAT),
   endAt: dayjs().add(7, 'day').startOf('hour').add(2, 'hour').format(INPUT_FORMAT),
   message: '',
@@ -37,10 +34,17 @@ const rules = {
       '小文字の英数字・ハイフン・アンダースコアで 3〜40 文字にしてください。',
     (v: string) => !['new', 'applications'].includes(v) || 'この URL は使えません。'
   ],
-  penalty: [(v: string) => /^\d+$/.test(v) || '0 以上の整数を入力してください。'],
   endAt: [
     (v: string) => dayjs(v).isAfter(dayjs(params.startAt)) || '終了は開始より後にしてください。'
   ]
+}
+
+// 共同管理者は申請と一緒に送るので、ここでは一覧に足すだけ (重複は除く)
+const addAdmins = (names: string[]) => {
+  params.adminNames = [...new Set([...params.adminNames, ...names])]
+}
+const removeAdmin = (name: string) => {
+  params.adminNames = params.adminNames.filter((n) => n !== name)
 }
 
 async function submit() {
@@ -52,8 +56,6 @@ async function submit() {
       name: params.name,
       slug: params.slug,
       description: params.description,
-      standingsMode: params.standingsMode,
-      penaltyTime: Number(params.penaltyMinutes) * 60,
       startAt: dayjs(params.startAt).format(),
       endAt: dayjs(params.endAt).format(),
       message: params.message,
@@ -76,7 +78,8 @@ async function submit() {
       <v-card-text>
         <p class="mb-4">
           申請が承認されると、コンテストが作られ、あなたがそのコンテストの管理者になります。
-          問題を作れるよう、writer の権限も付きます。開催日時は申請の時点では仮でも構いません。承認後に管理画面で変更できます。
+          問題を作れるように、writer 権限も付与されます。
+          開催日時は申請の時点では仮でも構いません。承認後に管理画面で変更できます。
         </p>
         <v-form
           ref="form"
@@ -92,7 +95,7 @@ async function submit() {
           <v-text-field
             v-model="params.slug"
             label="URL に使う名前 (slug)"
-            hint="https://mofecoder.com/contests/〇〇 の部分です。あとから変えられません"
+            hint="https://mofecoder.com/contests/〇〇 の部分、変更不可"
             persistent-hint
             :rules="rules.slug"
           />
@@ -129,35 +132,20 @@ async function submit() {
               />
             </v-col>
           </v-row>
-          <v-radio-group
-            v-model="params.standingsMode"
-            label="順位表の形式"
-            inline
+          <ManageUserList
+            :users="params.adminNames"
+            placeholder="管理者を追加"
+            bulk
+            @add="addAdmins"
+            @remove="removeAdmin"
           >
-            <v-radio
-              label="AtCoder 形式"
-              value="atcoder"
-            />
-            <v-radio
-              label="ICPC 形式"
-              value="icpc"
-            />
-          </v-radio-group>
-          <v-text-field
-            v-model="params.penaltyMinutes"
-            label="ペナルティ (分)"
-            :rules="rules.penalty"
-          />
-          <v-combobox
-            v-model="params.adminNames"
-            label="一緒に管理するユーザ名"
-            hint="入力して Enter で追加します。あなたの他にコンテストを管理する人がいれば指定してください"
-            persistent-hint
-            chips
-            closable-chips
-            multiple
-            :delimiters="[',', ' ']"
-          />
+            <template #subheader>
+              そのほかのコンテスト管理者
+            </template>
+            <template #emptyMessage>
+              追加の管理者はいません。
+            </template>
+          </ManageUserList>
           <v-textarea
             v-model="params.message"
             class="mt-4"

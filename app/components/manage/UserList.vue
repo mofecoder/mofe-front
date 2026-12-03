@@ -101,7 +101,7 @@ const onPaste = (event: ClipboardEvent) => {
           density="compact"
           :error="hasError"
           hide-details
-          @keydown.enter="add"
+          @keydown.enter.prevent="add"
           @paste="onPaste"
         />
       </v-responsive>
