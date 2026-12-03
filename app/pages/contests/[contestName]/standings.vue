@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'contest'
 })
 
-const { contest, contestName } = useContest()
+const { contest, contestName, updateContest } = useContest()
 const dayjs = useDayjs()
 
 useHead(() => ({
@@ -36,6 +36,9 @@ const {
   () => contestsRepo.standings(contestName.value!, query.value),
   { lazy: true }
 )
+// 凍結が始まった・解除されたことを反映するため、コンテストも読み直す (質問は読み直さない)
+const reload = () => Promise.all([refresh(), updateContest(false)])
+
 const problems = computed(() => standingData.value?.problems || [])
 const standings = computed(() => standingData.value?.standings)
 
@@ -54,7 +57,7 @@ const submissionsPath = computed(() =>
 // 自動更新は誰でも使える。管理者は 5 秒、それ以外は 30 秒おき (サーバーの負荷を抑えるため)
 const { pause, resume, isActive } = useIntervalFn(
   async () => {
-    await refresh()
+    await reload()
   },
   computed(() => (contest.value?.isAdmin ? 5000 : 30000)),
   { immediate: false }
@@ -111,7 +114,7 @@ const { pause, resume, isActive } = useIntervalFn(
             contest.allowOpenRegistration && contest.registrationRestriction
           "
           :submissions-path="submissionsPath"
-          @reload="refresh"
+          @reload="reload"
         />
       </template>
       <div class="d-flex align-center mt-4">
