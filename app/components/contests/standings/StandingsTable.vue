@@ -112,12 +112,9 @@ function updateSort(column: string | null) {
 </script>
 
 <template>
-  <v-sheet
-    :loading="loading"
-    variant="flat"
-  >
-    <h2>順位表</h2>
-    <div class="standings my-2">
+  <v-card :loading="loading">
+    <v-card-title>順位表</v-card-title>
+    <v-card-text class="standings">
       <div class="mb-4">
         <v-btn
           color="secondary"
@@ -433,8 +430,8 @@ function updateSort(column: string | null) {
         :total-visible="7"
         density="comfortable"
       />
-    </div>
-  </v-sheet>
+    </v-card-text>
+  </v-card>
 </template>
 
 <style scoped lang="scss">

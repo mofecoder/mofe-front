@@ -54,7 +54,6 @@ const submissionsPath = computed(() =>
     : null
 )
 
-// 自動更新は誰でも使える。管理者は 5 秒、それ以外は 30 秒おき (サーバーの負荷を抑えるため)
 const { pause, resume, isActive } = useIntervalFn(
   async () => {
     await reload()
@@ -67,12 +66,12 @@ const { pause, resume, isActive } = useIntervalFn(
 <template>
   <div>
     <v-no-ssr v-if="contest">
-      <v-sheet v-if="!standings">
-        <h2 class="my-4">
-          順位表
-        </h2>
-        <v-skeleton-loader type="heading, table-thead, table-row@8" />
-      </v-sheet>
+      <v-card v-if="!standings">
+        <v-card-title>順位表</v-card-title>
+        <v-card-text>
+          <v-skeleton-loader type="table-thead, table-row@8" />
+        </v-card-text>
+      </v-card>
       <template v-else>
         <v-alert
           v-if="standingData?.frozen"
