@@ -17,10 +17,15 @@ const props = defineProps<{
 const parent = ref<HTMLElement | null>(null)
 const theme = useTheme()
 let merge: MergeView | null = null
+// 言語の読み込みを待つ間に、次の描画が始まったりアンマウントされたりしたら、古い描画は捨てる
+let renderId = 0
+let unmounted = false
 
 async function render() {
   if (!parent.value) return
+  const id = ++renderId
   const language = await loadCodeLanguage(props.language?.mime)
+  if (unmounted || id !== renderId || !parent.value) return
   const extensions: Extension[] = [
     lineNumbers(),
     EditorState.readOnly.of(true),
@@ -38,7 +43,11 @@ async function render() {
 }
 
 onMounted(render)
-onBeforeUnmount(() => merge?.destroy())
+onBeforeUnmount(() => {
+  unmounted = true
+  merge?.destroy()
+  merge = null
+})
 watch(
   () => [props.before, props.after, props.language?.mime, theme.current.value.dark],
   render
