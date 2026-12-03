@@ -26,6 +26,9 @@ export interface ContestDetail extends Contest {
   registrationRestriction: boolean
   allowOpenRegistration: boolean
   allowTeamRegistration: boolean
+  freezeMinutes: number | null
+  unfreezeAt: string | null
+  frozen: boolean
 }
 
 export interface ContestDetailManage extends ContestDetail {
@@ -55,6 +58,8 @@ export interface ContestEditParam {
   closedPassword?: string
   allowTeamRegistration?: boolean
   allowOpenRegistration?: boolean
+  freezeMinutes?: number | null
+  unfreezeAt?: string | null
 }
 
 export interface AddAdminsResult {

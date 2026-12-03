@@ -319,6 +319,17 @@ function updateSort(column: string | null) {
                 :key="`${problems[index]!.slug}-${user.user.name}`"
                 class="col-problem"
               >
+                <div
+                  v-if="problem.frozenCount"
+                  class="frozen"
+                  :aria-label="`凍結後の提出 ${problem.frozenCount} 件`"
+                >
+                  <v-icon
+                    icon="mdi-help"
+                    size="small"
+                  />
+                  {{ problem.frozenCount }}
+                </div>
                 <template v-if="mode === 'atcoder'">
                   <div class="score">
                     <span class="point">{{ problem.score }}</span>
@@ -574,6 +585,10 @@ function updateSort(column: string | null) {
             color: var(--mofe-muted);
           }
         }
+      }
+      .frozen {
+        color: rgb(var(--v-theme-warning));
+        font-weight: bold;
       }
       .time {
         color: var(--mofe-muted);

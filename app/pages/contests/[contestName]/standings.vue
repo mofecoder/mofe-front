@@ -15,12 +15,14 @@ useHead(() => ({
 
 const closedMode = ref(false)
 const teamMode = ref(false)
+const frozenView = ref(false)
 const sortColumn = ref<string | null>(null)
 const sortOrder = ref<'asc' | 'desc' | null>(null)
 const contestsRepo = contestsApi()
 const query = computed(() => ({
   excludeOpen: closedMode.value,
   teamOnly: teamMode.value,
+  frozenView: frozenView.value,
   sortColumn: sortColumn.value,
   order: sortOrder.value
 }))
@@ -69,6 +71,32 @@ const { pause, resume, isActive } = useIntervalFn(
         <v-skeleton-loader type="heading, table-thead, table-row@8" />
       </v-sheet>
       <template v-else>
+        <v-alert
+          v-if="standingData?.frozen"
+          type="warning"
+          variant="tonal"
+          class="mt-4"
+          icon="mdi-snowflake"
+          title="順位表は凍結中です"
+          text="凍結が始まった後の提出は反映されていません。? は、凍結後に提出された数です。"
+        />
+        <v-alert
+          v-else-if="contest.frozen"
+          type="info"
+          variant="tonal"
+          class="mt-4"
+          icon="mdi-snowflake-melt"
+          title="順位表は凍結中です"
+          text="参加者には凍結後の提出が反映されない順位表が表示されています。あなたには凍結されていない順位表が表示されています。"
+        />
+        <v-switch
+          v-if="contest.frozen && contest.isWriterOrTester"
+          v-model="frozenView"
+          label="参加者と同じ凍結表示で見る"
+          color="primary"
+          density="compact"
+          hide-details
+        />
         <ContestsStandingsTable
           v-model:closed-mode="closedMode"
           v-model:team-mode="teamMode"

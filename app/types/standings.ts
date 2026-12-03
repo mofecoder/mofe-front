@@ -2,6 +2,7 @@ type ProblemScore = {
   score?: number
   time?: number
   penalty?: number | null
+  frozenCount?: number
 }
 
 type StandingUser = {
@@ -31,4 +32,5 @@ export interface StandingProblem {
 export interface StandingData {
   problems: StandingProblem[]
   standings: Standing[]
+  frozen: boolean
 }

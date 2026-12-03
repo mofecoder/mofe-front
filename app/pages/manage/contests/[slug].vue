@@ -76,6 +76,7 @@ const contest: Omit<ContestDetailManage, 'penaltyTime'> & {
 const loading = reactive({
   information: false,
   time: false,
+  freeze: false,
   tasks: false,
   add: false,
   admins: false
@@ -137,6 +138,22 @@ const editTime = async () => {
     toast.error(getErrorMessage(e, '開催時間を保存できませんでした。'))
   } finally {
     loading.time = false
+  }
+}
+
+const editFreeze = async (value: {
+  freezeMinutes: number | null
+  unfreezeAt: string | null
+}) => {
+  loading.freeze = true
+  try {
+    await manageContestsRepo.update(slug.value!, value)
+    updated.value = true
+    await reload()
+  } catch (e) {
+    toast.error(getErrorMessage(e, '順位表の凍結の設定を保存できませんでした。'))
+  } finally {
+    loading.freeze = false
   }
 }
 
@@ -287,6 +304,15 @@ const openModal = async () => {
       :loading="loading.time"
       edit-button
       @submit="editTime"
+    />
+    <ManageContestsEditFreezeCard
+      :key="`${contest.freezeMinutes}-${contest.unfreezeAt}`"
+      class="my-4"
+      :freeze-minutes="contest.freezeMinutes"
+      :unfreeze-at="contest.unfreezeAt"
+      :frozen="contest.frozen"
+      :loading="loading.freeze"
+      @submit="editFreeze"
     />
     <ManageContestsProblemListCard
       :tasks="contest.tasks"

@@ -31,6 +31,7 @@ export type SubmissionsQuery = {
 export type StandingsQuery = {
   excludeOpen?: boolean
   teamOnly?: boolean
+  frozenView?: boolean
   sortColumn?: string | null
   order?: 'asc' | 'desc' | null
 }
@@ -64,6 +65,7 @@ export const contestsApi = () => {
         query: {
           exclude_open: q.excludeOpen || undefined,
           team_only: q.teamOnly || undefined,
+          frozen_view: q.frozenView || undefined,
           sort_column: q.sortColumn || undefined,
           order: q.order || undefined
         }
