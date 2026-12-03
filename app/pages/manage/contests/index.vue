@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { manageContestsApi } from '~/utils/apis'
+import { useUserStore } from '~/store/user'
 
 definePageMeta({
-  middleware: 'admin',
+  middleware: 'authenticated',
   layout: 'top'
 })
 
@@ -15,6 +16,7 @@ const { data: contests } = await useAsyncData('manage:contests', () =>
   manageContestsRepo.list()
 )
 const dayjs = useDayjs()
+const isAdmin = computed(() => useUserStore().isAdmin)
 
 const headers = [
   { title: 'コンテスト名', key: 'name' },
@@ -38,6 +40,7 @@ const items = computed(
     :headers="headers"
     :items="items"
     locale="ja"
+    no-data-text="管理しているコンテストはありません"
   >
     <template #top>
       <v-toolbar
@@ -47,6 +50,15 @@ const items = computed(
         <v-toolbar-title>コンテスト一覧</v-toolbar-title>
         <v-spacer />
         <v-btn
+          class="mb-2 mr-2"
+          to="/manage/contests/applications"
+          variant="tonal"
+          prepend-icon="mdi-clipboard-text-outline"
+        >
+          開催の申請
+        </v-btn>
+        <v-btn
+          v-if="isAdmin"
           color="primary"
           class="mb-2"
           to="/manage/contests/new"
@@ -54,6 +66,16 @@ const items = computed(
           prepend-icon="mdi-plus"
         >
           コンテストを作成
+        </v-btn>
+        <v-btn
+          v-else
+          color="primary"
+          class="mb-2"
+          to="/manage/contests/applications/new"
+          variant="tonal"
+          prepend-icon="mdi-plus"
+        >
+          開催を申請する
         </v-btn>
       </v-toolbar>
     </template>

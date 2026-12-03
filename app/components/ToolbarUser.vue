@@ -76,7 +76,6 @@ const signOut = async () => {
               to="/admin"
             />
             <v-list-item
-              v-if="user.role === 'admin'"
               prepend-icon="mdi-application-cog"
               title="コンテスト管理"
               to="/manage/contests"
