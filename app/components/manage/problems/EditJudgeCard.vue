@@ -77,9 +77,9 @@ const updateKnockout = async (value: boolean) => {
 }
 
 // 判定方式（通常 / インタラクティブ）
-const judgeTypes: { title: string, value: JudgeType }[] = [
-  { title: '通常', value: 'batch' },
-  { title: 'インタラクティブ', value: 'interactive' }
+const judgeTypes: { title: string, value: JudgeType, color: string, icon: string }[] = [
+  { title: '通常', value: 'batch', color: 'secondary', icon: 'mdi-file-document-outline' },
+  { title: 'インタラクティブ', value: 'interactive', color: 'warning', icon: 'mdi-pipe' }
 ]
 const interactive = computed(() => problem.value?.judgeType === 'interactive')
 const judgeTypeSaving = ref(false)
@@ -154,14 +154,13 @@ const downloadInteractor = () =>
   <v-container>
     <template v-if="problem">
       <h3 class="mb-2">
-        判定方式
+        ジャッジ方式
       </h3>
       <v-btn-toggle
         :model-value="problem.judgeType"
         class="mb-6"
-        color="primary"
         variant="outlined"
-        density="comfortable"
+        size="large"
         mandatory
         divided
         :disabled="judgeTypeSaving"
@@ -171,6 +170,8 @@ const downloadInteractor = () =>
           v-for="t in judgeTypes"
           :key="t.value"
           :value="t.value"
+          :color="t.color"
+          :prepend-icon="t.icon"
         >
           {{ t.title }}
         </v-btn>
