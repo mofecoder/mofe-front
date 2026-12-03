@@ -29,9 +29,10 @@ const signOut = async () => {
 
 <template>
   <ClientOnly>
+    <!-- ユーザー名の下にロールを出す (狭い画面ではアイコンだけなので、縦並びでも変わらない) -->
     <div
       v-if="user"
-      class="d-flex align-center"
+      class="d-flex flex-column align-center"
     >
       <v-menu>
         <template #activator="{ props }">
