@@ -67,17 +67,19 @@ const right = [
             density="compact"
             :items="transform(data?.[section.key])"
           />
-          <v-empty-state
+          <p
             v-else
-            icon="mdi-calendar-blank-outline"
-            :title="section.empty"
-            size="72"
-            class="py-4"
-          />
+            class="d-flex align-center ga-2 py-2 text-body-small text-medium-emphasis"
+          >
+            <v-icon
+              icon="mdi-calendar-blank-outline"
+              size="20"
+              aria-hidden="true"
+            />
+            {{ section.empty }}
+          </p>
         </template>
       </v-col>
     </v-row>
   </v-container>
 </template>
-
-<style scoped lang="scss"></style>
