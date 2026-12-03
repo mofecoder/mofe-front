@@ -29,6 +29,11 @@ const ids = computed(() => ({
   a: parseId(route.query.a),
   b: parseId(route.query.b)
 }))
+// 「戻る」などで URL が変わったら、入力欄も URL に合わせる
+watch(ids, ({ a, b }) => {
+  inputs.a = String(a ?? '')
+  inputs.b = String(b ?? '')
+})
 
 const submissionsRepo = submissionsApi()
 const { data, status } = await useAsyncData(
