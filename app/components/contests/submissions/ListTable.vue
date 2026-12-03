@@ -184,6 +184,7 @@ const filterStatus = computed({
     :page="page"
     :sort-by="sortBy"
     show-current-page
+    mobile-breakpoint="md"
     density="compact"
     @update:sort-by="(s) => emits('update:sortBy', s)"
     @update:items-per-page="(cnt) => emits('update:count', cnt)"

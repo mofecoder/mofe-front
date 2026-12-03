@@ -49,11 +49,12 @@ const submissionsPath = computed(() =>
     : null
 )
 
+// 自動更新は誰でも使える。管理者は 5 秒、それ以外は 30 秒おき (サーバーの負荷を抑えるため)
 const { pause, resume, isActive } = useIntervalFn(
   async () => {
     await refresh()
   },
-  5000,
+  computed(() => (contest.value?.isAdmin ? 5000 : 30000)),
   { immediate: false }
 )
 </script>
@@ -65,7 +66,7 @@ const { pause, resume, isActive } = useIntervalFn(
         <h2 class="my-4">
           順位表
         </h2>
-        <p>Loading...</p>
+        <v-skeleton-loader type="heading, table-thead, table-row@8" />
       </v-sheet>
       <template v-else>
         <ContestsStandingsTable
@@ -85,10 +86,7 @@ const { pause, resume, isActive } = useIntervalFn(
           @reload="refresh"
         />
       </template>
-      <div
-        v-if="contest.isAdmin"
-        class="d-flex mt-4"
-      >
+      <div class="d-flex align-center mt-4">
         <v-btn
           variant="outlined"
           :color="isActive ? 'secondary' : 'default'"
@@ -96,6 +94,9 @@ const { pause, resume, isActive } = useIntervalFn(
         >
           自動更新：{{ isActive ? '有効' : '無効' }}
         </v-btn>
+        <span class="ml-3 text-body-small text-medium-emphasis">
+          {{ contest.isAdmin ? 5 : 30 }} 秒ごとに更新します
+        </span>
       </div>
     </v-no-ssr>
   </div>

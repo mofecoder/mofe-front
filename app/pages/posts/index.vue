@@ -20,7 +20,12 @@ useHead({
 <template>
   <v-container>
     <h2>記事一覧</h2>
-    <template v-if="posts">
+    <v-empty-state
+      v-if="posts && posts.length === 0"
+      icon="mdi-note-off-outline"
+      title="記事はまだありません"
+    />
+    <template v-else-if="posts">
       <PostsViewPostCard
         v-for="post in posts"
         :key="`post-${post.id}`"

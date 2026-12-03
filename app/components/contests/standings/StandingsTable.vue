@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import type { StandingProblem, Standing } from '~/types/standings'
+import { useUserStore } from '~/store/user'
+
+// 1 ページに出す人数
+const PAGE_SIZE = 100
 
 const props = defineProps<{
   problems: StandingProblem[]
@@ -47,6 +51,50 @@ const closedModeComputed = computed({
 })
 
 const showTeamMembers = ref(false)
+
+// 自分の行 (個人参加は名前、チーム参加はメンバーに自分がいる行)
+const myName = computed(() => useUserStore().user?.name)
+const isSelf = (row: Standing) =>
+  !!myName.value &&
+  (row.user.name === myName.value ||
+    (row.user.teamMember?.includes(myName.value) ?? false))
+
+// ユーザー名での絞り込み (チームはメンバーの名前でも探せる)。大文字・小文字は区別しない
+const search = ref('')
+const filtered = computed(() => {
+  const q = search.value.trim().toLowerCase()
+  if (!q) return props.standings
+  return props.standings.filter(
+    (row) =>
+      row.user.name.toLowerCase().includes(q) ||
+      (row.user.teamMember ?? []).some((m) => m.toLowerCase().includes(q))
+  )
+})
+
+const page = ref(1)
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil(filtered.value.length / PAGE_SIZE))
+)
+const pageRows = computed(() =>
+  filtered.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE)
+)
+// 絞り込みや人数が変わって、今のページが無くなったら戻す
+watch([search, pageCount], () => {
+  if (page.value > pageCount.value || search.value) page.value = 1
+})
+
+const tableWrap = ref<HTMLElement>()
+// 自分の行があるページに移って、その行が見えるようにスクロールする
+async function scrollToMe() {
+  const index = filtered.value.findIndex(isSelf)
+  if (index < 0) return
+  page.value = Math.floor(index / PAGE_SIZE) + 1
+  await nextTick()
+  tableWrap.value
+    ?.querySelector('.row-self')
+    ?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+const hasMe = computed(() => props.standings.some(isSelf))
 
 function updateSort(column: string | null) {
   if (!column) {
@@ -113,17 +161,66 @@ function updateSort(column: string | null) {
           />
         </div>
       </div>
-      <div class="standings__wrap">
+      <div class="standings__tools">
+        <v-text-field
+          v-model="search"
+          class="standings__search"
+          label="ユーザ名で検索"
+          prepend-inner-icon="mdi-magnify"
+          density="compact"
+          variant="outlined"
+          hide-details
+          clearable
+        />
+        <v-btn
+          v-if="hasMe"
+          variant="tonal"
+          color="warning"
+          prepend-icon="mdi-account-arrow-down"
+          @click="scrollToMe"
+        >
+          自分の順位へ
+        </v-btn>
+      </div>
+      <v-pagination
+        v-if="pageCount > 1"
+        v-model="page"
+        class="my-2"
+        :length="pageCount"
+        :total-visible="7"
+        density="comfortable"
+      />
+      <v-empty-state
+        v-if="standings.length === 0"
+        icon="mdi-account-group-outline"
+        title="参加者がいません"
+        text="参加登録をした人がここに表示されます。"
+      />
+      <v-empty-state
+        v-else-if="filtered.length === 0"
+        icon="mdi-account-search-outline"
+        title="見つかりません"
+        text="その名前のユーザは順位表にいません。"
+      />
+      <div
+        v-show="filtered.length > 0"
+        ref="tableWrap"
+        class="standings__wrap"
+      >
         <table class="standings__table">
           <thead>
             <tr class="row-header">
-              <th
-                class="col-rank"
-                @click="updateSort(null)"
-              >
-                順位
+              <th class="col-rank sticky-col">
+                <button
+                  type="button"
+                  class="sort-button"
+                  aria-label="並び替えを解除して順位順に戻す"
+                  @click="updateSort(null)"
+                >
+                  順位
+                </button>
               </th>
-              <th class="col-username">
+              <th class="col-username sticky-col">
                 ユーザ名
               </th>
               <th class="col-result">
@@ -133,44 +230,57 @@ function updateSort(column: string | null) {
                 v-for="problem in problems"
                 :key="problem.slug"
                 class="col-problem"
-                @click="updateSort(problem.position)"
+                :aria-sort="
+                  sortColumn === problem.position
+                    ? sortOrder === 'desc' ? 'descending' : 'ascending'
+                    : 'none'
+                "
               >
                 <NuxtLink
                   :to="`/contests/${contestName}/tasks/${problem.slug}`"
                 >
                   {{ problem.position }}
                 </NuxtLink>
-                <v-icon
-                  :class="[
-                    'ms-2',
-                    'sort-icon',
-                    sortColumn === problem.position &&
-                      sortOrder == 'desc' &&
-                      'sort-reverse'
-                  ]"
-                  size="small"
-                  :color="sortColumn === problem.position ? 'success' : 'gray'"
+                <button
+                  type="button"
+                  class="sort-button ms-2"
+                  :aria-label="`${problem.position} の得点で並び替え`"
+                  @click="updateSort(problem.position)"
                 >
-                  {{
-                    sortColumn !== problem.position
-                      ? 'mdi-sort'
-                      : sortOrder === 'desc'
-                        ? 'mdi-sort-descending'
-                        : 'mdi-sort-ascending'
-                  }}
-                </v-icon>
+                  <v-icon
+                    :class="[
+                      'sort-icon',
+                      sortColumn === problem.position &&
+                        sortOrder == 'desc' &&
+                        'sort-reverse'
+                    ]"
+                    size="small"
+                    :color="sortColumn === problem.position ? 'success' : 'default'"
+                  >
+                    {{
+                      sortColumn !== problem.position
+                        ? 'mdi-sort'
+                        : sortOrder === 'desc'
+                          ? 'mdi-sort-descending'
+                          : 'mdi-sort-ascending'
+                    }}
+                  </v-icon>
+                </button>
               </th>
             </tr>
           </thead>
           <tbody>
             <tr
-              v-for="user in standings"
+              v-for="user in pageRows"
               :key="user.user.name"
               class="row-user"
+              :class="{ 'row-self': isSelf(user) }"
             >
-              <td>{{ user.rank }}</td>
+              <td class="col-rank sticky-col">
+                {{ user.rank }}
+              </td>
               <th
-                class="user-name"
+                class="user-name col-username sticky-col"
                 :class="user.user.open && 'open'"
               >
                 <ContestsStandingsUserName
@@ -236,6 +346,19 @@ function updateSort(column: string | null) {
                     }"
                   >
                     <div class="time">
+                      <!-- 色だけで区別しないよう、正解 / 不正解のアイコンも出す -->
+                      <v-icon
+                        v-if="problem.score"
+                        icon="mdi-check"
+                        size="small"
+                        aria-label="正解"
+                      />
+                      <v-icon
+                        v-else-if="problem.penalty"
+                        icon="mdi-close"
+                        size="small"
+                        aria-label="不正解"
+                      />
                       {{ formatTime(problem.time) || '-' }}
                     </div>
                     <div
@@ -293,12 +416,30 @@ function updateSort(column: string | null) {
           </tfoot>
         </table>
       </div>
+      <v-pagination
+        v-if="pageCount > 1"
+        v-model="page"
+        class="my-2"
+        :length="pageCount"
+        :total-visible="7"
+        density="comfortable"
+      />
     </div>
   </v-sheet>
 </template>
 
 <style scoped lang="scss">
 @use '@/styles/card-reset';
+.standings__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.standings__search {
+  max-width: 320px;
+}
 .standings-checkbox-wrapper {
   display: flex;
   flex-wrap: wrap;
@@ -312,8 +453,10 @@ function updateSort(column: string | null) {
 
   &__wrap {
     text-wrap: avoid;
-    padding-top: 2em;
-    overflow-x: scroll;
+    padding-top: 1em;
+    // 縦にもスクロールさせて、ヘッダー (top) と順位・ユーザ名の列 (left) を固定する
+    overflow: auto;
+    max-height: 80vh;
   }
 
   &__table {
@@ -332,17 +475,50 @@ function updateSort(column: string | null) {
       border-top: var(--mofe-line) solid 1px;
     }
 
-    .row-header {
+    // 順位とユーザ名の列を横スクロールで固定する (狭い画面で問題の列を見ながらも誰の行か分かるように)
+    .sticky-col {
       position: sticky;
-      z-index: 2;
+      z-index: 1;
+      background: rgb(var(--v-theme-surface));
+    }
+    .col-rank.sticky-col {
+      left: 0;
+      min-width: 4.5em;
+      width: 4.5em;
+    }
+    .col-username.sticky-col {
+      left: 4.5em;
+      min-width: 8em;
+      // 固定した列の右に影を付けて、下に潜った列と区別する
+      box-shadow: 1px 0 0 var(--mofe-line);
+    }
 
-      .col-rank {
-        min-width: 6em;
-        cursor: pointer;
+    .sort-button {
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      border-radius: 4px;
+
+      &:focus-visible {
+        outline: 2px solid rgb(var(--v-theme-primary));
+        outline-offset: 2px;
+      }
+    }
+
+    .row-header {
+      th {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--mofe-head-bg);
       }
 
-      .col-username {
-        min-width: 10em;
+      .sticky-col {
+        z-index: 4;
+      }
+
+      .col-result {
+        min-width: 6em;
       }
 
       .col-result {
@@ -351,7 +527,6 @@ function updateSort(column: string | null) {
 
       .col-problem {
         min-width: 5.5em;
-        cursor: pointer;
 
         .sort-reverse {
           transform: scaleY(-1);
@@ -498,6 +673,17 @@ function updateSort(column: string | null) {
 
     tr:nth-child(even) {
       background-color: var(--mofe-stripe-bg);
+
+      .sticky-col {
+        background: var(--mofe-stripe-bg);
+      }
+    }
+
+    // 自分の行
+    .row-self,
+    .row-self .sticky-col {
+      background-color: var(--mofe-self-bg) !important;
+      font-weight: bold;
     }
 
     .row-fa,
