@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ContestEditParam } from '~/types/contest'
+
 const props = defineProps<{
   freezeMinutes: number | null
   unfreezeAt: string | null
@@ -7,10 +9,11 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  submit: [value: { freezeMinutes: number | null, unfreezeAt: string | null }]
+  submit: [value: Pick<ContestEditParam, 'freezeMinutes' | 'unfreezeAt'>]
 }>()
 
 const dayjs = useDayjs()
+const { confirm } = useConfirm()
 
 const INPUT_FORMAT = 'YYYY-MM-DDTHH:mm'
 
@@ -36,8 +39,17 @@ function save() {
   })
 }
 
-const release = () =>
-  emit('submit', { freezeMinutes: Number(minutes.value) || null, unfreezeAt: dayjs().format() })
+// 解除の時刻だけを送る (書きかけの凍結の分数は保存しない)
+async function release() {
+  const ok = await confirm({
+    title: '順位表の凍結を今すぐ解除しますか？',
+    text: '参加者に凍結後の結果が公開され、終了後なら提出の一覧も公開されます。',
+    color: 'warning',
+    confirmText: '解除する'
+  })
+  if (!ok) return
+  emit('submit', { unfreezeAt: dayjs().format() })
+}
 </script>
 
 <template>

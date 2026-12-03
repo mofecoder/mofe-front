@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Dayjs } from 'dayjs'
 import { manageContestsApi, manageProblemsApi } from '~/utils/apis'
-import type { ContestDetailManage } from '~/types/contest'
+import type { ContestDetailManage, ContestEditParam } from '~/types/contest'
 import { useUserStore } from '~/store/user'
 import type { ProblemType } from '~/components/manage/contests/ProblemCardTable.vue'
 
@@ -141,10 +141,9 @@ const editTime = async () => {
   }
 }
 
-const editFreeze = async (value: {
-  freezeMinutes: number | null
-  unfreezeAt: string | null
-}) => {
+const editFreeze = async (
+  value: Pick<ContestEditParam, 'freezeMinutes' | 'unfreezeAt'>
+) => {
   loading.freeze = true
   try {
     await manageContestsRepo.update(slug.value!, value)
