@@ -83,7 +83,7 @@ const save = async () => {
           <MarkdownTextarea
             v-model="editorial"
             label="解説 (Markdown)"
-            hint="コンテストが終わって順位表の凍結が解除されると、参加者に公開されます。"
+            hint="コンテストの終了後に参加者へ公開されます。順位表の凍結とは関係ありません。"
             persistent-hint
             variant="outlined"
             auto-grow
