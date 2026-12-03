@@ -1,4 +1,4 @@
-# CLAUDE.md
+# AGENTS.md
 
 このファイルは、Claude Code (claude.ai/code) がこのリポジトリのコードを扱う際のガイドである。
 

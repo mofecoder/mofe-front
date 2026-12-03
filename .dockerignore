@@ -28,4 +28,4 @@ mise.toml
 Dockerfile
 .dockerignore
 README.md
-CLAUDE.md
+AGENTS.md
