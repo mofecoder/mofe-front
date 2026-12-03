@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDisplay } from 'vuetify'
 import { useUserStore } from '~/store/user'
 
 defineProps<{
@@ -9,6 +10,9 @@ const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
 
 const route = useRoute()
+// メニューの activator は 1 つだけ描く。CSS で隠したボタンにも props を渡すと、
+// 隠れた (位置が 0 の) ボタンからメニューが開くアニメーションになるため
+const { mdAndUp } = useDisplay()
 
 const createLink = (path: string) => ({
   path,
@@ -37,7 +41,8 @@ const signOut = async () => {
       <v-menu>
         <template #activator="{ props }">
           <v-btn
-            class="text-none d-none d-md-inline-flex"
+            v-if="mdAndUp"
+            class="text-none"
             variant="text"
             prepend-icon="mdi-account"
             v-bind="props"
@@ -45,7 +50,7 @@ const signOut = async () => {
             {{ user.name }}
           </v-btn>
           <v-btn
-            class="d-md-none"
+            v-else
             variant="text"
             icon="mdi-account"
             aria-label="ユーザーメニュー"
