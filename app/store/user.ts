@@ -1,17 +1,10 @@
 import { defineStore } from 'pinia'
 import type { AuthUser } from '~/types/AuthUser'
-import { authApi, type AuthErrorResponse } from '~/utils/apis'
+import { authApi } from '~/utils/apis'
 import { AUTH_COOKIE_NAME, AUTH_COOKIE_OPTIONS } from '~/constants/cookies'
 
 interface UserState {
   user: AuthUser | null
-}
-
-// devise_token_auth のエラーレスポンスからメッセージの配列を取り出す
-function getAuthErrors(e: unknown): string[] {
-  const data = getApiError(e) as AuthErrorResponse | undefined
-  if (!data?.errors) return ['Network Error']
-  return Array.isArray(data.errors) ? data.errors : data.errors.fullMessages
 }
 
 // トークンの更新 (cookie への保存) と 401 時の破棄は plugins/api.ts で共通に行う

@@ -1,4 +1,5 @@
 import type { ApiError } from '~/types/apiError'
+import type { AuthErrorResponse } from '~/utils/apis'
 
 // FetchError と、useAsyncData の error (NuxtError) のどちらからも data / statusCode を読めるようにする
 type ErrorLike = { data?: unknown, statusCode?: number, status?: number }
@@ -25,4 +26,11 @@ export function getErrorMessage(e: unknown, fallback: string): string {
 export function getErrorStatus(e: unknown): number | undefined {
   const err = asErrorLike(e)
   return err?.statusCode ?? err?.status
+}
+
+// devise_token_auth (/auth/*) のエラーレスポンスからメッセージの配列を取り出す
+export function getAuthErrors(e: unknown): string[] {
+  const data = getApiError(e) as AuthErrorResponse | undefined
+  if (!data?.errors) return ['Network Error']
+  return Array.isArray(data.errors) ? data.errors : data.errors.fullMessages
 }

@@ -69,54 +69,58 @@ const signOut = async () => {
 </script>
 
 <template>
-  <v-card>
-    <v-card-title>ユーザ情報</v-card-title>
-    <v-card-text v-if="user">
-      <p>ログイン中のユーザ: {{ user.name }}</p>
-      <v-form
-        v-model="ok"
-        @submit.prevent="submit"
+  <div>
+    <v-card>
+      <v-card-title>ユーザ情報</v-card-title>
+      <v-card-text v-if="user">
+        <p>ログイン中のユーザ: {{ user.name }}</p>
+        <v-form
+          v-model="ok"
+          @submit.prevent="submit"
+        >
+          <v-text-field
+            v-model="params.atcoderId"
+            class="user-form__atcoder-id"
+            label="AtCoder ID"
+            :rules="rules.atcoderId"
+          />
+          <v-text-field
+            v-model="params.name"
+            :readonly="!canChangeName"
+            class="user-form__name"
+            label="名前"
+            :rules="nameRules"
+            hint="名前の大文字・小文字の変更ができます。名前の変更は1度のみ可能です。"
+          />
+          <v-btn
+            class="mt-3"
+            color="primary"
+            type="submit"
+          >
+            更新する
+          </v-btn>
+        </v-form>
+        <div class="ml-0 mt-6">
+          <v-btn
+            color="red"
+            variant="tonal"
+            prepend-icon="mdi-logout-variant"
+            @click="signOut"
+          >
+            ログアウトする
+          </v-btn>
+        </div>
+      </v-card-text>
+      <v-snackbar
+        v-model="showSnack"
+        :timeout="4000"
       >
-        <v-text-field
-          v-model="params.atcoderId"
-          class="user-form__atcoder-id"
-          label="AtCoder ID"
-          :rules="rules.atcoderId"
-        />
-        <v-text-field
-          v-model="params.name"
-          :readonly="!canChangeName"
-          class="user-form__name"
-          label="名前"
-          :rules="nameRules"
-          hint="名前の大文字・小文字の変更ができます。名前の変更は1度のみ可能です。"
-        />
-        <v-btn
-          class="mt-3"
-          color="primary"
-          type="submit"
-        >
-          更新する
-        </v-btn>
-      </v-form>
-      <div class="ml-0 mt-6">
-        <v-btn
-          color="red"
-          variant="tonal"
-          prepend-icon="mdi-logout-variant"
-          @click="signOut"
-        >
-          ログアウトする
-        </v-btn>
-      </div>
-    </v-card-text>
-    <v-snackbar
-      v-model="showSnack"
-      :timeout="4000"
-    >
-      {{ message }}
-    </v-snackbar>
-  </v-card>
+        {{ message }}
+      </v-snackbar>
+    </v-card>
+    <AccountChangeEmailCard class="mt-4" />
+    <AccountChangePasswordCard class="mt-4" />
+  </div>
 </template>
 
 <style scoped lang="scss"></style>

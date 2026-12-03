@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { VForm } from 'vuetify/components'
 import { useUserStore } from '~/store/user'
-import { checkPasswordFormat } from '~/utils/validation'
+import { passwordRules } from '~/utils/validation'
 
 useHead({
   title: '新規登録'
@@ -64,18 +64,7 @@ const rules = {
       (v.length >= 3 && v.length <= 20) ||
       'ユーザ名が短すぎるか長すぎます。'
   ],
-  password: [
-    (v: string) => !!v || 'このフィールドは必須です。',
-    (v: string) =>
-      !v ||
-      /^[a-zA-Z0-9!"#$%&'()*+,\-./:;<=>?@\\[\]^_`{}|~]+$/.test(v) ||
-      'パスワードの形式が無効です。',
-    (v: string) =>
-      !v ||
-      (v.length >= 8 && v.length <= 128) ||
-      'パスワードが短すぎるか長過ぎます。',
-    (v: string) => !v || checkPasswordFormat(v)
-  ],
+  password: passwordRules,
   passwordConfirm: [
     (v: string) => !!v || 'このフィールドは必須です。',
     checkPasswordConfirm

@@ -26,6 +26,12 @@ export const authApi = () => {
     signOut: () => api<unknown>('/auth/sign_out', { method: 'DELETE' }),
     updateUser: (id: number, body: { atcoderId: string | null, name: string }) =>
       api<unknown>(`/users/${id}`, { method: 'PUT', body }),
+    updateAccount: (body: {
+      currentPassword: string
+      email?: string
+      password?: string
+      passwordConfirmation?: string
+    }) => api<AuthResponse>('/auth', { method: 'PUT', body }),
     resetPasswordRequest: (body: { email: string, redirectUrl: string }) =>
       api<{ message: string }>('/auth/password', { method: 'POST', body }),
     resetPassword: (body: {
