@@ -195,7 +195,7 @@ function updateSort(column: string | null) {
         v-else-if="filtered.length === 0"
         icon="mdi-account-search-outline"
         title="見つかりません"
-        text="その名前のユーザは順位表にいません。"
+        text="検索条件に一致するユーザは見つかりませんでした。"
       />
       <div
         v-show="filtered.length > 0"

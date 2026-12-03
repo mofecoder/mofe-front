@@ -52,8 +52,8 @@ async function submit() {
         type="info"
         variant="tonal"
         class="mb-4"
-        title="確認メールを送りました"
-        :text="`${sentTo} に届いたメールのリンクを開くと、変更が完了します。それまでは今のメールアドレスのままです。`"
+        title="確認メールを送信しました"
+        :text="`${sentTo} をご確認ください。`"
       />
       <v-form
         ref="form"

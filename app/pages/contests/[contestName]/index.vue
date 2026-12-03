@@ -61,7 +61,7 @@ const { confirm } = useConfirm()
 const unregister = async () => {
   const ok = await confirm({
     title: '参加登録を取り消しますか？',
-    text: '取り消すと、コンテストの問題や提出ができなくなります。',
+    text: '取り消すと、問題の閲覧や提出ができなくなります。',
     color: 'error',
     confirmText: '取り消す'
   })

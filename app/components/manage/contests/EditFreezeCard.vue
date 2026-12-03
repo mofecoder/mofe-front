@@ -102,10 +102,11 @@ async function release() {
       <v-btn
         color="primary"
         variant="flat"
+        prepend-icon="mdi-content-save"
         :disabled="!valid || loading"
         @click="save"
       >
-        保存
+        保存する
       </v-btn>
       <v-btn
         v-if="frozen"

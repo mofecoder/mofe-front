@@ -22,11 +22,12 @@ const errorMessage = ref<string | null>(null)
 const page = ref(1)
 const count = ref(20)
 const sortBy = ref<SortItem[]>([])
-const filter = ref({
+const filter = ref<FilterOptions>({
   task: [],
   user: '',
-  status: []
-} as FilterOptions)
+  status: [],
+  lang: []
+})
 const loading = ref<boolean>(false)
 const timeout = ref(15000)
 

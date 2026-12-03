@@ -8,10 +8,6 @@ export const INTERACTIVE_LEGACY =
 export const INTERACTIVE_NO_INTERACTOR =
   'interactor が設定されていません。このままでは提出できません。'
 
-// 問題文に出す、提出する人への注意
-export const INTERACTIVE_FLUSH_NOTE =
-  'この問題はインタラクティブ問題です。出力するたびに flush してください（C++ は std::endl か fflush(stdout)、Python は print(..., flush=True)）。flush しないと、提出と interactor の両方が待ち続けて TLE になります。'
-
 // interactor のサンプル（秘密の数を当てる。in.txt は「n 秘密の数」、質問は 30 回まで）
 export const SAMPLE_INTERACTOR = `#include <iostream>
 #include "testlib.h"

@@ -111,9 +111,6 @@ const describe = (s: { id: number, user: string, lang: string, status: string })
           比較する
         </v-btn>
       </v-form>
-      <p class="text-body-small text-medium-emphasis mt-2">
-        見られる提出だけを比較できます。
-      </p>
       <template v-if="data">
         <v-row class="mt-4 text-body-medium">
           <v-col cols="6">

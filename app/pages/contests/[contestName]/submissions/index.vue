@@ -48,13 +48,14 @@ const tasks = computed(
 
 const statuses: string[] = JUDGE_STATUSES
 
-const filter = ref({
+const filter = ref<FilterOptions>({
   task: toArray(route.query.task).filter(
     (t) => t && tasks.value.has(t)
   ) as string[],
   user: '',
-  status: toArray(route.query.status).filter((t) => t && statuses.includes(t))
-} as FilterOptions)
+  status: toArray(route.query.status).filter((t) => t && statuses.includes(t)),
+  lang: toArray(route.query.lang)
+})
 
 if (typeof route.query.user === 'string') {
   filter.value.user = route.query.user
@@ -75,6 +76,11 @@ watch(
       query.status = value.status
     } else {
       delete query.status
+    }
+    if (value.lang.length) {
+      query.lang = value.lang
+    } else {
+      delete query.lang
     }
     router.replace({ query })
   },

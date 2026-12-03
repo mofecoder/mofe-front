@@ -39,7 +39,6 @@ const rules = {
   ]
 }
 
-// 共同管理者は申請と一緒に送るので、ここでは一覧に足すだけ (重複は除く)
 const addAdmins = (names: string[]) => {
   params.adminNames = [...new Set([...params.adminNames, ...names])]
 }

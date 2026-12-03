@@ -80,7 +80,7 @@ const { pause, resume, isActive } = useIntervalFn(
           class="mt-4"
           icon="mdi-snowflake"
           title="順位表は凍結中です"
-          text="凍結が始まった後の提出は反映されていません。? は、凍結後に提出された数です。"
+          text="凍結後の提出は反映されていません。? は、凍結後に提出された数です。"
         />
         <v-alert
           v-else-if="contest.frozen"
@@ -88,8 +88,8 @@ const { pause, resume, isActive } = useIntervalFn(
           variant="tonal"
           class="mt-4"
           icon="mdi-snowflake-melt"
-          title="順位表は凍結中です"
-          text="参加者には凍結後の提出が反映されない順位表が表示されています。あなたには凍結されていない順位表が表示されています。"
+          title="参加者に対する順位表は凍結中です"
+          text="凍結されていない順位表を表示しています。"
         />
         <v-switch
           v-if="contest.frozen && contest.isWriterOrTester"

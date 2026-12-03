@@ -301,17 +301,20 @@ const password = computed({
             />
           </v-col>
         </v-row>
-        <v-btn
-          color="orange-darken-3"
-          block
-          :disabled="loading"
-          prepend-icon="mdi-content-save"
-          @click="emits('submit')"
-        >
-          更新する
-        </v-btn>
       </template>
     </v-card-text>
+    <v-card-actions>
+      <v-btn
+        color="primary"
+        variant="flat"
+        block
+        :disabled="loading"
+        prepend-icon="mdi-content-save"
+        @click="emits('submit')"
+      >
+        更新する
+      </v-btn>
+    </v-card-actions>
   </v-card>
 </template>
 

@@ -66,30 +66,8 @@ const { lgAndUp } = useDisplay()
         :icon="APPLICATION_STATUSES.pending.icon"
       >
         <template #title>
-          <h2 class="text-h6">
-            審査待ちの開催申請 ({{ sortedPendingApplications.length }} 件)
-          </h2>
+          審査待ちの開催申請が {{ sortedPendingApplications.length }} 件あります
         </template>
-        <ul
-          class="pa-0 my-2 text-body-2"
-          role="list"
-        >
-          <li
-            v-for="application in sortedPendingApplications"
-            :key="application.id"
-            class="d-flex flex-wrap gc-3 py-1"
-          >
-            <NuxtLink
-              class="text-break"
-              :to="`/manage/contests/applications/${application.id}`"
-            >
-              {{ application.name }}
-            </NuxtLink>
-            <span>申請者 {{ application.applicant }}</span>
-            <span>開催日時 {{ formatDate(application.startAt, false) }}</span>
-            <span>申請日時 {{ formatDate(application.createdAt, false) }}</span>
-          </li>
-        </ul>
         <NuxtLink to="/manage/contests/applications">
           開催申請一覧へ
         </NuxtLink>

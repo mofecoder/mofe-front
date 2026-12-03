@@ -2,7 +2,6 @@
 import type { TaskDetail } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 import { useUserStore } from '~/store/user'
-import { INTERACTIVE_FLUSH_NOTE } from '~/constants/interactive'
 import { MEMORY_LIMIT_MB } from '~/constants/limits'
 
 const props = defineProps<{
@@ -184,15 +183,6 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
         </div>
       </v-card-title>
       <v-card-text class="mt-3 task-card-text">
-        <v-alert
-          v-if="interactive"
-          class="mb-4"
-          type="info"
-          variant="tonal"
-          density="compact"
-        >
-          {{ INTERACTIVE_FLUSH_NOTE }}
-        </v-alert>
         <section>
           <h3>問題文</h3>
           <MarkdownContent

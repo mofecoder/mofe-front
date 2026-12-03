@@ -21,6 +21,13 @@ export function useLanguages() {
   const activeLanguages = computed(() =>
     languages.value.filter((l) => l.active)
   )
+  const languageGroups = computed(() => {
+    const groups = new Map<string, string>()
+    for (const { group, groupName } of languages.value) {
+      if (group && !groups.has(group)) groups.set(group, groupName)
+    }
+    return Array.from(groups, ([key, name]) => ({ key, name }))
+  })
 
   // key か alias で引く
   const findLanguage = (lang: string): LanguageView | undefined => {
@@ -42,5 +49,5 @@ export function useLanguages() {
         (l.key === lang || l.aliases.some((a) => a.lang === lang))
     )
 
-  return { languages, activeLanguages, findLanguage, findCurrentLanguage }
+  return { languages, activeLanguages, languageGroups, findLanguage, findCurrentLanguage }
 }

@@ -60,7 +60,7 @@ const headers = computed(() => {
   return ret
 })
 
-const { findLanguage } = useLanguages()
+const { findLanguage, languageGroups } = useLanguages()
 
 const getLanguageName = (lang: string) => {
   const name = findLanguage(lang)?.name
@@ -129,14 +129,18 @@ const filterStatus = computed({
   get: () => props.filter.status,
   set: (value) => emits('update:filter', { ...props.filter, status: value })
 })
+const filterLang = computed({
+  get: () => props.filter.lang,
+  set: (value) => emits('update:filter', { ...props.filter, lang: value })
+})
 </script>
 
 <template>
   <v-row>
     <v-col
       cols="12"
-      md="5"
-      xl="3"
+      sm="6"
+      md="4"
     >
       <v-select
         v-model="filterTask"
@@ -148,9 +152,8 @@ const filterStatus = computed({
     </v-col>
     <v-col
       cols="12"
-      sm="8"
-      md="4"
-      xl="3"
+      sm="6"
+      md="3"
     >
       <v-combobox
         v-model="filterUser"
@@ -161,14 +164,28 @@ const filterStatus = computed({
     </v-col>
     <v-col
       cols="12"
-      sm="4"
-      md="3"
-      xl="2"
+      sm="6"
+      md="2"
     >
       <v-select
         v-model="filterStatus"
         label="結果"
         :items="JUDGE_STATUSES as string[]"
+        clearable
+        multiple
+      />
+    </v-col>
+    <v-col
+      cols="12"
+      sm="6"
+      md="3"
+    >
+      <v-select
+        v-model="filterLang"
+        label="言語"
+        :items="languageGroups"
+        item-title="name"
+        item-value="key"
         clearable
         multiple
       />

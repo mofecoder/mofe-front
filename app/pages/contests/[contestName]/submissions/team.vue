@@ -22,11 +22,12 @@ const errorMessage = ref<string | null>(null)
 const page = ref(1)
 const count = ref(20)
 const sortBy = ref<SortItem[]>([])
-const filter = ref({
+const filter = ref<FilterOptions>({
   task: [],
   user: '',
-  status: []
-} as FilterOptions)
+  status: [],
+  lang: []
+})
 const loading = ref<boolean>(false)
 const timeout = ref(15000)
 
@@ -64,7 +65,6 @@ watch(
 async function rejudge(submissionIds: number[]) {
   const ok = await confirm({
     title: `${submissionIds.length} 件の提出をリジャッジしますか？`,
-    text: '選択した提出の結果は、いったん待機中に戻ります。',
     color: 'warning',
     confirmText: 'リジャッジ'
   })

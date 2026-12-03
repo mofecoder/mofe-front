@@ -90,23 +90,22 @@ const submit = () => {
               </span>
             </v-col>
           </v-row>
-          <v-row v-if="editButton">
-            <v-col cols="12">
-              <v-btn
-                :disabled="!isOk"
-                color="amber-darken-4"
-                class="text-white"
-                block
-                prepend-icon="mdi-content-save"
-                @click="submit"
-              >
-                変更する
-              </v-btn>
-            </v-col>
-          </v-row>
         </v-form>
       </v-container>
     </v-card-text>
+    <v-card-actions v-if="editButton">
+      <v-btn
+        :disabled="!isOk"
+        class="text-white"
+        color="primary"
+        variant="flat"
+        block
+        prepend-icon="mdi-content-save"
+        @click="submit"
+      >
+        変更する
+      </v-btn>
+    </v-card-actions>
   </v-card>
 </template>
 

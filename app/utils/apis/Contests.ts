@@ -19,7 +19,12 @@ export type SubmissionResponse = {
   data: Submit[]
   meta: { pagination: Pagination }
 }
-export type FilterOptions = { task: string[], user: string, status: string[] }
+export type FilterOptions = {
+  task: string[]
+  user: string
+  status: string[]
+  lang: string[]
+}
 
 export type SubmissionsQuery = {
   page?: number
@@ -37,7 +42,7 @@ export type StandingsQuery = {
 }
 
 // 提出一覧のクエリを backend の形式に変換する
-// sort=-date,user (先頭の - は降順) / user=foo / task[]=A / status[]=AC
+// sort=-date,user (先頭の - は降順) / user=foo / task[]=A / status[]=AC / lang_group[]=python
 export function toSubmissionsQuery(q: SubmissionsQuery) {
   const sort = (q.sortBy ?? [])
     .filter((s) => s.order !== false)
@@ -45,13 +50,15 @@ export function toSubmissionsQuery(q: SubmissionsQuery) {
     .join(',')
   const task = q.filter?.task.filter((x) => x) ?? []
   const status = q.filter?.status.filter((x) => x) ?? []
+  const lang = q.filter?.lang.filter((x) => x) ?? []
   return {
     'page': q.page,
     'count': q.count,
     'sort': sort || undefined,
     'user': q.filter?.user || undefined,
     'task[]': task.length ? task : undefined,
-    'status[]': status.length ? status : undefined
+    'status[]': status.length ? status : undefined,
+    'lang_group[]': lang.length ? lang : undefined
   }
 }
 

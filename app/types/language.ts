@@ -10,6 +10,8 @@ export interface Language {
   // 提出のときに送る lang（例: cpp23）
   key: string
   name: string
+  group: string
+  groupName: string
   mime: string
   // false は過去の提出の表示だけに使う旧言語
   active: boolean

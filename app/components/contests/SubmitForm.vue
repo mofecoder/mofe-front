@@ -195,6 +195,7 @@ async function submit() {
   </ClientOnly>
   <v-file-input
     v-model="file"
+    class="mt-2"
     label="ソースファイルを選択"
   />
   <v-checkbox
