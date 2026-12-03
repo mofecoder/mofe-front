@@ -58,9 +58,10 @@ const isSelf = (row: Standing) =>
   (row.user.name === myName.value ||
     (row.user.teamMember?.includes(myName.value) ?? false))
 
-const search = ref('')
+// v-text-field のクリアのアイコンは null を入れる
+const search = ref<string | null>('')
 const filtered = computed(() => {
-  const q = search.value.trim().toLowerCase()
+  const q = (search.value ?? '').trim().toLowerCase()
   if (!q) return props.standings
   return props.standings.filter(
     (row) =>
