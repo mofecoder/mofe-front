@@ -90,11 +90,12 @@ const role = computed(() => {
           icon="mdi-tea"
           to="/"
         />
-        <v-app-bar-title class="d-none d-md-inline contest-header__title">
+        <!-- 狭い画面でもコンテスト名を出す (長いときは省略する) -->
+        <v-app-bar-title class="contest-header__title">
           {{ contest.name }}
         </v-app-bar-title>
-        <EnvironmentChip class="ml-4 mr-2" />
-        <div class="contest-header__info md-1 ml-md-4">
+        <EnvironmentChip class="ml-4 mr-2 d-none d-sm-flex" />
+        <div class="contest-header__info ml-4 d-none d-xl-block">
           <div class="contest-header__info__title">
             コンテスト日時
           </div>
@@ -107,6 +108,13 @@ const role = computed(() => {
         </div>
       </template>
       <v-spacer />
+      <ClientOnly v-if="contest">
+        <ContestsContestCountdown
+          class="mr-2 contest-header__countdown"
+          :start-at="contest.startAt"
+          :end-at="contest.endAt"
+        />
+      </ClientOnly>
       <template #append>
         <ToolbarUser :role="role" />
       </template>
@@ -126,7 +134,7 @@ const role = computed(() => {
         :is-team-registration="contest.registered?.name != null"
       />
     </v-navigation-drawer>
-    <v-main style="--v-layout-top: 64px">
+    <v-main>
       <v-container>
         <slot />
         <v-snackbar
@@ -146,17 +154,16 @@ const role = computed(() => {
 
 <style lang="scss">
 .contest-header {
-  display: flex;
-  align-items: center;
-  position: sticky;
-  top: 0;
-  flex-wrap: wrap;
-  z-index: 9999;
-
   &__title {
     font-size: 1.5rem;
-    flex-grow: 0;
-    min-width: auto;
+    // 長いコンテスト名は省略して、右側 (残り時間・ユーザー) を押し出さないようにする
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 40vw;
+  }
+
+  &__countdown {
+    min-width: 7.5em;
   }
 
   &__contest-name-link {

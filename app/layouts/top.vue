@@ -90,7 +90,11 @@ const admin = [
 
 const role = computed(() => userStore.user?.role)
 const display = useDisplay()
-const drawer = ref(!display.mobile.value)
+// 初期値は null のままにして、マウントの後に決める (SSR とクライアントで画面幅の判定がずれるため)
+const drawer = ref<boolean | null>(null)
+onMounted(() => {
+  drawer.value = !display.mobile.value
+})
 </script>
 
 <template>
