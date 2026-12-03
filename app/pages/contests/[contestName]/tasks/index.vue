@@ -47,7 +47,7 @@ const subtitle = (slug: string, diff: string) => {
               density="comfortable"
             >
               <template #append>
-                <span class="text-grey-darken-2">({{ problem.points }})</span>
+                <span class="text-medium-emphasis">({{ problem.points }})</span>
               </template>
             </v-list-item>
           </v-list>

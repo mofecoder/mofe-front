@@ -46,6 +46,5 @@ class="format"
 <style scoped lang="scss">
 .format {
   width: 100%;
-  color: black;
 }
 </style>

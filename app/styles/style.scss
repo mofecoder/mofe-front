@@ -1,4 +1,5 @@
 @use "vuetify/styles";
+@use "hljs";
 
 // Vuetify 4 でリセットから削除された全要素の margin / padding の初期化を復元する。
 // 層の外に書くと Vuetify のユーティリティ (ma-*, pa-* など) やコンポーネントのスタイルより強くなるので、
@@ -11,6 +12,52 @@
 }
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap');
 
+// アプリ独自の色。ライト / ダークで切り替える (Vuetify のテーマの class が付いた要素の中で有効)
+:root,
+.v-theme--light {
+  --mofe-line: #e0e0e0;
+  --mofe-line-strong: #a0a0a0;
+  --mofe-muted: #666666;
+  --mofe-accent: #5200ab;
+  --mofe-code-bg: #eeeeee;
+  --mofe-code-fg: #000000;
+  --mofe-hljs-bg: #fbfbfb;
+  --mofe-inline-code-bg: #e0e0e0;
+  --mofe-table-stripe: #f8f7f0;
+  --mofe-head-bg: #ffffe0;
+  --mofe-stripe-bg: #eff4ff;
+  --mofe-foot-bg: #faf5fd;
+  --mofe-self-bg: #fff3b0;
+  --mofe-ac-fg: #008000;
+  --mofe-wa-fg: #e00000;
+  --mofe-sum-fg: #00008b;
+  --mofe-solved-bg: #86ea86;
+  --mofe-penalty-bg: #ffbbdf;
+  --mofe-penalty-fg: #ab0a0a;
+}
+
+.v-theme--dark {
+  --mofe-line: #3a3a3a;
+  --mofe-line-strong: #707070;
+  --mofe-muted: #a8a8a8;
+  --mofe-accent: #c9a6ff;
+  --mofe-code-bg: #2b2b2b;
+  --mofe-code-fg: #e6e6e6;
+  --mofe-hljs-bg: #222222;
+  --mofe-inline-code-bg: #3a3a3a;
+  --mofe-table-stripe: #262622;
+  --mofe-head-bg: #35351c;
+  --mofe-stripe-bg: #1f2533;
+  --mofe-foot-bg: #2a2233;
+  --mofe-self-bg: #4d4a12;
+  --mofe-ac-fg: #6fdc6f;
+  --mofe-wa-fg: #ff7b7b;
+  --mofe-sum-fg: #8fb4ff;
+  --mofe-solved-bg: #1f6b2a;
+  --mofe-penalty-bg: #6b2a4d;
+  --mofe-penalty-fg: #ff9a9a;
+}
+
 code {
   font-family: Menlo, Monaco, Consolas, "NotoSans JP", "Courier New", monospace !important;
 }
@@ -20,8 +67,8 @@ ul, ol {
 }
 
 :not(pre) > code {
-  color: black;
-  background-color: #e0e0e0;
+  color: var(--mofe-code-fg);
+  background-color: var(--mofe-inline-code-bg);
   padding: 0.1em 0.3em;
   margin-top: 0.1em;
   margin-bottom: 0.1em;

@@ -6,9 +6,9 @@
 
 @mixin block-code() {
   display: block;
-  background: #eeeeee;
-  border: solid 1px lightgrey;
-  color: black;
+  background: var(--mofe-code-bg);
+  border: solid 1px var(--mofe-line);
+  color: var(--mofe-code-fg);
   padding: 0.5em;
   margin: 0.5rem 0;
   font-size: 1em;
@@ -22,6 +22,6 @@
   }
 
   &.hljs {
-    background: #fbfbfb;
+    background: var(--mofe-hljs-bg);
   }
 }

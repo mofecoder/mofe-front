@@ -84,7 +84,7 @@ const submit = () => {
             >
               <span
                 v-if="!isOk"
-                class="text-red text--darken1"
+                class="text-red-darken-1"
               >
                 時刻の前後関係が一致していません
               </span>

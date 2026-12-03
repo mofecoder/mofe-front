@@ -69,7 +69,6 @@ function updateSort(column: string | null) {
   <v-sheet
     :loading="loading"
     variant="flat"
-    theme="light"
   >
     <h2>順位表</h2>
     <div class="standings my-2">
@@ -320,17 +319,17 @@ function updateSort(column: string | null) {
   &__table {
     border-collapse: collapse;
     text-align: center;
-    border: #a0a0a0 solid 2px;
+    border: var(--mofe-line-strong) solid 2px;
     margin: 0 auto;
 
     td,
     th {
       &:not(:last-child) {
-        border-right: #e0e0e0 solid 1px;
+        border-right: var(--mofe-line) solid 1px;
       }
     }
     tr {
-      border-top: #e0e0e0 solid 1px;
+      border-top: var(--mofe-line) solid 1px;
     }
 
     .row-header {
@@ -367,7 +366,7 @@ function updateSort(column: string | null) {
 
     .row-user {
       .user-name {
-        color: #5200ab;
+        color: var(--mofe-accent);
         padding: 0 0.3em;
 
         &.open {
@@ -394,21 +393,21 @@ function updateSort(column: string | null) {
         justify-content: space-between;
         font-size: 0.95rem;
         .point {
-          color: green;
+          color: var(--mofe-ac-fg);
           font-weight: 500;
         }
 
         .penalty {
-          color: red;
+          color: var(--mofe-wa-fg);
           font-size: 0.8em;
 
           &.no-pena {
-            color: #666666;
+            color: var(--mofe-muted);
           }
         }
       }
       .time {
-        color: gray;
+        color: var(--mofe-muted);
         font-size: 0.85rem;
       }
       .icpc-score {
@@ -419,10 +418,10 @@ function updateSort(column: string | null) {
         padding: 6px;
 
         &.solved {
-          background: #86ea86;
+          background: var(--mofe-solved-bg);
         }
         &.penalty-only {
-          background: #ffbbdf;
+          background: var(--mofe-penalty-bg);
         }
 
         .time {
@@ -430,57 +429,57 @@ function updateSort(column: string | null) {
         }
 
         .penalty {
-          color: #ab0a0a;
+          color: var(--mofe-penalty-fg);
           font-weight: bold;
           font-size: 16px;
         }
 
         .icpc-no-penalty {
-          color: #666666;
+          color: var(--mofe-muted);
           font-size: 16px;
         }
       }
 
       .score--sum .point {
-        color: darkblue;
+        color: var(--mofe-sum-fg);
         font-weight: bold;
       }
 
       &__no-rating {
-        color: #5200ab;
+        color: var(--mofe-accent);
       }
     }
 
     .row-footer {
-      border: solid #e0e0e0;
+      border: solid var(--mofe-line);
       border-width: 1px 0 1px;
       font-size: 0.8rem;
 
       .solved {
-        color: green;
+        color: var(--mofe-ac-fg);
         font-weight: bold;
       }
 
       .tried {
-        color: #666666;
+        color: var(--mofe-muted);
       }
     }
 
     .row-fa {
       .user {
-        color: #5200ab;
+        color: var(--mofe-accent);
         font-size: 0.9em;
         font-weight: bold;
         padding: 0 0.25em;
       }
 
       .time {
-        color: gray;
+        color: var(--mofe-muted);
         font-size: 0.8rem;
       }
 
       .head {
-        color: #666666;
+        color: var(--mofe-muted);
       }
 
       p {
@@ -494,16 +493,16 @@ function updateSort(column: string | null) {
 
     // 背景色関連
     thead {
-      background-color: #ffffe0;
+      background-color: var(--mofe-head-bg);
     }
 
     tr:nth-child(even) {
-      background-color: #eff4ff;
+      background-color: var(--mofe-stripe-bg);
     }
 
     .row-fa,
     .row-footer {
-      background-color: #faf5fd !important;
+      background-color: var(--mofe-foot-bg) !important;
     }
   }
 }

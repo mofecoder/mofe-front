@@ -27,7 +27,7 @@ defineProps({
   >
     <v-card-text class="post-card-text mt-2">
       <MarkdownContent :markdown="post.content" />
-      <div class="text-grey-darken-2 text-right py-1 pr-2">
+      <div class="text-medium-emphasis text-right py-1 pr-2">
         <p class="text-body-small mb-0">
           投稿日時: {{ formatDate(post.createdAt) }}
         </p>
@@ -54,7 +54,7 @@ defineProps({
         v-if="showEdit"
         prepend-icon="mdi-note-edit-outline"
         class="mt-3"
-        color="purple white--text"
+        color="purple"
         :to="`/admin/posts/${post.id}`"
       >
         この記事を編集する

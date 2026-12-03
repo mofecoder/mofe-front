@@ -289,10 +289,10 @@ const filterStatus = computed({
   //  }
   //}
   thead {
-    background-color: #ffffe0;
+    background-color: var(--mofe-head-bg);
   }
   tr:nth-child(even) {
-    background-color: #eff4ff;
+    background-color: var(--mofe-stripe-bg);
   }
   tbody td {
     height: 2.4em;

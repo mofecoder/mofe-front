@@ -17,12 +17,12 @@ const difficulties: {
   {
     difficulty: 'Assam',
     color: 'brown-darken-1',
-    class: 'white--text'
+    class: 'text-white'
   },
   {
     difficulty: 'Benihuki',
     color: 'green-darken-2',
-    class: 'white--text'
+    class: 'text-white'
   },
   {
     difficulty: 'Ceylon',
@@ -31,7 +31,7 @@ const difficulties: {
   {
     difficulty: 'Darjeeling',
     color: 'indigo-darken-3',
-    class: 'white--text'
+    class: 'text-white'
   },
   {
     difficulty: 'Earlgray',
@@ -44,7 +44,7 @@ const difficulties: {
   {
     difficulty: 'ผักชี',
     color: 'red-darken-2',
-    class: 'white--text'
+    class: 'text-white'
   }
 ]
 

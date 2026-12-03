@@ -68,7 +68,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
         <div class="d-flex ga-2 flex-wrap mb-4">
           <v-btn
             v-if="id"
-            color="purple white--text"
+            color="purple"
             :to="`/manage/problems/${id}`"
             variant="tonal"
             density="comfortable"
@@ -337,7 +337,7 @@ h3 {
   @include markdown.markdown();
 }
 .sample {
-  border-top: solid 1px #e8e8e8;
+  border-top: solid 1px var(--mofe-line);
   padding-top: 8px;
 
   &__code {

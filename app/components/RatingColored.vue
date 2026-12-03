@@ -7,8 +7,8 @@ const props = defineProps<{
 }>()
 
 const atcoderColor = (rating: number | null) => {
-  if (rating === null) return props.defaultColor || '#5200ab'
-  if (rating === 0) return '#000000'
+  if (rating === null) return props.defaultColor || 'var(--mofe-accent)'
+  if (rating === 0) return 'rgb(var(--v-theme-on-surface))'
   switch (Math.floor(rating / 400)) {
     case 0:
       return '#808080'

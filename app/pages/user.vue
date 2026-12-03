@@ -101,7 +101,7 @@ const signOut = async () => {
       </v-form>
       <div class="ml-0 mt-6">
         <v-btn
-          color="red white--text"
+          color="red"
           variant="tonal"
           prepend-icon="mdi-logout-variant"
           @click="signOut"

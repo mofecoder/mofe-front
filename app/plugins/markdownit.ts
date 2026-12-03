@@ -13,7 +13,6 @@ import mark from 'markdown-it-mark'
 import mila from 'markdown-it-link-attributes'
 import highlightjs from 'markdown-it-highlightjs'
 import 'katex/dist/katex.min.css'
-import 'highlight.js/styles/github.css'
 
 const mdit: MarkdownIt = new MarkdownIt({
   html: true,

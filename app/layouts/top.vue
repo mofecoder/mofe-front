@@ -98,7 +98,7 @@ const drawer = ref(!display.mobile.value)
     <nuxt-loading-indicator />
     <v-app-bar
       class="header"
-      color="deep-orange-lighten-5"
+      color="header"
     >
       <template #prepend>
         <template v-if="$vuetify.display.mobile">
@@ -119,7 +119,7 @@ const drawer = ref(!display.mobile.value)
 
     <v-navigation-drawer
       v-model="drawer"
-      color="deep-orange-lighten-5"
+      color="header"
     >
       <v-list
         rounded
@@ -158,7 +158,7 @@ const drawer = ref(!display.mobile.value)
     </v-main>
     <v-footer
       app
-      class="d-flex flex-column justify-center bg-grey-lighten-3"
+      class="d-flex flex-column justify-center bg-footer"
       absolute
     >
       <p class="mb-0 mr-3">

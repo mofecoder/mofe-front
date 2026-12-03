@@ -56,7 +56,7 @@ async function answer() {
     <v-card :loading="!clarification">
       <v-card-title>質問に回答</v-card-title>
       <template v-if="clarification">
-        <v-card-text class="text--black">
+        <v-card-text>
           <v-textarea
             readonly
             auto-grow

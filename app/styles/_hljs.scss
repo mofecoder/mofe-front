@@ -1,0 +1,71 @@
+// highlight.js の配色。github テーマ (ライト) と github-dark (ダーク) を、Vuetify のテーマの class で切り替える。
+// (highlight.js/styles/*.css をそのまま読むと、片方に固定されてしまうため)
+@mixin hljs-colors($comment, $keyword, $string, $number, $title, $builtin, $tag, $meta, $deletion, $addition) {
+  .hljs-comment,
+  .hljs-quote {
+    color: $comment;
+  }
+  .hljs-doctag,
+  .hljs-keyword,
+  .hljs-template-tag,
+  .hljs-template-variable,
+  .hljs-type,
+  .hljs-variable.language_ {
+    color: $keyword;
+  }
+  .hljs-title,
+  .hljs-title.class_,
+  .hljs-title.function_ {
+    color: $title;
+  }
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-literal,
+  .hljs-meta,
+  .hljs-number,
+  .hljs-operator,
+  .hljs-variable,
+  .hljs-selector-attr,
+  .hljs-selector-class,
+  .hljs-selector-id {
+    color: $number;
+  }
+  .hljs-regexp,
+  .hljs-string,
+  .hljs-meta .hljs-string {
+    color: $string;
+  }
+  .hljs-built_in,
+  .hljs-symbol {
+    color: $builtin;
+  }
+  .hljs-name,
+  .hljs-selector-tag,
+  .hljs-selector-pseudo {
+    color: $tag;
+  }
+  .hljs-meta .hljs-keyword {
+    color: $meta;
+  }
+  .hljs-deletion {
+    color: $deletion;
+  }
+  .hljs-addition {
+    color: $addition;
+  }
+  .hljs-emphasis {
+    font-style: italic;
+  }
+  .hljs-strong {
+    font-weight: bold;
+  }
+}
+
+:root,
+.v-theme--light {
+  @include hljs-colors(#6e7781, #cf222e, #0a3069, #0550ae, #8250df, #953800, #116329, #0550ae, #82071e, #116329);
+}
+
+.v-theme--dark {
+  @include hljs-colors(#8b949e, #ff7b72, #a5d6ff, #79c0ff, #d2a8ff, #ffa657, #7ee787, #79c0ff, #ffdcd7, #aff5b4);
+}

@@ -91,7 +91,7 @@ const { pause, resume, isActive } = useIntervalFn(
       >
         <v-btn
           variant="outlined"
-          :color="isActive ? 'secondary' : 'grey-darken-2'"
+          :color="isActive ? 'secondary' : 'default'"
           @click="isActive ? pause() : resume()"
         >
           自動更新：{{ isActive ? '有効' : '無効' }}

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useTheme } from 'vuetify'
 import { useUserStore } from '~/store/user'
 
 defineProps<{
@@ -19,11 +18,7 @@ const createLink = (path: string) => ({
   }
 })
 
-const theme = useTheme()
-const changeTheme = () => {
-  theme.global.name.value = theme.global.current.value.dark ? 'light' : 'dark'
-}
-const dark = computed(() => theme.current.value.dark)
+const { mode, setMode } = useThemeMode()
 const router = useRouter()
 
 const signOut = async () => {
@@ -34,45 +29,28 @@ const signOut = async () => {
 
 <template>
   <ClientOnly>
-    <div class="d-md-none">
-      <template v-if="user">
-        <v-btn
-          variant="text"
-          icon="mdi-account"
-          to="/user"
-        />
-      </template>
-      <template v-else>
-        <v-btn
-          variant="text"
-          icon="mdi-account-plus"
-          :to="createLink('/auth/signup')"
-        />
-        <v-btn
-          variant="text"
-          icon="mdi-login-variant"
-          :to="createLink('/auth/signin')"
-        />
-      </template>
-    </div>
     <div
       v-if="user"
-      class="d-none d-md-flex flex-column align-center"
+      class="d-flex align-center"
     >
-      <v-overlay
-        location-strategy="connected"
-        scroll-strategy="reposition"
-        close-on-content-click
-      >
+      <v-menu>
         <template #activator="{ props }">
+          <!-- 狭い画面ではアイコンだけにする (メニューの中身は同じ) -->
           <v-btn
+            class="text-none d-none d-md-inline-flex"
             variant="text"
             prepend-icon="mdi-account"
-            class="text-none"
             v-bind="props"
           >
             {{ user.name }}
           </v-btn>
+          <v-btn
+            class="d-md-none"
+            variant="text"
+            icon="mdi-account"
+            aria-label="ユーザーメニュー"
+            v-bind="props"
+          />
         </template>
         <v-sheet rounded>
           <v-list
@@ -80,6 +58,13 @@ const signOut = async () => {
             slim
             nav
           >
+            <v-list-item
+              class="d-md-none"
+              :title="user.name"
+              :subtitle="role"
+              prepend-icon="mdi-account"
+              disabled
+            />
             <v-list-item
               prepend-icon="mdi-account-edit"
               title="アカウント設定"
@@ -104,14 +89,15 @@ const signOut = async () => {
               to="/manage/problems"
             />
             <v-divider />
+            <v-list-subheader>テーマ</v-list-subheader>
             <v-list-item
-              prepend-icon="mdi-theme-light-dark"
-              @click="changeTheme"
-            >
-              <template #title>
-                テーマ: {{ dark ? 'ダーク (Beta)' : 'ライト' }}
-              </template>
-            </v-list-item>
+              v-for="m in THEME_MODES"
+              :key="m.value"
+              :prepend-icon="m.icon"
+              :title="m.title"
+              :active="mode === m.value"
+              @click="setMode(m.value)"
+            />
             <v-divider />
             <v-list-item
               prepend-icon="mdi-logout"
@@ -120,19 +106,20 @@ const signOut = async () => {
             />
           </v-list>
         </v-sheet>
-      </v-overlay>
+      </v-menu>
       <p
         v-if="role"
-        class="text-body-small ma-0"
+        class="text-body-small ma-0 d-none d-md-block"
       >
         ({{ role }})
       </p>
     </div>
     <div
       v-else
-      class="d-none d-md-flex align-center"
+      class="d-flex align-center"
     >
       <v-btn
+        class="d-none d-md-inline-flex"
         :to="createLink('/auth/signup')"
         prepend-icon="mdi-account-plus"
         variant="text"
@@ -140,12 +127,28 @@ const signOut = async () => {
         新規登録
       </v-btn>
       <v-btn
+        class="d-none d-md-inline-flex"
         :to="createLink('/auth/signin')"
         variant="text"
         prepend-icon="mdi-login-variant"
       >
         ログイン
       </v-btn>
+      <v-btn
+        class="d-md-none"
+        variant="text"
+        icon="mdi-account-plus"
+        aria-label="新規登録"
+        :to="createLink('/auth/signup')"
+      />
+      <v-btn
+        class="d-md-none"
+        variant="text"
+        icon="mdi-login-variant"
+        aria-label="ログイン"
+        :to="createLink('/auth/signin')"
+      />
+      <ThemeMenuButton />
     </div>
   </ClientOnly>
 </template>

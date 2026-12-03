@@ -152,7 +152,7 @@ const smallText = computed(() => {
 <style scoped lang="scss">
 $color-ac: #12971e;
 $color-wa: #df8d00;
-$color-wj: #5b5b5b;
+$color-wj: var(--mofe-muted);
 $color-ie: #d13232;
 $color-ce: #a544ff;
 $color-skip: #9e9e9e;

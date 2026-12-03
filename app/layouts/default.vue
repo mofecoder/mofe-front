@@ -9,7 +9,7 @@ const year = dayjs().year()
     <nuxt-loading-indicator />
     <v-app-bar
       class="header"
-      color="deep-orange-lighten-5"
+      color="header"
     >
       <template #prepend>
         <v-btn
@@ -33,7 +33,7 @@ const year = dayjs().year()
     </v-main>
     <v-footer
       app
-      class="d-flex flex-column justify-center bg-grey-lighten-3"
+      class="d-flex flex-column justify-center bg-footer"
       absolute
     >
       <p class="mb-0 mr-3">

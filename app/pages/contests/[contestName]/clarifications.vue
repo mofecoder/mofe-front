@@ -63,7 +63,6 @@ const user = useUserStore().user
     <v-card-title>質問</v-card-title>
     <v-card-text
       v-if="contest"
-      class="text-black"
     >
       <template v-if="clarifications && clarifications.length">
         <template v-for="clar in clarifications">
@@ -82,7 +81,7 @@ const user = useUserStore().user
               <NuxtLink
                 v-if="clar.task"
                 :to="`/contests/${contestName}/tasks/${clar.task.slug}`"
-                class="text-decoration-none text-grey-darken-3"
+                class="text-decoration-none text-high-emphasis"
                 append
               >
                 {{ clar.task!.position }} - {{ clar.task!.name }}
@@ -92,7 +91,7 @@ const user = useUserStore().user
               <div class="text-pre-wrap text-body-large">
                 {{ clar.question }}
               </div>
-              <div class="text-grey-darken-2 mt-4 text-body-medium">
+              <div class="text-medium-emphasis mt-4 text-body-medium">
                 投稿日時：{{ formatDate(clar.createdAt) }}
                 <br>
                 更新日時：{{ formatDate(clar.updatedAt) }}
@@ -119,7 +118,7 @@ const user = useUserStore().user
               <NuxtLink
                 v-if="clar.task"
                 :to="`/contests/${contestName}/tasks/${clar.task.slug}`"
-                class="mt-4 text-decoration-none text-grey-darken-3"
+                class="mt-4 text-decoration-none text-high-emphasis"
                 append
               >
                 {{ clar.task!.position }} - {{ clar.task!.name }}

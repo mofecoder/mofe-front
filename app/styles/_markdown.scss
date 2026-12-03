@@ -14,7 +14,7 @@
     margin-bottom: 12px;
   }
   :deep(tr:nth-child(even)) {
-    background-color: #f8f7f0;
+    background-color: var(--mofe-table-stripe);
   }
   :deep(th) {
     padding: 0.4em 1em;
@@ -24,8 +24,8 @@
   }
   :deep(th),
   :deep(td) {
-    border-top: #000000 solid 1px;
-    border-bottom: #000000 solid 1px;
+    border-top: var(--mofe-line-strong) solid 1px;
+    border-bottom: var(--mofe-line-strong) solid 1px;
   }
   :deep(pre code) {
     @include variables.block-code();
@@ -54,8 +54,8 @@
 
   :deep(div.code-math) {
     width: 100%;
-    background: #eeeeee;
-    color: black;
+    background: var(--mofe-code-bg);
+    color: var(--mofe-code-fg);
     padding: 0.5em;
     margin: 0.5rem 0;
     font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
@@ -78,7 +78,7 @@
   }
 
   :deep(details) {
-    border: solid 1px #000000;
+    border: solid 1px var(--mofe-line-strong);
     border-radius: 4px;
     padding: 12px;
 
@@ -98,7 +98,7 @@
       }
     }
     &[open] summary {
-      border-bottom: solid 1px #000000;
+      border-bottom: solid 1px var(--mofe-line-strong);
       margin-bottom: 12px;
       &::after {
         content: "\F0360";
@@ -107,7 +107,7 @@
   }
 
   :deep(blockquote) {
-    border-left: 6px solid #a0a0a0;
+    border-left: 6px solid var(--mofe-line-strong);
     padding: 0 0 0 1em;
     margin: 0 0 1em;
   }

@@ -44,7 +44,7 @@ const items = computed(() => {
     <v-card-title>記事一覧（編集）</v-card-title>
     <v-card-text>
       <v-btn
-        color="purple white--text"
+        color="purple"
         variant="tonal"
         to="/admin/posts/new"
         prepend-icon="mdi-note-plus"

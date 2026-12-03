@@ -38,7 +38,7 @@
       size="x-small"
       variant="text"
       density="compact"
-      color="black"
+      color="default"
       :to="{ path: submissions, query: { user: user.name } }"
     />
   </div>
@@ -57,13 +57,12 @@ defineProps<{
 <style lang="scss" scoped>
 .team {
   span {
-    color: black;
     font-weight: bold;
     margin-left: 0.3em;
   }
 }
 .team-member {
-  color: #606060;
+  color: var(--mofe-muted);
   font-size: 0.7em;
   font-style: normal;
   font-weight: normal;

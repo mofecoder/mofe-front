@@ -42,7 +42,7 @@ const items = computed(() => {
   >
     <v-card>
       <v-card-title>質問する</v-card-title>
-      <v-card-text class="text-black">
+      <v-card-text>
         <v-select
           v-model="problem"
           class="mb-2"

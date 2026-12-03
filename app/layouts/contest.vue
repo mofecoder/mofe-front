@@ -72,7 +72,7 @@ const role = computed(() => {
   <v-app>
     <nuxt-loading-indicator />
     <v-app-bar
-      color="light-green-lighten-4"
+      color="contest-header"
       class="contest-header"
       flat
     >
