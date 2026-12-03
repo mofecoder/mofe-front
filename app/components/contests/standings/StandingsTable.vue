@@ -2,7 +2,6 @@
 import type { StandingProblem, Standing } from '~/types/standings'
 import { useUserStore } from '~/store/user'
 
-// 1 ページに出す人数
 const PAGE_SIZE = 100
 
 const props = defineProps<{
@@ -59,7 +58,6 @@ const isSelf = (row: Standing) =>
   (row.user.name === myName.value ||
     (row.user.teamMember?.includes(myName.value) ?? false))
 
-// ユーザー名での絞り込み (チームはメンバーの名前でも探せる)。大文字・小文字は区別しない
 const search = ref('')
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -84,7 +82,6 @@ watch([search, pageCount], () => {
 })
 
 const tableWrap = ref<HTMLElement>()
-// 自分の行があるページに移って、その行が見えるようにスクロールする
 async function scrollToMe() {
   const index = filtered.value.findIndex(isSelf)
   if (index < 0) return
@@ -454,7 +451,6 @@ function updateSort(column: string | null) {
   &__wrap {
     text-wrap: avoid;
     padding-top: 1em;
-    // 縦にもスクロールさせて、ヘッダー (top) と順位・ユーザ名の列 (left) を固定する
     overflow: auto;
     max-height: 80vh;
   }
@@ -475,7 +471,6 @@ function updateSort(column: string | null) {
       border-top: var(--mofe-line) solid 1px;
     }
 
-    // 順位とユーザ名の列を横スクロールで固定する (狭い画面で問題の列を見ながらも誰の行か分かるように)
     .sticky-col {
       position: sticky;
       z-index: 1;
@@ -489,7 +484,6 @@ function updateSort(column: string | null) {
     .col-username.sticky-col {
       left: 4.5em;
       min-width: 8em;
-      // 固定した列の右に影を付けて、下に潜った列と区別する
       box-shadow: 1px 0 0 var(--mofe-line);
     }
 
@@ -679,7 +673,6 @@ function updateSort(column: string | null) {
       }
     }
 
-    // 自分の行
     .row-self,
     .row-self .sticky-col {
       background-color: var(--mofe-self-bg) !important;

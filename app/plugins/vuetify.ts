@@ -21,7 +21,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     theme: {
       defaultTheme: initialTheme.value,
       themes: {
-        // ヘッダー (app-bar / drawer) とフッターの色
         light: {
           colors: { 'header': '#FBE9E7', 'footer': '#EEEEEE', 'contest-header': '#DCEDC8' }
         },

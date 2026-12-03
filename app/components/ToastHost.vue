@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// useToast の queue の先頭を 1 つずつ表示する
 const { queue } = useToast()
 const current = computed(() => queue.value[0])
 

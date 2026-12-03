@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// ログインしていないときのテーマ切り替え (ログイン中はユーザーメニューの中にある)
 const { mode, setMode } = useThemeMode()
 </script>
 

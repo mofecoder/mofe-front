@@ -92,7 +92,6 @@ const role = computed(() => {
           aria-label="トップへ"
           to="/"
         />
-        <!-- 狭い画面でもコンテスト名を出す (長いときは省略する) -->
         <v-app-bar-title class="contest-header__title">
           {{ contest.name }}
         </v-app-bar-title>

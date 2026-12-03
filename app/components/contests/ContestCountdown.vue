@@ -18,7 +18,6 @@ const phase = computed<'before' | 'running' | 'after'>(() => {
   return 'after'
 })
 
-// 開始前は 0%、終了後は 100%
 const progress = computed(() => {
   if (phase.value === 'before') return 0
   if (phase.value === 'after') return 100
@@ -27,7 +26,6 @@ const progress = computed(() => {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-// 残り時間を「2日 03:04:05」の形にする
 function format(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000))
   const days = Math.floor(total / 86400)
@@ -47,7 +45,6 @@ const label = computed(() => {
   return { title: '終了', time: '' }
 })
 
-// 終了 5 分前からは色を変えて知らせる
 const color = computed(() => {
   if (phase.value === 'before') return 'info'
   if (phase.value === 'after') return 'grey'

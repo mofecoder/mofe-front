@@ -35,7 +35,6 @@ const signOut = async () => {
     >
       <v-menu>
         <template #activator="{ props }">
-          <!-- 狭い画面ではアイコンだけにする (メニューの中身は同じ) -->
           <v-btn
             class="text-none d-none d-md-inline-flex"
             variant="text"

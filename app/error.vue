@@ -21,7 +21,6 @@ const text = computed(() => {
 
 useHead(() => ({ title: title.value }))
 
-// エラーを消してトップに戻る
 const goHome = () => clearError({ redirect: '/' })
 </script>
 

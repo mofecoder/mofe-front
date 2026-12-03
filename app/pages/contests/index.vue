@@ -36,7 +36,6 @@ const transform = (value: Contest[] | undefined) => {
     }
   })
 }
-// 区分ごとのタイトルと、0 件のときの文言
 const left = [
   { key: 'inProgress', title: '開催中のコンテスト', empty: '開催中のコンテストはありません' },
   { key: 'permanent', title: '常設コンテスト', empty: '常設コンテストはありません' },
