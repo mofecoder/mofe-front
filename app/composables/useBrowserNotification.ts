@@ -5,7 +5,8 @@ const STORAGE_KEY = 'mofe:browser-notification'
  */
 export function useBrowserNotification() {
   const supported = import.meta.client && 'Notification' in window
-  const enabled = ref(false)
+  // ページとレイアウトなど、複数のインスタンスで同じ設定を共有する (SSR では常に false)
+  const enabled = useState<boolean>('browser-notification', () => false)
 
   onMounted(() => {
     enabled.value =
@@ -22,7 +23,10 @@ export function useBrowserNotification() {
   }
 
   function notify(title: string, body: string) {
-    if (enabled.value) new Notification(title, { body })
+    // ブラウザ側で許可を取り消されていると例外になるので、許可も確認する
+    if (enabled.value && supported && Notification.permission === 'granted') {
+      new Notification(title, { body })
+    }
   }
 
   return { supported, enabled, setEnabled, notify }
