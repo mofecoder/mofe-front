@@ -12,6 +12,7 @@ export * from './Languages'
 export * from './ManageContests'
 export * from './ManageProblems'
 export * from './Posts'
+export * from './Submissions'
 export * from './Tasks'
 export * from './Uploads'
 

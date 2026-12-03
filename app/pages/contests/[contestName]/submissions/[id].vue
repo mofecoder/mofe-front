@@ -142,6 +142,21 @@ const togglePublished = async () => {
           </v-col>
           <v-spacer />
           <v-col
+            cols="12"
+            sm="4"
+            md="3"
+            lg="3"
+          >
+            <v-btn
+              block
+              variant="tonal"
+              prepend-icon="mdi-compare-horizontal"
+              :to="`/contests/${contestName}/submissions/compare?a=${submission.id}`"
+            >
+              他の提出と比較する
+            </v-btn>
+          </v-col>
+          <v-col
             v-if="submission.permission"
             cols="12"
             sm="4"

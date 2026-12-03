@@ -96,3 +96,13 @@ export interface SubmissionDetail extends Submit {
   // TLE ノックアウトで実行しなかったケースの名前（名前を見られないときは空）
   skippedTestcases?: string[]
 }
+
+export interface SubmissionSource {
+  id: number
+  lang: string
+  status: string
+  point: number | null
+  createdAt: string
+  user: string
+  source: string
+}

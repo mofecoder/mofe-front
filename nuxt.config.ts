@@ -67,6 +67,7 @@ const nuxtConfig = defineNuxtConfig({
         '@codemirror/autocomplete',
         '@codemirror/search',
         '@codemirror/lint',
+        '@codemirror/merge',
         '@codemirror/theme-one-dark',
         '@codemirror/lang-cpp',
         '@codemirror/lang-java',
