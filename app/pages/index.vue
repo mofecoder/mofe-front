@@ -1,17 +1,30 @@
 <script setup lang="ts">
 import { useDisplay } from 'vuetify'
+import { APPLICATION_STATUSES } from '~/constants/contestApplication'
 import { useUserStore } from '~/store/user'
-import { topApi } from '~/utils/apis'
+import { contestApplicationsApi, topApi } from '~/utils/apis'
 
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
+const isAdmin = computed(() => userStore.isAdmin)
 
 const route = useRoute()
 
 const topRepo = topApi()
+const applicationsRepo = contestApplicationsApi()
 const { data, error } = await useAsyncData('top', () => topRepo.get(), {
   lazy: true
 })
+const { data: pendingApplications, error: applicationsError } = await useAsyncData(
+  'top:pending-contest-applications',
+  () => isAdmin.value ? applicationsRepo.list('pending') : Promise.resolve([]),
+  { lazy: true, server: false, watch: [isAdmin] }
+)
+const sortedPendingApplications = computed(() =>
+  (pendingApplications.value ?? []).toSorted(
+    (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)
+  )
+)
 
 useHead({
   script: [
@@ -32,13 +45,56 @@ const registerAtCoder = computed(() => {
   return user.value && user.value.atcoderId == null
 })
 
-const isAdmin = computed(() => user.value?.role === 'admin')
-
 const { lgAndUp } = useDisplay()
 </script>
 
 <template>
   <div>
+    <template v-if="isAdmin">
+      <v-alert
+        v-if="applicationsError"
+        class="mb-6"
+        type="error"
+        density="compact"
+        :text="getErrorMessage(applicationsError, '審査待ちの申請を取得できませんでした。')"
+      />
+      <v-alert
+        v-else-if="sortedPendingApplications.length"
+        class="mb-6"
+        type="warning"
+        variant="tonal"
+        :icon="APPLICATION_STATUSES.pending.icon"
+      >
+        <template #title>
+          <h2 class="text-h6">
+            審査待ちの開催申請 ({{ sortedPendingApplications.length }} 件)
+          </h2>
+        </template>
+        <ul
+          class="pa-0 my-2 text-body-2"
+          role="list"
+        >
+          <li
+            v-for="application in sortedPendingApplications"
+            :key="application.id"
+            class="d-flex flex-wrap gc-3 py-1"
+          >
+            <NuxtLink
+              class="text-break"
+              :to="`/manage/contests/applications/${application.id}`"
+            >
+              {{ application.name }}
+            </NuxtLink>
+            <span>申請者 {{ application.applicant }}</span>
+            <span>開催日時 {{ formatDate(application.startAt, false) }}</span>
+            <span>申請日時 {{ formatDate(application.createdAt, false) }}</span>
+          </li>
+        </ul>
+        <NuxtLink to="/manage/contests/applications">
+          開催申請一覧へ
+        </NuxtLink>
+      </v-alert>
+    </template>
     <v-alert
       v-if="registerAtCoder && !isAdmin"
       density="compact"
