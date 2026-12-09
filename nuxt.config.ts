@@ -119,6 +119,7 @@ const nuxtConfig = defineNuxtConfig({
     }
   },
   nitro: {
+    compressPublicAssets: true,
     // nitro は node_modules を副作用なしとして tree-shaking するため、
     // 副作用 import の dayjs/locale/ja がサーバーバンドルから消えて SSR が英語表記になる。
     moduleSideEffects: ['dayjs/locale/']
