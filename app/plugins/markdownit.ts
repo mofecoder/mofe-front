@@ -13,6 +13,7 @@ import mark from 'markdown-it-mark'
 import mila from 'markdown-it-link-attributes'
 import highlightjs from 'markdown-it-highlightjs'
 import 'katex/dist/katex.min.css'
+import { markdownMath } from '~/utils/markdownMath'
 
 const mdit: MarkdownIt = new MarkdownIt({
   html: true,
@@ -39,6 +40,7 @@ const mdit: MarkdownIt = new MarkdownIt({
     }
   })
   .use(highlightjs)
+  .use(markdownMath)
 
 mdit.renderer.rules.fence = function (tokens, idx, options, _, slf) {
   const token = tokens[idx]
