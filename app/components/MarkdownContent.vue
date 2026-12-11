@@ -10,7 +10,7 @@ function renderKatex() {
   $render(div.value)
 }
 onMounted(renderKatex)
-watch(() => props.markdown, renderKatex)
+watch(() => props.markdown, renderKatex, { flush: 'post' })
 </script>
 
 <template>
