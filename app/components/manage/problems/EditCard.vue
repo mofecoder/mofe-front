@@ -178,8 +178,7 @@ const removeTester = async (name: string) => {
         <v-row>
           <v-col
             cols="12"
-            md="4"
-            lg="1"
+            md="2"
             class="py-1"
           >
             <v-text-field
@@ -190,8 +189,7 @@ const removeTester = async (name: string) => {
           </v-col>
           <v-col
             cols="12"
-            md="8"
-            lg="4"
+            md="6"
             class="py-1"
           >
             <v-text-field
@@ -203,8 +201,7 @@ const removeTester = async (name: string) => {
 
           <v-col
             cols="12"
-            md="7"
-            lg="2"
+            md="4"
             class="py-1"
           >
             <v-select
@@ -213,10 +210,11 @@ const removeTester = async (name: string) => {
               label="難易度"
             />
           </v-col>
+        </v-row>
+        <v-row>
           <v-col
             cols="12"
-            md="5"
-            lg="2"
+            md="6"
             class="py-1"
           >
             <v-number-input
@@ -233,7 +231,6 @@ const removeTester = async (name: string) => {
             v-if="settings?.executionMemoryLimitEditable && problem.memoryLimitInput !== undefined"
             cols="12"
             md="6"
-            lg="3"
             class="py-1"
           >
             <ManageProblemsMemoryLimitField v-model="problem.memoryLimitInput" />

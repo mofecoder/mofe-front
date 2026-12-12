@@ -80,7 +80,7 @@ const onSubmit = async () => {
         <v-row>
           <v-col
             cols="12"
-            lg="5"
+            md="8"
             class="py-1"
           >
             <v-text-field
@@ -91,7 +91,7 @@ const onSubmit = async () => {
           </v-col>
           <v-col
             cols="12"
-            lg="3"
+            md="4"
             class="py-1"
           >
             <v-select
@@ -101,10 +101,11 @@ const onSubmit = async () => {
               label="難易度"
             />
           </v-col>
+        </v-row>
+        <v-row v-if="settings?.executionMemoryLimitEditable">
           <v-col
-            v-if="settings?.executionMemoryLimitEditable"
             cols="12"
-            lg="4"
+            md="6"
             class="py-1"
           >
             <ManageProblemsMemoryLimitField v-model="problem.memoryLimitInput" />
