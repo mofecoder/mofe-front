@@ -4,7 +4,6 @@ import EditTestcasesCard from '~/components/manage/problems/EditTestcasesCard.vu
 import EditJudgeCard from '~/components/manage/problems/EditJudgeCard.vue'
 import EditEditorialCard from '~/components/manage/problems/EditEditorialCard.vue'
 import CheckProblemCard from '~/components/manage/problems/CheckProblemCard.vue'
-import { manageProblemsApi } from '~/utils/apis'
 
 definePageMeta({
   middleware: 'authenticated',
@@ -18,11 +17,7 @@ definePageMeta({
 const route = useRoute()
 const router = useRouter()
 const problemId = computed(() => parseInt(route.params.problemId as string))
-const manageProblemsRepo = manageProblemsApi()
-const { data: problem, refresh } = await useAsyncData(
-  () => `manage:problem:${problemId.value}`,
-  () => manageProblemsRepo.get(problemId.value)
-)
+const { data: problem, refresh } = await useManagedProblem(problemId)
 
 const readOnly = computed(() => problem.value?.canEdit === false)
 
@@ -30,13 +25,14 @@ useHead(() => ({
   title: `[${problemId.value}] 問題の${readOnly.value ? '閲覧' : '編集'}`
 }))
 
+const refreshOnUpdate = { update: refresh }
 const editTabs = [
-  { value: 'overview', title: '問題概要', component: EditCard },
-  { value: 'testcases', title: 'テストケース', component: EditTestcasesCard },
-  { value: 'judge', title: 'ジャッジ', component: EditJudgeCard },
-  { value: 'editorial', title: '解説', component: EditEditorialCard }
+  { value: 'overview', title: '問題概要', component: EditCard, listeners: refreshOnUpdate },
+  { value: 'testcases', title: 'テストケース', component: EditTestcasesCard, listeners: {} },
+  { value: 'judge', title: 'ジャッジ', component: EditJudgeCard, listeners: refreshOnUpdate },
+  { value: 'editorial', title: '解説', component: EditEditorialCard, listeners: {} }
 ]
-const previewTab = { value: 'preview', title: '表示確認', component: CheckProblemCard }
+const previewTab = { value: 'preview', title: '表示確認', component: CheckProblemCard, listeners: {} }
 const tabs = computed(() => readOnly.value ? [previewTab] : [...editTabs, previewTab])
 const selected = computed({
   get: () => tabs.value.find((tab) => tab.value === route.query.tab)?.value ??
@@ -103,7 +99,7 @@ const selected = computed({
           <component
             :is="tab.component"
             :problem-id="problemId"
-            @update="refresh"
+            v-on="tab.listeners"
           />
         </v-window-item>
       </v-window>

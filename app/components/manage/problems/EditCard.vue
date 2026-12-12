@@ -35,10 +35,7 @@ const testerLoading = ref(false)
 const changed = ref(false)
 const manageProblemsRepo = manageProblemsApi()
 const { data: settings } = await useAsyncData('manage:problem-settings', () => manageProblemsRepo.settings())
-const { data, refresh } = await useAsyncData(
-  () => `manage:problem:${props.problemId}`,
-  () => manageProblemsRepo.get(props.problemId)
-)
+const { data, refresh } = await useManagedProblem(() => props.problemId)
 
 const problem = ref({ ...data.value!, memoryLimitInput: data.value?.executionMemoryLimit?.toString() })
 const testers = computed(() => problem.value?.testers ?? [])

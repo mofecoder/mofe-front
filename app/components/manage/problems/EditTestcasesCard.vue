@@ -36,11 +36,8 @@ const { data, refresh: refreshTestcase } = await useAsyncData(
   () => `manage:testcases:${props.problemId}`,
   () => manageProblemsRepo.testcases(props.problemId)
 )
-// TLE ノックアウトの設定を見るために問題も取る（ジャッジのタブと同じキー）
-const { data: problem } = await useAsyncData(
-  () => `manage:problem:${props.problemId}`,
-  () => manageProblemsRepo.get(props.problemId)
-)
+// TLE ノックアウトの設定を見るために問題も取得する。
+const { data: problem } = await useManagedProblem(() => props.problemId)
 // 明示的に有効にしていて、合計・最大・最小のセットがあるとき
 const knockoutWarning = computed(
   () =>

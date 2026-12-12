@@ -25,10 +25,7 @@ const props = defineProps<{
 }>()
 
 const manageProblemsRepo = manageProblemsApi()
-const { data: problem, refresh } = await useAsyncData(
-  () => `manage:problem:${props.problemId}`,
-  () => manageProblemsRepo.get(props.problemId)
-)
+const { data: problem, refresh } = await useManagedProblem(() => props.problemId)
 const checkerPath = problem.value?.checkerPath
 if (checkerPath) {
   const c = checkersRaw.find((c) => c.fileName === checkerPath.split('/')[1])

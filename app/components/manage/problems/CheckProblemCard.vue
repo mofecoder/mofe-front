@@ -1,15 +1,9 @@
 <script setup lang="ts">
-import { manageProblemsApi } from '~/utils/apis'
-
 const props = defineProps<{
   problemId: number
 }>()
 
-const manageProblemsRepo = manageProblemsApi()
-const { data: problem } = await useAsyncData(
-  () => `manage:problem:${props.problemId}`,
-  () => manageProblemsRepo.get(props.problemId)
-)
+const { data: problem } = await useManagedProblem(() => props.problemId)
 </script>
 
 <template>

@@ -12,10 +12,7 @@ defineEmits<{
 
 const toast = useToast()
 const manageProblemsRepo = manageProblemsApi()
-const { data, error } = await useAsyncData(
-  () => `manage:problem:${props.problemId}`,
-  () => manageProblemsRepo.get(props.problemId)
-)
+const { data, error } = await useManagedProblem(() => props.problemId)
 
 const editorial = ref(data.value?.editorial ?? '')
 const savedEditorial = ref(editorial.value)
