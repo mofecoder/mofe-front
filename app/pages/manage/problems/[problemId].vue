@@ -16,6 +16,7 @@ definePageMeta({
 })
 
 const route = useRoute()
+const router = useRouter()
 const problemId = computed(() => parseInt(route.params.problemId as string))
 const manageProblemsRepo = manageProblemsApi()
 const { data: problem, refresh } = await useAsyncData(
@@ -37,9 +38,12 @@ const editTabs = [
 ]
 const previewTab = { value: 'preview', title: '表示確認', component: CheckProblemCard }
 const tabs = computed(() => readOnly.value ? [previewTab] : [...editTabs, previewTab])
-const selected = ref(readOnly.value ? 'preview' : 'overview')
-watch(readOnly, (value) => {
-  selected.value = value ? 'preview' : 'overview'
+const selected = computed({
+  get: () => tabs.value.find((tab) => tab.value === route.query.tab)?.value ??
+    (readOnly.value ? 'preview' : 'overview'),
+  set: (tab) => {
+    void router.replace({ query: { ...route.query, tab } })
+  }
 })
 </script>
 
