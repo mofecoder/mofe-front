@@ -27,6 +27,7 @@ export interface Task {
 }
 
 export interface TaskDetail extends Task {
+  executionMemoryLimit?: number
   statement: string
   outputFormat: string
   inputFormat: string

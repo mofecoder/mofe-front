@@ -2,7 +2,7 @@
 import type { TaskDetail } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 import { useUserStore } from '~/store/user'
-import { MEMORY_LIMIT_MB } from '~/constants/limits'
+import { DEFAULT_MEMORY_LIMIT_MB } from '~/constants/limits'
 
 const props = defineProps<{
   contestSlug?: string
@@ -26,6 +26,7 @@ const timeLimit = computed(() => {
   if (limit % 100 == 0) return [limit / 1000, 's', '秒']
   return [limit, 'ms', 'ミリ秒']
 })
+const memoryLimit = computed(() => props.problem.executionMemoryLimit ?? DEFAULT_MEMORY_LIMIT_MB)
 
 const title = computed(() => {
   if ('position' in props.problem) {
@@ -128,7 +129,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
           </v-tooltip>
           <v-tooltip
             location="bottom"
-            :text="`メモリ制限 ${MEMORY_LIMIT_MB} MB`"
+            :text="`メモリ制限 ${memoryLimit} MB`"
           >
             <template #activator="{ props: p }">
               <v-chip
@@ -139,7 +140,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                 color="teal"
                 prepend-icon="mdi-memory"
               >
-                <span class="text-teal-darken-3">{{ MEMORY_LIMIT_MB }}</span>
+                <span class="text-teal-darken-3">{{ memoryLimit }}</span>
                 <template #append>
                   <span class="chip-sub">MB</span>
                 </template>

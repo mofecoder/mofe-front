@@ -2,6 +2,7 @@
 import { ref, reactive } from 'vue'
 import { manageProblemsApi } from '~/utils/apis'
 import { Difficulties } from '~/constants/difficulty'
+import { memoryLimitRule } from '~/constants/limits'
 
 const toast = useToast()
 
@@ -33,12 +34,13 @@ const testerLoading = ref(false)
 
 const changed = ref(false)
 const manageProblemsRepo = manageProblemsApi()
+const { data: settings } = await useAsyncData('manage:problem-settings', () => manageProblemsRepo.settings())
 const { data, refresh } = await useAsyncData(
   () => `manage:problem:${props.problemId}`,
   () => manageProblemsRepo.get(props.problemId)
 )
 
-const problem = ref({ ...data.value! })
+const problem = ref({ ...data.value!, memoryLimitInput: data.value?.executionMemoryLimit?.toString() })
 const testers = computed(() => problem.value?.testers ?? [])
 watch(
   problem,
@@ -61,7 +63,7 @@ const usePartialScores = computed({
 
 watch(data, () => {
   if (!data.value) return
-  problem.value = data.value
+  problem.value = { ...data.value, memoryLimitInput: data.value.executionMemoryLimit?.toString() }
 })
 
 onBeforeRouteLeave(() => {
@@ -94,8 +96,13 @@ onUnmounted(() => {
 
 const onSubmit = async () => {
   if (!problem.value) return
+  const memoryLimitInput = settings.value?.executionMemoryLimitEditable ? problem.value.memoryLimitInput : undefined
+  if (memoryLimitInput !== undefined && memoryLimitRule(memoryLimitInput) !== true) return
+
+  const executionMemoryLimit = memoryLimitInput === undefined ? undefined : Number(memoryLimitInput)
+  const memoryLimitChanged = executionMemoryLimit !== undefined && executionMemoryLimit !== problem.value.executionMemoryLimit
   try {
-    await manageProblemsRepo.update(props.problemId, {
+    const saved = await manageProblemsRepo.update(props.problemId, {
       problem: {
         name: problem.value.name,
         difficulty: problem.value.difficulty,
@@ -105,10 +112,14 @@ const onSubmit = async () => {
         outputFormat: problem.value.outputFormat,
         statement: problem.value.statement,
         executionTimeLimit: problem.value.executionTimeLimit,
+        ...(memoryLimitChanged ? { executionMemoryLimit } : {}),
         submissionLimit1: problem.value.submissionLimit1,
         submissionLimit2: problem.value.submissionLimit2
       }
     })
+    if (memoryLimitChanged && problem.value.id === saved.id) {
+      problem.value = { ...problem.value, executionMemoryLimit: saved.executionMemoryLimit }
+    }
   } catch (e) {
     toast.error(getErrorMessage(e, '問題を保存できませんでした。'))
     return
@@ -180,7 +191,7 @@ const removeTester = async (name: string) => {
           <v-col
             cols="12"
             md="8"
-            lg="6"
+            lg="4"
             class="py-1"
           >
             <v-text-field
@@ -205,7 +216,7 @@ const removeTester = async (name: string) => {
           <v-col
             cols="12"
             md="5"
-            lg="3"
+            lg="2"
             class="py-1"
           >
             <v-number-input
@@ -217,6 +228,15 @@ const removeTester = async (name: string) => {
               :max="20000"
               :step="100"
             />
+          </v-col>
+          <v-col
+            v-if="settings?.executionMemoryLimitEditable && problem.memoryLimitInput !== undefined"
+            cols="12"
+            md="6"
+            lg="3"
+            class="py-1"
+          >
+            <ManageProblemsMemoryLimitField v-model="problem.memoryLimitInput" />
           </v-col>
         </v-row>
 

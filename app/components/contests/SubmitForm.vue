@@ -6,7 +6,7 @@ import type { Language } from '~/types/language'
 import LanguageSelector from '~/components/contests/LanguageSelector.vue'
 import { TLE_KNOCKOUT_HINT, TLE_KNOCKOUT_LEGACY } from '~/constants/tleKnockout'
 import { INTERACTIVE_LEGACY } from '~/constants/interactive'
-import { sourceSizeError } from '~/constants/limits'
+import { DEFAULT_MEMORY_LIMIT_MB, sourceSizeError } from '~/constants/limits'
 
 const toast = useToast()
 
@@ -33,6 +33,15 @@ const submitted = ref(false)
 const sourceFileText = ref<string | null>(null)
 const source = ref('')
 const { activeLanguages, languages, findCurrentLanguage } = useLanguages()
+const customMemoryLimit = computed(() =>
+  (props.problem.executionMemoryLimit ?? DEFAULT_MEMORY_LIMIT_MB) !== DEFAULT_MEMORY_LIMIT_MB
+)
+const selectableLanguages = computed(() =>
+  activeLanguages.value.filter((item) => !customMemoryLimit.value || !item.legacy)
+)
+const legacyMemoryLimit = computed(() =>
+  customMemoryLimit.value && activeLanguages.value.some((item) => item.legacy)
+)
 const language = ref<Language>()
 const file = ref<File>()
 const error = ref<string | null>(null)
@@ -55,14 +64,15 @@ const interactiveLegacy = computed(
 // 3. lang がそのまま選べればそれ（新しい言語を出さないあいだの旧ジャッジの項目）
 // 4. 新しい言語を選んでいたが今は出していないとき（ロールバック）は、その旧ジャッジの項目
 // 5. 一覧の先頭
-function initialLanguage(list: Language[]): Language {
+function initialLanguage(list: Language[]): Language | undefined {
   const submitLang = localStorage.getItem('submitLang')
   const lang = localStorage.getItem('lang')
-  const active = (l: Language | undefined) => (l?.active ? l : undefined)
+  const selectable = (item: Language | undefined) =>
+    list.find((candidate) => candidate.key === item?.key)
   const byKey = (key: string | null) =>
-    key ? active(languages.value.find((l) => l.key === key)) : undefined
+    key ? selectable(languages.value.find((l) => l.key === key)) : undefined
   const current = (key: string | null) =>
-    key ? active(findCurrentLanguage(key)) : undefined
+    key ? selectable(findCurrentLanguage(key)) : undefined
   const legacyOf = (key: string | null) =>
     key
       ? findCurrentLanguage(key)
@@ -75,15 +85,15 @@ function initialLanguage(list: Language[]): Language {
     current(lang) ??
     byKey(lang) ??
     legacyOf(submitLang) ??
-    list[0]!
+    list[0]
   )
 }
 
 onMounted(() => {
   watch(
-    activeLanguages,
+    selectableLanguages,
     (list) => {
-      if (language.value || list.length === 0) return
+      if (list.some((item) => item.key === language.value?.key)) return
       language.value = initialLanguage(list)
     },
     { immediate: true }
@@ -115,7 +125,8 @@ watch(file, (value) => {
 
 async function submit() {
   if (!('position' in props.problem)) return
-  if (interactiveLegacy.value) return
+  const selected = language.value
+  if (!selected || interactiveLegacy.value || !selectableLanguages.value.some((item) => item.key === selected.key)) return
 
   const sourceCode = source.value || sourceFileText.value || ''
   if (!/\S/.test(sourceCode)) {
@@ -129,14 +140,14 @@ async function submit() {
   }
   error.value = null
   if (import.meta.client) {
-    localStorage.setItem('submitLang', language.value!.key)
+    localStorage.setItem('submitLang', selected.key)
   }
   submitted.value = true
   try {
     await tasksRepo.submit(
       { contestSlug: props.contestSlug, taskSlug: props.problem.slug },
       {
-        lang: language.value!.key,
+        lang: selected.key,
         source: sourceCode,
         debug: showDebug.value && !debugDisabled.value && debug.value,
         tleKnockout:
@@ -175,8 +186,17 @@ async function submit() {
     v-model="language"
     class="mb-4"
     select-label="提出する言語"
-    :languages="activeLanguages"
+    :languages="selectableLanguages"
   />
+  <v-alert
+    v-if="legacyMemoryLimit"
+    class="mb-4"
+    type="info"
+    variant="tonal"
+    density="compact"
+  >
+    メモリ制限が 1024 MB 以外のため、旧ジャッジの言語は選べません。
+  </v-alert>
   <v-alert
     v-if="interactiveLegacy"
     class="mb-4"

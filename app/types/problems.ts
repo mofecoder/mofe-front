@@ -13,6 +13,7 @@ export interface ProblemParams {
   constraints: string
   partialScores: string | null
   executionTimeLimit: number
+  executionMemoryLimit?: number
   submissionLimit1: string | number | null
   submissionLimit2: string | number | null
 }
@@ -37,6 +38,7 @@ export interface ProblemDetail {
   canEdit: boolean
   slug: string | null
   executionTimeLimit: number
+  executionMemoryLimit?: number
   name: string
   difficulty: Difficulty
   writerUser: string

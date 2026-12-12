@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Difficulties } from '~/constants/difficulty'
+import { DEFAULT_MEMORY_LIMIT_MB, memoryLimitRule } from '~/constants/limits'
 import { manageProblemsApi } from '~/utils/apis'
 import type { Difficulty } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
@@ -20,11 +21,13 @@ const problem = ref({
   inputFormat: '',
   outputFormat: '',
   partialScores: '',
+  memoryLimitInput: String(DEFAULT_MEMORY_LIMIT_MB),
   statement: ''
 })
 
 const router = useRouter()
 const manageProblemsRepo = manageProblemsApi()
+const { data: settings } = await useAsyncData('manage:problem-settings', () => manageProblemsRepo.settings())
 
 const modals = reactive({
   problemStatement: false,
@@ -36,6 +39,8 @@ const modals = reactive({
 
 const onSubmit = async () => {
   if (!problem.value) return
+  const memoryLimitEditable = settings.value?.executionMemoryLimitEditable === true
+  if (memoryLimitEditable && memoryLimitRule(problem.value.memoryLimitInput) !== true) return
   let created
   try {
     created = await manageProblemsRepo.create({
@@ -43,6 +48,7 @@ const onSubmit = async () => {
         name: problem.value.name,
         difficulty: problem.value.difficulty as Difficulty,
         executionTimeLimit: 2000,
+        ...(memoryLimitEditable ? { executionMemoryLimit: Number(problem.value.memoryLimitInput) } : {}),
         constraints: problem.value.constraints,
         partialScores: problem.value.partialScores || null,
         inputFormat: problem.value.inputFormat,
@@ -74,7 +80,7 @@ const onSubmit = async () => {
         <v-row>
           <v-col
             cols="12"
-            lg="7"
+            lg="5"
             class="py-1"
           >
             <v-text-field
@@ -85,7 +91,7 @@ const onSubmit = async () => {
           </v-col>
           <v-col
             cols="12"
-            lg="5"
+            lg="3"
             class="py-1"
           >
             <v-select
@@ -94,6 +100,14 @@ const onSubmit = async () => {
               :rules="rules.required"
               label="難易度"
             />
+          </v-col>
+          <v-col
+            v-if="settings?.executionMemoryLimitEditable"
+            cols="12"
+            lg="4"
+            class="py-1"
+          >
+            <ManageProblemsMemoryLimitField v-model="problem.memoryLimitInput" />
           </v-col>
         </v-row>
         <!-- 問題文 -->
