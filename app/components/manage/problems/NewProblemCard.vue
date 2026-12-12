@@ -28,6 +28,8 @@ const problem = ref({
 const router = useRouter()
 const manageProblemsRepo = manageProblemsApi()
 const { data: settings } = await useAsyncData('manage:problem-settings', () => manageProblemsRepo.settings())
+const memoryLimitEditable = computed(() => settings.value?.executionMemoryLimitEditable === true)
+const memoryLimitError = computed(() => !memoryLimitEditable.value || memoryLimitRule(problem.value.memoryLimitInput))
 
 const modals = reactive({
   problemStatement: false,
@@ -39,8 +41,10 @@ const modals = reactive({
 
 const onSubmit = async () => {
   if (!problem.value) return
-  const memoryLimitEditable = settings.value?.executionMemoryLimitEditable === true
-  if (memoryLimitEditable && memoryLimitRule(problem.value.memoryLimitInput) !== true) return
+  if (memoryLimitError.value !== true) {
+    toast.error(memoryLimitError.value)
+    return
+  }
   let created
   try {
     created = await manageProblemsRepo.create({
@@ -48,7 +52,7 @@ const onSubmit = async () => {
         name: problem.value.name,
         difficulty: problem.value.difficulty as Difficulty,
         executionTimeLimit: 2000,
-        ...(memoryLimitEditable ? { executionMemoryLimit: Number(problem.value.memoryLimitInput) } : {}),
+        ...(memoryLimitEditable.value ? { executionMemoryLimit: Number(problem.value.memoryLimitInput) } : {}),
         constraints: problem.value.constraints,
         partialScores: problem.value.partialScores || null,
         inputFormat: problem.value.inputFormat,
@@ -102,13 +106,16 @@ const onSubmit = async () => {
             />
           </v-col>
         </v-row>
-        <v-row v-if="settings?.executionMemoryLimitEditable">
+        <v-row>
           <v-col
             cols="12"
             md="6"
             class="py-1"
           >
-            <ManageProblemsMemoryLimitField v-model="problem.memoryLimitInput" />
+            <ManageProblemsMemoryLimitField
+              v-model="problem.memoryLimitInput"
+              :disabled="!memoryLimitEditable"
+            />
           </v-col>
         </v-row>
         <!-- 問題文 -->
@@ -281,7 +288,7 @@ const onSubmit = async () => {
         <v-row>
           <v-col cols="12">
             <v-btn
-              :disabled="!valid"
+              :disabled="!valid && memoryLimitError === true"
               color="primary"
               type="submit"
               block

@@ -38,6 +38,11 @@ const { data: settings } = await useAsyncData('manage:problem-settings', () => m
 const { data, refresh } = await useManagedProblem(() => props.problemId)
 
 const problem = ref({ ...data.value!, memoryLimitInput: data.value?.executionMemoryLimit?.toString() })
+const memoryLimitEditable = computed(() => settings.value?.executionMemoryLimitEditable === true)
+const memoryLimitError = computed(() => {
+  if (!memoryLimitEditable.value || problem.value.memoryLimitInput === undefined) return true
+  return memoryLimitRule(problem.value.memoryLimitInput)
+})
 const testers = computed(() => problem.value?.testers ?? [])
 watch(
   problem,
@@ -93,8 +98,11 @@ onUnmounted(() => {
 
 const onSubmit = async () => {
   if (!problem.value) return
-  const memoryLimitInput = settings.value?.executionMemoryLimitEditable ? problem.value.memoryLimitInput : undefined
-  if (memoryLimitInput !== undefined && memoryLimitRule(memoryLimitInput) !== true) return
+  if (memoryLimitError.value !== true) {
+    toast.error(memoryLimitError.value)
+    return
+  }
+  const memoryLimitInput = memoryLimitEditable.value ? problem.value.memoryLimitInput : undefined
 
   const executionMemoryLimit = memoryLimitInput === undefined ? undefined : Number(memoryLimitInput)
   const memoryLimitChanged = executionMemoryLimit !== undefined && executionMemoryLimit !== problem.value.executionMemoryLimit
@@ -225,12 +233,15 @@ const removeTester = async (name: string) => {
             />
           </v-col>
           <v-col
-            v-if="settings?.executionMemoryLimitEditable && problem.memoryLimitInput !== undefined"
+            v-if="problem.memoryLimitInput !== undefined"
             cols="12"
             md="6"
             class="py-1"
           >
-            <ManageProblemsMemoryLimitField v-model="problem.memoryLimitInput" />
+            <ManageProblemsMemoryLimitField
+              v-model="problem.memoryLimitInput"
+              :disabled="!memoryLimitEditable"
+            />
           </v-col>
         </v-row>
 
@@ -443,7 +454,7 @@ const removeTester = async (name: string) => {
         <v-row>
           <v-col cols="12">
             <v-btn
-              :disabled="!valid"
+              :disabled="!valid && memoryLimitError === true"
               color="primary"
               type="submit"
               prepend-icon="mdi-content-save"

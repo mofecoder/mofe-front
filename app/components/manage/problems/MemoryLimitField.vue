@@ -7,6 +7,7 @@ import {
 } from '~/constants/limits'
 
 const value = defineModel<string>({ required: true })
+defineProps<{ disabled?: boolean }>()
 </script>
 
 <template>
@@ -14,6 +15,7 @@ const value = defineModel<string>({ required: true })
     v-model="value"
     type="number"
     label="メモリ制限"
+    :disabled="disabled"
     suffix="MB"
     :min="MIN_MEMORY_LIMIT_MB"
     :max="MAX_MEMORY_LIMIT_MB"
