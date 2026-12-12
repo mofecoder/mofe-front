@@ -10,7 +10,7 @@ function renderKatex() {
   $render(div.value)
 }
 onMounted(renderKatex)
-watch(() => props.markdown, renderKatex)
+watch(() => props.markdown, renderKatex, { flush: 'post' })
 </script>
 
 <template>
@@ -21,7 +21,7 @@ watch(() => props.markdown, renderKatex)
 </template>
 
 <style scoped lang="scss">
-.katex-error {
+:deep(.katex-error) {
   color: red;
 }
 </style>
