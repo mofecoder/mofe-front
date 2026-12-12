@@ -21,7 +21,7 @@ watch(() => props.markdown, renderKatex, { flush: 'post' })
 </template>
 
 <style scoped lang="scss">
-.katex-error {
+:deep(.katex-error) {
   color: red;
 }
 </style>

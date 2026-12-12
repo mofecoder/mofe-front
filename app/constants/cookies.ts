@@ -10,3 +10,11 @@ export const AUTH_COOKIE_OPTIONS = {
   sameSite: 'lax',
   path: '/'
 } as const
+
+export const THEME_COOKIE_NAME = 'theme'
+export const THEME_COOKIE_OPTIONS = {
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: 'lax',
+  path: '/',
+  secure: !import.meta.dev
+} as const

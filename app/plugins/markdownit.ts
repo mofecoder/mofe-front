@@ -1,4 +1,5 @@
 // https://www.ateliernonta.com/journal/nuxt3-markdown-it
+import { katex } from '@mdit/plugin-katex-slim'
 import MarkdownIt from 'markdown-it'
 
 // 要素に属性を追加
@@ -21,6 +22,11 @@ const mdit: MarkdownIt = new MarkdownIt({
   typographer: false,
   quotes: '“”‘’'
 })
+  .use(katex, {
+    delimiters: 'all',
+    allowInlineWithSpace: true,
+    throwOnError: false
+  })
   .use(attrs, {
     leftDelimiter: '{',
     rightDelimiter: '}',
