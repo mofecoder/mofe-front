@@ -1,4 +1,5 @@
 import { useTheme } from 'vuetify'
+import { THEME_COOKIE_NAME, THEME_COOKIE_OPTIONS } from '~/constants/cookies'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -13,13 +14,8 @@ export const THEME_MODES: { value: ThemeMode, title: string, icon: string }[] = 
 // 読めないとき (cookie が届かないホスティング) や「システム」のときは、plugins/vuetify.ts がライトで出して、
 // マウントの後にこの composable の apply() で切り替える (ハイドレーションの不一致を避けるため)。
 export function useThemeMode() {
-  const mode = useCookie<ThemeMode>('theme', {
-    default: () => 'system',
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: 'lax',
-    path: '/',
-    secure: !import.meta.dev
-  })
+  const cookie = useCookie<ThemeMode | null>(THEME_COOKIE_NAME, THEME_COOKIE_OPTIONS)
+  const mode = computed(() => THEME_MODES.find((m) => m.value === cookie.value)?.value ?? 'system')
   const theme = useTheme()
 
   // OS の設定 (リアクティブ。SSR では false だが、apply() はマウントの後にしか呼ばない)
@@ -37,7 +33,7 @@ export function useThemeMode() {
   }
 
   const setMode = (value: ThemeMode) => {
-    mode.value = value
+    cookie.value = value
     apply()
   }
 
