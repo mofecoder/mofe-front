@@ -342,6 +342,10 @@ const openModal = async () => {
       @remove="remove"
       @cancel-edit="editingProblem = null"
     />
+    <ManageContestsStandingsBansCard
+      :slug="contest.slug"
+      class="my-4"
+    />
     <ManageContestsAdminsCard
       v-if="isAdmin"
       :loading="loading.admins"

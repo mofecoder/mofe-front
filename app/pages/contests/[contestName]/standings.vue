@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { Standing } from '~/types/standings'
 import { contestsApi } from '~/utils/apis'
 
 definePageMeta({
@@ -12,6 +13,11 @@ useHead(() => ({
   title: `順位表 - ${contest.value?.name}`,
   titleTemplate: null
 }))
+
+const banTarget = ref<Standing['user'] | null>(null)
+watch(contestName, () => {
+  banTarget.value = null
+})
 
 const closedMode = ref(false)
 const teamMode = ref(false)
@@ -107,12 +113,21 @@ const { pause, resume, isActive } = useIntervalFn(
           :loading="status === 'pending'"
           :problems="problems"
           :standings="standings"
+          :can-ban="contest.isAdmin"
           :mode="contest.standingsMode"
           :team="contest.allowTeamRegistration"
           :exclude-open="
             contest.allowOpenRegistration && contest.registrationRestriction
           "
           :submissions-path="submissionsPath"
+          @ban="banTarget = $event"
+          @reload="reload"
+        />
+        <ContestsStandingsBanDialog
+          v-if="contest.isAdmin && banTarget"
+          :slug="contest.slug"
+          :user="banTarget"
+          @close="banTarget = null"
           @reload="reload"
         />
       </template>

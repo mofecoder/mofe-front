@@ -8,6 +8,7 @@ const props = defineProps<{
   problems: StandingProblem[]
   standings: Standing[]
   mode: string
+  canBan?: boolean
   team?: boolean
   loading?: boolean
   excludeOpen?: boolean
@@ -19,6 +20,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
+  'ban': [Standing['user']]
   'reload': []
   'update:closedMode': [boolean]
   'update:teamMode': [boolean]
@@ -280,8 +282,10 @@ function updateSort(column: string | null) {
               >
                 <ContestsStandingsUserName
                   :user="user.user"
+                  :can-ban="canBan"
                   :show-team-members="showTeamMembers"
                   :submissions="submissionsPath"
+                  @ban="emit('ban', user.user)"
                 />
               </th>
               <td

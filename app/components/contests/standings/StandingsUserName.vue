@@ -43,13 +43,27 @@
       color="default"
       :to="{ path: submissions, query: { user: user.name } }"
     />
+    <v-btn
+      v-if="canBan"
+      class="ms-1"
+      icon="mdi-account-cancel"
+      :aria-label="`${user.name} を順位表から BAN`"
+      title="順位表から BAN"
+      size="x-small"
+      variant="text"
+      density="compact"
+      color="error"
+      @click="$emit('ban')"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { Standing } from '~/types/standings'
 
+defineEmits<{ ban: [] }>()
 defineProps<{
+  canBan?: boolean
   user: Standing['user']
   showTeamMembers?: boolean
   submissions?: string | null

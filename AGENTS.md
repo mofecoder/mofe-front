@@ -24,6 +24,7 @@ Nuxt 4 (`compatibilityVersion: 4`) + Vuetify 4 + Pinia。ソースは `app/` 配
   - `$api` は cookie (`AUTH_COOKIE_NAME`) の認証トークンをヘッダーに付与し、JSON の body を snake_case、JSON のレスポンスを camelCase に変換する (`utils/http.ts`)。**query は変換しない**ので、repository でワイヤー上のキー (`exclude_open`、`task[]` など) を書く。
   - レスポンスに認証ヘッダーがあれば cookie を更新し、401 ならユーザー状態と cookie を消す。`useLoadingIndicator` とも連動する。
   - エラーは backend の統一形式 `{ error, details? }` (`types/apiError.ts`)。`utils/apiError.ts` の `getErrorMessage(e, fallback)` / `getErrorStatus(e)` で読む (`FetchError` と `useAsyncData` の `error` の両方に使える)。
+- **順位表の BAN**: `standingsBansApi()` で v4 の `/contests/:slug/standings_bans` を呼ぶ。順位表の `contest.isAdmin` が true の場合だけ、個人または選択したチームメンバーを BAN できる。一覧と解除はコンテスト管理ページに置く。集計と統計の更新はサーバー側で行う。
 - **通知と確認**: `composables/useToast.ts` (`toast.success / error / info / warning`、`app.vue` の `ToastHost` が表示) と `composables/useConfirm.ts` (`await confirm({ title, text, color, confirmText })` が真偽値を返す、`ConfirmDialog` が表示)。`alert()` は使わない。破壊的な操作の前は `confirm` を挟む。どちらも await の後は Nuxt のコンテキストを失うので、setup の直下で呼ぶ。
 - **テーマ**: `composables/useThemeMode.ts` が cookie (`theme`: light / dark / system) に選択を保存する。Firebase Hosting では theme cookie が SSR に届かないため、`useCookie` に `default` を付けず、サーバーから書き込まない。色は Vuetify のテーマの色 (`header` / `footer` / `contest-header`) と `styles/style.scss` の `--mofe-*` の CSS 変数で、直書きしない。SSR とクライアントのずれを避けるため、「システム」のときはマウントの後に切り替える。
 - **エラーページ**: `app/error.vue`。
