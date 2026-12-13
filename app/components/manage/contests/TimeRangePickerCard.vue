@@ -3,6 +3,7 @@ import type { Dayjs } from 'dayjs'
 import { VueDatePicker } from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 
+const { isDark } = useThemeMode()
 const props = withDefaults(
   defineProps<{
     loading?: boolean
@@ -66,6 +67,7 @@ const submit = () => {
           <v-row cols="12">
             <vue-date-picker
               v-model="range"
+              :dark="isDark"
               class="picker"
               menu-class-name="picker"
               range

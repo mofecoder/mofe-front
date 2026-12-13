@@ -47,7 +47,7 @@ const right = [
 </script>
 
 <template>
-  <v-container>
+  <v-container class="pa-0">
     <v-row>
       <v-col
         v-for="(column, i) in [left, right]"
@@ -59,7 +59,9 @@ const right = [
           v-for="section in column"
           :key="section.key"
         >
-          <h4>{{ section.title }}</h4>
+          <h4 class="mt-3 mb-2">
+            {{ section.title }}
+          </h4>
           <v-list
             v-if="data?.[section.key]?.length"
             nav

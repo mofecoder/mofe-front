@@ -54,7 +54,7 @@ defineProps({
         v-if="showEdit"
         prepend-icon="mdi-note-edit-outline"
         class="mt-3"
-        color="purple"
+        color="action-purple"
         :to="`/admin/posts/${post.id}`"
       >
         この記事を編集する

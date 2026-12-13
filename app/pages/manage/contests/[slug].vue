@@ -266,7 +266,7 @@ const openModal = async () => {
         class="mr-2"
         to="/manage/contests"
         variant="tonal"
-        color="purple"
+        color="action-purple"
         prepend-icon="mdi-arrow-left"
       >
         コンテスト一覧に戻る
@@ -275,7 +275,7 @@ const openModal = async () => {
         class="mr-2"
         :to="`/contests/${contest.slug}`"
         variant="tonal"
-        color="purple"
+        color="action-purple"
         prepend-icon="mdi-arrow-left"
       >
         コンテストページに戻る

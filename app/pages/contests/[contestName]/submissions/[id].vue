@@ -258,7 +258,7 @@ const togglePublished = async () => {
                     <v-chip
                       v-if="submission.debug"
                       size="small"
-                      color="deep-purple"
+                      color="debug"
                       variant="tonal"
                       prepend-icon="mdi-bug"
                       label

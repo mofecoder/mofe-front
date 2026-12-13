@@ -17,16 +17,35 @@ export default defineNuxtPlugin((nuxtApp) => {
     savedMode.value === 'dark' ? 'dark' : 'light'
   )
 
+  const statusText = { 'on-warning': '#201500', 'on-success': '#081d09' }
   const vuetify = createVuetify({
     ssr: true,
     theme: {
       defaultTheme: initialTheme.value,
       themes: {
         light: {
-          colors: { 'header': '#FBE9E7', 'footer': '#EEEEEE', 'contest-header': '#DCEDC8' }
+          colors: {
+            ...statusText,
+            'header': '#FBE9E7',
+            'footer': '#EEEEEE',
+            'contest-header': '#DCEDC8',
+            'action-purple': '#801995',
+            'debug': '#512DA8',
+            'accepted': '#1B5E20',
+            'tester': '#00574B'
+          }
         },
         dark: {
-          colors: { 'header': '#3E2723', 'footer': '#1E1E1E', 'contest-header': '#1F3322' }
+          colors: {
+            ...statusText,
+            'header': '#3E2723',
+            'footer': '#1E1E1E',
+            'contest-header': '#1F3322',
+            'action-purple': '#E1BEE7',
+            'debug': '#D1C4E9',
+            'accepted': '#A5D6A7',
+            'tester': '#80CBC4'
+          }
         }
       }
     },

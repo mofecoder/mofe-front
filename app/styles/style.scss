@@ -5,6 +5,10 @@
 // 層の外に書くと Vuetify のユーティリティ (ma-*, pa-* など) やコンポーネントのスタイルより強くなるので、
 // v3 と同じ優先度になるように vuetify-core.reset 層に入れる。
 @layer vuetify-core.reset {
+  :where(a:any-link) {
+    color: var(--mofe-link);
+  }
+
   * {
     padding: 0;
     margin: 0;
@@ -16,6 +20,15 @@
 :root,
 .v-theme--light {
   --mofe-line: #e0e0e0;
+  --mofe-link: #1254ab;
+  --mofe-rating-grey: #626262;
+  --mofe-rating-brown: #804000;
+  --mofe-rating-green: #006e00;
+  --mofe-rating-cyan: #006b72;
+  --mofe-rating-blue: #0000dd;
+  --mofe-rating-yellow: #756000;
+  --mofe-rating-orange: #a33f00;
+  --mofe-rating-red: #c60000;
   --mofe-line-strong: #a0a0a0;
   --mofe-muted: #666666;
   --mofe-accent: #5200ab;
@@ -28,7 +41,7 @@
   --mofe-stripe-bg: #eff4ff;
   --mofe-foot-bg: #faf5fd;
   --mofe-self-bg: #fff3b0;
-  --mofe-ac-fg: #008000;
+  --mofe-ac-fg: #006e00;
   --mofe-wa-fg: #e00000;
   --mofe-sum-fg: #00008b;
   --mofe-solved-bg: #86ea86;
@@ -38,6 +51,15 @@
 
 .v-theme--dark {
   --mofe-line: #3a3a3a;
+  --mofe-link: #82c5ff;
+  --mofe-rating-grey: #bbbbbb;
+  --mofe-rating-brown: #e6aa79;
+  --mofe-rating-green: #78dc86;
+  --mofe-rating-cyan: #65dfdf;
+  --mofe-rating-blue: #85aeff;
+  --mofe-rating-yellow: #e4d858;
+  --mofe-rating-orange: #ffad60;
+  --mofe-rating-red: #ff8383;
   --mofe-line-strong: #707070;
   --mofe-muted: #a8a8a8;
   --mofe-accent: #c9a6ff;
@@ -49,7 +71,7 @@
   --mofe-head-bg: #35351c;
   --mofe-stripe-bg: #1f2533;
   --mofe-foot-bg: #2a2233;
-  --mofe-self-bg: #4d4a12;
+  --mofe-self-bg: #333012;
   --mofe-ac-fg: #6fdc6f;
   --mofe-wa-fg: #ff7b7b;
   --mofe-sum-fg: #8fb4ff;

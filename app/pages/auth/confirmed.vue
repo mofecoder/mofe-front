@@ -16,7 +16,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-container>
+  <v-container class="pa-0">
     <v-empty-state
       v-if="success"
       icon="mdi-email-check-outline"

@@ -21,7 +21,7 @@ const headers = [
 
 <template>
   <section>
-    <h2 class="text-h6 mb-2">
+    <h2 class="text-title-large mb-2">
       コードテスト
     </h2>
     <v-row dense>
@@ -79,7 +79,7 @@ const headers = [
           variant="outlined"
           class="h-100"
         >
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-title-medium">
             日別の件数
           </v-card-title>
           <v-card-text>
@@ -99,7 +99,7 @@ const headers = [
           variant="outlined"
           class="h-100"
         >
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-title-medium">
             ユーザ別
           </v-card-title>
           <v-data-table

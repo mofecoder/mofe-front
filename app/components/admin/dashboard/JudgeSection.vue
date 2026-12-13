@@ -47,7 +47,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
 
 <template>
   <section>
-    <h2 class="text-h6 mb-2">
+    <h2 class="text-title-large mb-2">
       ジャッジ
     </h2>
 
@@ -69,12 +69,12 @@ function submissionLink(slug: string | null, id: number): string | undefined {
       text="問題は見つかっていません。"
     />
 
-    <h3 class="text-subtitle-1 mt-4 mb-2">
+    <h3 class="text-title-medium mt-4 mb-2">
       worker
     </h3>
     <p
       v-if="data.workers.length === 0"
-      class="text-body-2 text-medium-emphasis"
+      class="text-body-medium text-medium-emphasis"
     >
       worker はありません。
     </p>
@@ -112,7 +112,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
             </v-card-subtitle>
           </v-card-item>
           <v-card-text>
-            <div class="d-flex justify-space-between text-body-2">
+            <div class="d-flex justify-space-between text-body-medium">
               <span>実行中</span>
               <span>{{ worker.running }} / {{ worker.slots }}</span>
             </div>
@@ -123,13 +123,13 @@ function submissionLink(slug: string | null, id: number): string | undefined {
               rounded
               class="mb-2"
             />
-            <div class="text-body-2">
+            <div class="text-body-medium">
               heartbeat: {{ formatDuration(secondsSince(worker.heartbeatAt) ?? 0) }}前
             </div>
-            <div class="text-body-2">
+            <div class="text-body-medium">
               直近 1 時間のジャッジ: {{ worker.judgedLastHour.toLocaleString() }} 件
             </div>
-            <div class="text-caption text-medium-emphasis mt-1">
+            <div class="text-body-small text-medium-emphasis mt-1">
               {{ worker.cpuModel ?? 'CPU 不明' }}
               <template v-if="worker.benchMs != null">
                 ・ bench {{ worker.benchMs }} ms
@@ -141,7 +141,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
       </v-col>
     </v-row>
 
-    <h3 class="text-subtitle-1 mt-4 mb-2">
+    <h3 class="text-title-medium mt-4 mb-2">
       キュー
     </h3>
     <v-row dense>
@@ -197,7 +197,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
       </v-chip>
     </div>
 
-    <h3 class="text-subtitle-1 mt-4 mb-2">
+    <h3 class="text-title-medium mt-4 mb-2">
       詰まり
     </h3>
     <v-expansion-panels
@@ -220,7 +220,7 @@ function submissionLink(slug: string | null, id: number): string | undefined {
         <v-expansion-panel-text>
           <p
             v-if="section.list.count > section.list.items.length"
-            class="text-body-2 text-medium-emphasis mb-2"
+            class="text-body-medium text-medium-emphasis mb-2"
           >
             先頭 {{ section.list.items.length }} 件
           </p>

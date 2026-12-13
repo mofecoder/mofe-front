@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useDisplay } from 'vuetify'
 import { APPLICATION_STATUSES } from '~/constants/contestApplication'
 import { useUserStore } from '~/store/user'
 import { contestApplicationsApi, topApi } from '~/utils/apis'
@@ -44,8 +43,6 @@ definePageMeta({
 const registerAtCoder = computed(() => {
   return user.value && user.value.atcoderId == null
 })
-
-const { lgAndUp } = useDisplay()
 </script>
 
 <template>
@@ -100,8 +97,10 @@ const { lgAndUp } = useDisplay()
       title="データの読み込みに失敗しました。"
       :text="error.message"
     />
-    <template v-if="!data" />
-    <v-container v-else>
+    <v-container
+      v-else
+      class="pa-0"
+    >
       <v-row>
         <v-col
           cols="12"
@@ -110,7 +109,7 @@ const { lgAndUp } = useDisplay()
           <v-card variant="outlined">
             <v-card-text>
               <v-list
-                v-if="data.creating"
+                v-if="data?.creating?.length"
                 nav
                 density="comfortable"
               >
@@ -144,38 +143,14 @@ const { lgAndUp } = useDisplay()
           cols="12"
           lg="6"
         >
-          <template v-if="data.posts">
-            <v-virtual-scroll
-              v-if="lgAndUp"
-              :items="data.posts"
-              :max-height="1000"
-            >
-              <template #default="{ item }">
-                <div class="mx-1">
-                  <PostsViewPostCard
-                    :show-edit="isAdmin"
-                    :post="item"
-                    enable-link
-                    class="mb-3"
-                  />
-                </div>
-              </template>
-            </v-virtual-scroll>
-            <div v-else>
-              <div
-                v-for="item in data.posts"
-                :key="`post-${item.id}`"
-                class="mx-1"
-              >
-                <PostsViewPostCard
-                  :show-edit="isAdmin"
-                  :post="item"
-                  enable-link
-                  class="mb-3"
-                />
-              </div>
-            </div>
-          </template>
+          <PostsViewPostCard
+            v-for="item in data?.posts"
+            :key="item.id"
+            :show-edit="isAdmin"
+            :post="item"
+            enable-link
+            class="mb-3"
+          />
           <div class="text-center">
             <router-link to="/posts">すべての記事を見る</router-link>
           </div>

@@ -94,7 +94,7 @@ const save = async () => {
           md="6"
         >
           <div class="preview-panel">
-            <div class="text-caption text-medium-emphasis mb-1">
+            <div class="text-body-small text-medium-emphasis mb-1">
               プレビュー
             </div>
             <v-sheet

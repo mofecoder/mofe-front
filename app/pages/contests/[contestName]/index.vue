@@ -187,7 +187,7 @@ const teamRegister = async (
         />
         <v-btn
           v-if="isAdmin"
-          color="purple"
+          color="action-purple"
           class="mb-4"
           :to="`/manage/contests/${contestSlug}`"
           prepend-icon="mdi-application-edit"

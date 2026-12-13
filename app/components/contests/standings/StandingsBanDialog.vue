@@ -54,7 +54,7 @@ async function submit() {
         <p v-else>
           {{ user.name }} を順位表から BAN しますか？
         </p>
-        <p class="mt-3 text-body-2">
+        <p class="mt-3 text-body-medium">
           対象者の提出は順位と問題ごとの統計から除外されます。提出一覧と参加登録はそのまま残ります。管理ページで解除できます。
         </p>
       </v-card-text>

@@ -22,6 +22,7 @@ function close() {
 
 <template>
   <v-dialog
+    max-width="960"
     :model-value="show"
     @click:outside="close"
   >

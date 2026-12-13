@@ -82,7 +82,7 @@ async function withdraw() {
     <v-btn
       to="/manage/contests/applications"
       variant="tonal"
-      color="purple"
+      color="action-purple"
       prepend-icon="mdi-arrow-left"
       class="mb-3"
     >

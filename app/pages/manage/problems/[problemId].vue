@@ -49,7 +49,7 @@ const selected = computed({
       <v-btn
         to="/manage/problems"
         variant="tonal"
-        color="purple"
+        color="action-purple"
         prepend-icon="mdi-arrow-left"
       >
         問題一覧に戻る

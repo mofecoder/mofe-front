@@ -37,6 +37,7 @@ const items = computed(() => {
 
 <template>
   <v-dialog
+    max-width="640"
     :model-value="value"
     persistent
   >

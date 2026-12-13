@@ -221,7 +221,7 @@ const password = computed({
           <v-checkbox
             v-model="allowTeam"
             label="チーム参加を許可"
-            color="purple"
+            color="action-purple"
             hide-details
           />
         </v-col>
@@ -245,7 +245,7 @@ const password = computed({
           class="mr-3"
           variant="text"
           width="auto"
-          color="purple"
+          color="action-purple"
           @click="preview = true"
         >
           プレビュー

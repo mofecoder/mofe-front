@@ -126,7 +126,6 @@ const smallText = computed(() => {
             v-else-if="['WJ', 'WR', 'CP', 'WIP'].includes(status)"
             :size="dense ? 16 : 24"
             :width="2"
-            color="blue-grey-darken-2"
             class="mr-1"
             indeterminate
           />
@@ -150,12 +149,12 @@ const smallText = computed(() => {
 </template>
 
 <style scoped lang="scss">
-$color-ac: #12971e;
-$color-wa: #df8d00;
+$color-ac: var(--mofe-ac-fg);
+$color-wa: var(--mofe-rating-orange);
 $color-wj: var(--mofe-muted);
 $color-ie: #d13232;
-$color-ce: #a544ff;
-$color-skip: #9e9e9e;
+$color-ce: var(--mofe-accent);
+$color-skip: var(--mofe-muted);
 [class^='result'] {
   display: inline-block;
   border-radius: 4px;

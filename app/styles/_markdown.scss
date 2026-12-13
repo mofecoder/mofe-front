@@ -1,10 +1,7 @@
 @use 'variables';
 
 @mixin markdown() {
-  line-height: 1.3em;
-  :deep(li) {
-    line-height: 1.4em;
-  }
+  line-height: 1.7;
 
   :deep(.MathJax) {
     font-size: 110%;
@@ -82,22 +79,25 @@
     border-radius: 4px;
     padding: 12px;
 
-    summary {
+    > summary {
+      position: relative;
       display: block;
       cursor: pointer;
       margin: -12px;
-      padding: 12px;
+      padding: 12px 52px 12px 12px;
 
       &::after {
         position: absolute;
-        right: 24px;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
         display: inline-block;
         font-family: "Material Design Icons";
         font-size: 30px;
         content: "\F035D";
       }
     }
-    &[open] summary {
+    &[open] > summary {
       border-bottom: solid 1px var(--mofe-line-strong);
       margin-bottom: 12px;
       &::after {

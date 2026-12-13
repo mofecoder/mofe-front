@@ -164,7 +164,7 @@ function describe(s: TestcaseOutputStream): string {
         <th>結果</th>
         <th
           v-if="isAdmin"
-          class="text-gray"
+          class="text-medium-emphasis"
         >
           採点
         </th>

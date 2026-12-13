@@ -35,7 +35,7 @@ const headers = [
 
 <template>
   <section>
-    <h2 class="text-h6 mb-2">
+    <h2 class="text-title-large mb-2">
       画像アップロード
     </h2>
     <v-row dense>
@@ -93,7 +93,7 @@ const headers = [
           variant="outlined"
           class="h-100"
         >
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-title-medium">
             日別の件数 (30 日)
           </v-card-title>
           <v-card-text>
@@ -113,7 +113,7 @@ const headers = [
           variant="outlined"
           class="h-100"
         >
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-title-medium">
             日別の容量 (30 日)
           </v-card-title>
           <v-card-text>
@@ -132,7 +132,7 @@ const headers = [
       variant="outlined"
       class="mt-2"
     >
-      <v-card-title class="text-subtitle-1">
+      <v-card-title class="text-title-medium">
         ユーザ別
       </v-card-title>
       <v-data-table
@@ -163,7 +163,7 @@ const headers = [
                 height="6"
                 rounded
               />
-              <span class="text-caption text-no-wrap">
+              <span class="text-body-small text-no-wrap">
                 {{ quotaPercent(item.bytes, item.quotaBytes)!.toFixed(1) }} %
               </span>
             </div>

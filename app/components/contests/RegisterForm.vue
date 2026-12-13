@@ -81,7 +81,7 @@ const submit = () => {
         <div v-if="allowTeam">
           <v-btn-toggle
             v-model="teamRegistration"
-            color="purple"
+            color="action-purple"
             variant="outlined"
             density="compact"
             mandatory
@@ -137,14 +137,12 @@ const submit = () => {
           <v-text-field
             v-model="teamName"
             label="チーム名"
-            variant="underlined"
             prepend-icon="mdi-rename"
             density="compact"
             autocomplete="off"
           />
           <v-text-field
             v-model="passphrase"
-            variant="underlined"
             label="チームのパスフレーズ"
             prepend-icon="mdi-lock-question"
             density="compact"
@@ -152,9 +150,8 @@ const submit = () => {
           />
         </div>
         <div v-if="restriction && !openRegistration">
-          <v-text-field
+          <PasswordField
             v-model="password"
-            variant="underlined"
             label="参加登録パスワード"
             prepend-icon="mdi-form-textbox-password"
             autocomplete="off"

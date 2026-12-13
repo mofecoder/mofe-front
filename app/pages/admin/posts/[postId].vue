@@ -120,7 +120,7 @@ async function submit() {
             class="mr-4"
             variant="text"
             width="auto"
-            color="purple"
+            color="action-purple"
             @click="preview = true"
           >
             プレビュー

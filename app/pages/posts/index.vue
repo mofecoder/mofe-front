@@ -18,7 +18,7 @@ useHead({
 </script>
 
 <template>
-  <v-container>
+  <v-container class="pa-0">
     <h2>記事一覧</h2>
     <v-empty-state
       v-if="posts && posts.length === 0"
@@ -30,6 +30,7 @@ useHead({
         v-for="post in posts"
         :key="`post-${post.id}`"
         :post="post"
+        enable-link
         class="mt-4"
         :show-edit="isAdmin"
       />

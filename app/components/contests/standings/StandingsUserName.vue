@@ -40,7 +40,6 @@
       size="x-small"
       variant="text"
       density="compact"
-      color="default"
       :to="{ path: submissions, query: { user: user.name } }"
     />
     <v-btn

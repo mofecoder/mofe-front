@@ -139,7 +139,7 @@ function updateSort(column: string | null) {
             v-if="team"
             v-model="showTeamMembers"
             label="チームメンバーを常に表示"
-            color="purple"
+            color="action-purple"
             density="compact"
             hide-details
           />
@@ -252,7 +252,7 @@ function updateSort(column: string | null) {
                         'sort-reverse'
                     ]"
                     size="small"
-                    :color="sortColumn === problem.position ? 'success' : 'default'"
+                    :color="sortColumn === problem.position ? 'success' : undefined"
                   >
                     {{
                       sortColumn !== problem.position
@@ -390,10 +390,14 @@ function updateSort(column: string | null) {
           </tbody>
           <tfoot>
             <tr class="row-footer">
-              <td colspan="3">
+              <th
+                colspan="2"
+                scope="row"
+              >
                 <span class="solved">正解者数</span>
                 <span class="tried"> / 提出者数</span>
-              </td>
+              </th>
+              <td />
               <td
                 v-for="problem in problems"
                 :key="`foot-${problem.slug}`"
@@ -403,9 +407,13 @@ function updateSort(column: string | null) {
               </td>
             </tr>
             <tr class="row-fa">
-              <td colspan="3">
+              <th
+                colspan="2"
+                scope="row"
+              >
                 <span class="head">最速正解者</span>
-              </td>
+              </th>
+              <td />
               <td
                 v-for="problem in problems"
                 :key="`foot-${problem.slug}`"
@@ -614,7 +622,12 @@ function updateSort(column: string | null) {
         }
 
         .time {
+          color: rgb(var(--v-theme-on-surface));
           font-size: 19px;
+        }
+
+        &.solved .penalty {
+          color: rgb(var(--v-theme-on-surface));
         }
 
         .penalty {
@@ -623,8 +636,8 @@ function updateSort(column: string | null) {
           font-size: 16px;
         }
 
-        .icpc-no-penalty {
-          color: var(--mofe-muted);
+        .no-penalty {
+          color: inherit;
           font-size: 16px;
         }
       }
@@ -637,6 +650,14 @@ function updateSort(column: string | null) {
       &__no-rating {
         color: var(--mofe-accent);
       }
+    }
+
+    tfoot th {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--mofe-foot-bg);
+      box-shadow: 1px 0 0 var(--mofe-line);
     }
 
     .row-footer {
