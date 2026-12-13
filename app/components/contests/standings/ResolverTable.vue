@@ -411,13 +411,16 @@ defineExpose({
   flex: 1 1 auto;
   overflow: auto;
   outline: none;
-  padding: 8px 16px 24px;
+  // スクロール領域の内側に上・左の padding があると固定ヘッダーの外側にはみ出すため margin にする
+  margin: 8px 16px 0;
+  padding: 0 0 24px;
 }
 
 .resolver-table {
-  border-collapse: collapse;
+  // border-collapse: collapse では sticky ヘッダーの外側にスクロール内容がはみ出すため separate にする
+  border-collapse: separate;
+  border-spacing: 0;
   text-align: center;
-  border: var(--mofe-line-strong) solid 2px;
   margin: 0 auto;
   font-size: 0.95rem;
 
@@ -427,13 +430,24 @@ defineExpose({
 
   td,
   th {
-    &:not(:last-child) {
-      border-right: var(--mofe-line) solid 1px;
+    box-sizing: border-box;
+    border-right: var(--mofe-line) solid 1px;
+    border-bottom: var(--mofe-line) solid 1px;
+
+    &:first-child {
+      border-left: var(--mofe-line-strong) solid 2px;
+    }
+
+    &:last-child {
+      border-right: var(--mofe-line-strong) solid 2px;
     }
   }
 
-  tr {
-    border-top: var(--mofe-line) solid 1px;
+  tbody tr:last-child {
+    td,
+    th {
+      border-bottom: var(--mofe-line-strong) solid 2px;
+    }
   }
 
   .sticky-col {
@@ -446,6 +460,7 @@ defineExpose({
     left: 0;
     min-width: 4.5em;
     width: 4.5em;
+    max-width: 4.5em;
     font-weight: 700;
   }
 
@@ -462,6 +477,7 @@ defineExpose({
       z-index: 3;
       background: var(--mofe-head-bg);
       padding: 0.5rem 0.6rem;
+      border-top: 2px solid var(--mofe-line-strong);
       border-bottom: 2px solid var(--mofe-line-strong);
       white-space: nowrap;
     }

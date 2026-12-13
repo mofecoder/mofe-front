@@ -471,25 +471,38 @@ function updateSort(column: string | null) {
 
   &__wrap {
     text-wrap: avoid;
-    padding-top: 1em;
+    margin-top: 1em;
     overflow: auto;
     max-height: 80vh;
   }
 
   &__table {
-    border-collapse: collapse;
+    // border-collapse: collapse では sticky ヘッダーの外側にスクロール内容がはみ出すため separate にする
+    border-collapse: separate;
+    border-spacing: 0;
     text-align: center;
-    border: var(--mofe-line-strong) solid 2px;
     margin: 0 auto;
 
     td,
     th {
-      &:not(:last-child) {
-        border-right: var(--mofe-line) solid 1px;
+      box-sizing: border-box;
+      border-right: var(--mofe-line) solid 1px;
+      border-bottom: var(--mofe-line) solid 1px;
+
+      &:first-child {
+        border-left: var(--mofe-line-strong) solid 2px;
+      }
+
+      &:last-child {
+        border-right: var(--mofe-line-strong) solid 2px;
       }
     }
-    tr {
-      border-top: var(--mofe-line) solid 1px;
+
+    tfoot tr:last-child {
+      td,
+      th {
+        border-bottom: var(--mofe-line-strong) solid 2px;
+      }
     }
 
     .sticky-col {
@@ -501,6 +514,7 @@ function updateSort(column: string | null) {
       left: 0;
       min-width: 4.5em;
       width: 4.5em;
+      max-width: 4.5em;
     }
     .col-username.sticky-col {
       left: 4.5em;
@@ -529,14 +543,12 @@ function updateSort(column: string | null) {
         top: 0;
         z-index: 3;
         background: var(--mofe-head-bg);
+        border-top: var(--mofe-line-strong) solid 2px;
+        border-bottom: var(--mofe-line-strong) solid 2px;
       }
 
       .sticky-col {
         z-index: 4;
-      }
-
-      .col-result {
-        min-width: 6em;
       }
 
       .col-result {
@@ -549,11 +561,6 @@ function updateSort(column: string | null) {
         .sort-reverse {
           transform: scaleY(-1);
         }
-      }
-
-      th,
-      td {
-        border-bottom-width: 2px;
       }
     }
 
