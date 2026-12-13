@@ -2,7 +2,7 @@
 import type { TaskDetail } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
 import { useUserStore } from '~/store/user'
-import { DEFAULT_MEMORY_LIMIT_MB } from '~/constants/limits'
+import { DEFAULT_MEMORY_LIMIT_MB, DEFAULT_TIME_LIMIT_MS } from '~/constants/limits'
 
 const props = defineProps<{
   contestSlug?: string
@@ -21,12 +21,33 @@ async function copyText(text: string) {
   }
 }
 
-const timeLimit = computed(() => {
-  const limit = props.problem.executionTimeLimit
-  if (limit % 100 == 0) return [limit / 1000, 's', '秒']
-  return [limit, 'ms', 'ミリ秒']
+const { isDark } = useThemeMode()
+const limits = computed(() => {
+  const time = props.problem.executionTimeLimit
+  const inSeconds = time % 100 === 0
+  const memory = props.problem.executionMemoryLimit ?? DEFAULT_MEMORY_LIMIT_MB
+  return [
+    {
+      label: '実行時間制限',
+      icon: 'mdi-timer',
+      value: inSeconds ? time / 1000 : time,
+      unit: inSeconds ? 's' : 'ms',
+      unitLabel: inSeconds ? '秒' : 'ミリ秒',
+      defaultColor: isDark.value ? 'brown-lighten-3' : 'brown-darken-1',
+      isDefault: time === DEFAULT_TIME_LIMIT_MS
+    },
+    {
+      label: 'メモリ制限',
+      icon: 'mdi-memory',
+      value: memory,
+      unit: 'MB',
+      unitLabel: 'MB',
+      defaultColor: isDark.value ? 'teal-lighten-3' : 'teal-darken-3',
+      isDefault: memory === DEFAULT_MEMORY_LIMIT_MB
+    }
+  ]
 })
-const memoryLimit = computed(() => props.problem.executionMemoryLimit ?? DEFAULT_MEMORY_LIMIT_MB)
+const pointsColor = computed(() => isDark.value ? 'indigo-lighten-3' : 'indigo-darken-2')
 
 const title = computed(() => {
   if ('position' in props.problem) {
@@ -58,7 +79,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
           {{ title }}
           <v-chip
             v-if="interactive"
-            color="deep-purple"
+            :color="isDark ? 'deep-purple-lighten-3' : 'deep-purple-darken-2'"
             variant="tonal"
             prepend-icon="mdi-swap-horizontal"
           >
@@ -106,43 +127,24 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
           />
           <v-spacer />
           <v-tooltip
+            v-for="(limit, index) in limits"
+            :key="limit.label"
             location="bottom"
-            :text="`実行時間制限 ${timeLimit[0]} ${timeLimit[2]}`"
+            :text="`${limit.label} ${limit.value} ${limit.unitLabel}`"
           >
             <template #activator="{ props: p }">
               <v-chip
+                v-bind="p"
                 class="p-tooltip"
-                v-bind="p"
-                variant="tonal"
+                :class="{ 'ml-3': index > 0, 'font-weight-bold': !limit.isDefault }"
+                :variant="limit.isDefault ? 'tonal' : 'flat'"
                 size="large"
-                color="orange"
-                prepend-icon="mdi-timer"
+                :color="limit.isDefault ? limit.defaultColor : 'orange-lighten-2'"
+                :prepend-icon="limit.icon"
               >
-                <span class="text-orange-darken-3">
-                  {{ timeLimit[0] }}
-                </span>
+                {{ limit.value }}
                 <template #append>
-                  <span class="chip-sub">{{ timeLimit[1] }}</span>
-                </template>
-              </v-chip>
-            </template>
-          </v-tooltip>
-          <v-tooltip
-            location="bottom"
-            :text="`メモリ制限 ${memoryLimit} MB`"
-          >
-            <template #activator="{ props: p }">
-              <v-chip
-                class="ml-3 p-tooltip"
-                v-bind="p"
-                variant="tonal"
-                size="large"
-                color="teal"
-                prepend-icon="mdi-memory"
-              >
-                <span class="text-teal-darken-3">{{ memoryLimit }}</span>
-                <template #append>
-                  <span class="chip-sub">MB</span>
+                  <span class="chip-sub">{{ limit.unit }}</span>
                 </template>
               </v-chip>
             </template>
@@ -158,10 +160,10 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
                 v-bind="p"
                 variant="tonal"
                 size="large"
-                color="indigo"
+                :color="pointsColor"
                 prepend-icon="mdi-check-circle"
               >
-                <span class="text-indigo-darken-3">{{ problem.points }}</span>
+                {{ problem.points }}
                 <template #append>
                   <span class="chip-sub">点</span>
                 </template>
@@ -173,10 +175,10 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
             class="ml-3 p-tooltip"
             variant="tonal"
             size="large"
-            color="indigo"
+            :color="pointsColor"
             prepend-icon="mdi-check-circle"
           >
-            <span class="text-indigo-darken-3">---</span>
+            ---
             <template #append>
               <span class="chip-sub">点</span>
             </template>

@@ -1,3 +1,5 @@
+export const DEFAULT_TIME_LIMIT_MS = 2000
+
 // 問題のメモリ制限 (MB)。backend の既定値と Limits に揃える
 export const DEFAULT_MEMORY_LIMIT_MB = 1024
 export const MIN_MEMORY_LIMIT_MB = 512
