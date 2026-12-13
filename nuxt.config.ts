@@ -108,7 +108,9 @@ const nuxtConfig = defineNuxtConfig({
     '/privacy_policy': { prerender: true },
     // '/languages': { prerender: true },
     '/admin/**': { ssr: false },
-    '/manage/**': { ssr: false }
+    '/manage/**': { ssr: false },
+    '/contests/*/projection': { ssr: false },
+    '/contests/*/resolver': { ssr: false }
   },
   $development: {
     // `pnpm dev:prod` 用: 本番 API を dev サーバー経由で中継し、CORS を回避して本番データで UI を確認する。
