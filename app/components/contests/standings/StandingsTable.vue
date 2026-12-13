@@ -701,7 +701,7 @@ function updateSort(column: string | null) {
       padding: 0.3rem 0;
     }
 
-    // 背景色関連
+    /* 背景色関連 */
     thead {
       background-color: var(--mofe-head-bg);
     }
