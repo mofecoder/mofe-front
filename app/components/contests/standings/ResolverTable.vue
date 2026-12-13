@@ -206,7 +206,7 @@ defineExpose({
             名前
           </th>
           <th class="col-result">
-            成績
+            得点
           </th>
           <th
             v-for="(problem, index) in problems"
@@ -918,6 +918,6 @@ defineExpose({
 }
 
 .resolver-row-move {
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 </style>

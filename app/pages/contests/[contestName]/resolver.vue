@@ -400,10 +400,10 @@ function stepForward() {
 
   const sortTimer = window.setTimeout(() => {
     sortAndRankResolverRows(rows.value)
-  }, 350)
+  }, 650)
   timers.push(sortTimer)
 
-  const finishDelay = step.verdict === 'no' ? 600 : 950
+  const finishDelay = step.verdict === 'no' ? 900 : 1850
   const doneTimer = window.setTimeout(() => {
     activeReveal.value = null
     isAnimating.value = false
