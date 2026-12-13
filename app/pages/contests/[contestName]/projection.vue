@@ -54,9 +54,8 @@ const isFetching = ref(false)
 const animateMoves = ref(false)
 const highlightedCells = ref<ReadonlyMap<string, ProjectionCellHighlight>>(new Map())
 
-// 凍結解除保護
+// 凍結解除保護（順位表 API の応答で frozen: true を受け取った後に false へ変わったときだけ検知する）
 const hadSeenFrozen = ref(false)
-const hadPreFreezeSchedule = ref(false)
 const unfreezeDetected = ref(false)
 const allowPublicAfterUnfreeze = ref(false)
 const lastFrozenSnapshot = ref<{
@@ -154,12 +153,6 @@ const contestEnded = computed(() => {
   return nowMs.value >= dayjs(contest.value.endAt).valueOf()
 })
 
-const freezeAtMs = computed(() => {
-  const detail = contest.value
-  if (!detail?.freezeMinutes || detail.freezeMinutes <= 0) return null
-  return dayjs(detail.endAt).subtract(detail.freezeMinutes, 'minute').valueOf()
-})
-
 const unfreezeAtFormatted = computed(() => {
   if (!contest.value?.unfreezeAt) return null
   return dayjs(contest.value.unfreezeAt).format('YYYY/MM/DD HH:mm')
@@ -232,30 +225,23 @@ function revokeAuthorization(message: string) {
   authError.value = message
 }
 
-function recordFreezeSchedule(detail: ContestDetail) {
-  if (detail.frozen) {
-    hadSeenFrozen.value = true
-    return
-  }
-  if (detail.freezeMinutes && detail.freezeMinutes > 0) {
-    const startMs = dayjs(detail.endAt).subtract(detail.freezeMinutes, 'minute').valueOf()
-    if (Date.now() < startMs) {
-      hadPreFreezeSchedule.value = true
-    }
-  }
-}
-
 function scheduleNextStartCheck() {
   clearStartPollTimer()
   if (!authorized.value || serverStarted.value) return
   const token = sessionToken
   const startMs = contest.value ? dayjs(contest.value.startAt).valueOf() : Infinity
-  const pastLocalStart = Date.now() >= startMs
-  // 開始時刻到達後は 3 秒間隔で再試行し、長引いたら 10 秒間隔へ延ばす。
-  // PC 時計が遅れている場合も 10 秒間隔で確認して追いつけるようにする。
-  const delay = pastLocalStart
-    ? (startRetryCount.value >= 5 ? 10000 : 3000)
-    : 10000
+  const msUntilStart = startMs - Date.now()
+  let delay: number
+  if (msUntilStart <= 0) {
+    // 開始時刻到達後は 3 秒間隔で再試行し、長引いたら 10 秒間隔へ延ばす
+    delay = startRetryCount.value >= 5 ? 10000 : 3000
+  } else if (msUntilStart <= 60000) {
+    // 開始 1 分前からは 10 秒間隔で確認する（PC 時計が遅れている場合の追いつき用）
+    delay = 10000
+  } else {
+    // 開始まで 1 分以上ある間は無駄な一覧取得を避け、開始 1 分前まで待つ（最大 5 分間隔）
+    delay = Math.min(msUntilStart - 60000, 300000)
+  }
   startPollTimer = window.setTimeout(() => {
     if (token !== sessionToken) return
     checkServerStartAndProceed()
@@ -320,7 +306,6 @@ async function checkServerStartAndProceed() {
       return
     }
     contest.value = detail
-    recordFreezeSchedule(detail)
 
     const status = checkContestStartedOnServer(list, slug)
     startCheckError.value = null
@@ -392,7 +377,6 @@ async function fetchStandingsCycle() {
     }
 
     contest.value = detail
-    recordFreezeSchedule(detail)
 
     const updatedAt = dayjs().format('HH:mm:ss')
 
@@ -419,33 +403,29 @@ async function fetchStandingsCycle() {
         data: built,
         updatedAt
       }
-    } else {
-      // 投影途中の凍結解除保護: 一度凍結を確認したか、把握済みの凍結予定をまたいで解除された場合は公開版を描画しない
-      const isAfterFreezeStart = freezeAtMs.value !== null && Date.now() >= freezeAtMs.value
-      const crossedFreeze = hadSeenFrozen.value || (hadPreFreezeSchedule.value && isAfterFreezeStart)
-      if (crossedFreeze && !allowPublicAfterUnfreeze.value) {
-        unfreezeDetected.value = true
-        clearRefreshTimer()
-        clearScrollTimer()
-        clearHighlightTimer()
-        highlightedCells.value = new Map()
-        animateMoves.value = false
-        canAnimateNextUpdate = false
-        fetchError.value = null
-        pendingPublicData.value = {
-          filterKey,
-          data: built,
-          updatedAt
-        }
-        if (lastFrozenSnapshot.value && lastFrozenSnapshot.value.filterKey === filterKey) {
-          tableData.value = lastFrozenSnapshot.value.data
-          lastUpdatedAt.value = lastFrozenSnapshot.value.updatedAt
-        } else {
-          // 安全に維持できる同一条件の凍結表がない場合は待機画面にする
-          tableData.value = null
-        }
-        return
+    } else if (hadSeenFrozen.value && !allowPublicAfterUnfreeze.value) {
+      // 投影途中の凍結解除保護: 前の順位表応答で frozen: true を受け取った後に false に変わったときだけ解除とみなす
+      unfreezeDetected.value = true
+      clearRefreshTimer()
+      clearScrollTimer()
+      clearHighlightTimer()
+      highlightedCells.value = new Map()
+      animateMoves.value = false
+      canAnimateNextUpdate = false
+      fetchError.value = null
+      pendingPublicData.value = {
+        filterKey,
+        data: built,
+        updatedAt
       }
+      if (lastFrozenSnapshot.value && lastFrozenSnapshot.value.filterKey === filterKey) {
+        tableData.value = lastFrozenSnapshot.value.data
+        lastUpdatedAt.value = lastFrozenSnapshot.value.updatedAt
+      } else {
+        // 安全に維持できる同一条件の凍結表がない場合は待機画面にする
+        tableData.value = null
+      }
+      return
     }
 
     // 連続する正常な更新間でのみ行移動アニメーションとセル強調を行う
@@ -537,7 +517,6 @@ async function initializeForContest(slug: string | undefined) {
   animateMoves.value = false
   highlightedCells.value = new Map()
   hadSeenFrozen.value = false
-  hadPreFreezeSchedule.value = false
   unfreezeDetected.value = false
   allowPublicAfterUnfreeze.value = false
   lastFrozenSnapshot.value = null
@@ -577,7 +556,6 @@ async function initializeForContest(slug: string | undefined) {
 
     contest.value = detail
     authorized.value = true
-    recordFreezeSchedule(detail)
 
     clockTimer = window.setInterval(() => {
       nowMs.value = Date.now()
@@ -712,8 +690,27 @@ function isEditableElement(target: EventTarget | null): boolean {
 function onKeyDown(e: KeyboardEvent) {
   if (!authorized.value) return
 
-  // 設定パネルを開いている間やフォーム操作中はショートカットを抑止する
-  if (showSettings.value || isEditableElement(e.target)) return
+  // 設定パネルを開いている間は S と Esc による閉じる操作だけを許可し、他は抑止する
+  if (showSettings.value) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      showSettings.value = false
+      return
+    }
+    if (
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !isEditableElement(e.target) &&
+      (e.key === 's' || e.key === 'S')
+    ) {
+      e.preventDefault()
+      if (!e.repeat) showSettings.value = false
+    }
+    return
+  }
+
+  if (isEditableElement(e.target)) return
 
   if (e.code === 'Space' || e.key === ' ') {
     e.preventDefault()

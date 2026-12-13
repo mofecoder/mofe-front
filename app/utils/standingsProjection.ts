@@ -208,13 +208,14 @@ export function detectProjectionHighlights(params: {
 
   for (const nextRow of nextRows) {
     const prevRow = prevRowByKey.get(nextRow.rowKey)
+    // 前回の表に存在しなかった行（参加登録の追加や BAN 解除）は一斉ハイライトしない
+    if (!prevRow) continue
     for (let i = 0; i < nextProblems.length; i++) {
       const problem = nextProblems[i]!
       const nextCell = nextRow.problems[i]
       if (!nextCell) continue
       const prevIdx = prevIndexBySlug.get(problem.slug)
-      const prevCell =
-        prevRow && prevIdx !== undefined ? prevRow.problems[prevIdx] : undefined
+      const prevCell = prevIdx !== undefined ? prevRow.problems[prevIdx] : undefined
 
       if (mode === 'icpc') {
         if (prevCell?.score == null && nextCell.score != null) {
