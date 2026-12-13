@@ -427,6 +427,8 @@ defineExpose({
 }
 
 .resolver-table {
+  // 順位列の幅と名前列の left を rem 基準の共通変数で揃え、セルごとの font-size 差による重なりを防ぐ
+  --resolver-rank-width: 4.5rem;
   // border-collapse: collapse では sticky ヘッダーの外側にスクロール内容がはみ出すため separate にする
   border-collapse: separate;
   border-spacing: 0;
@@ -464,14 +466,14 @@ defineExpose({
 
   .col-rank.sticky-col {
     left: 0;
-    min-width: 4.5em;
-    width: 4.5em;
-    max-width: 4.5em;
+    min-width: var(--resolver-rank-width);
+    width: var(--resolver-rank-width);
+    max-width: var(--resolver-rank-width);
     font-weight: 700;
   }
 
   .col-username.sticky-col {
-    left: 4.5em;
+    left: var(--resolver-rank-width);
     min-width: 10em;
     box-shadow: 1px 0 0 var(--mofe-line);
   }
@@ -707,6 +709,7 @@ defineExpose({
   }
 
   &--projection {
+    --resolver-rank-width: 5rem;
     font-size: 1.15rem;
 
     .row-header {
@@ -773,14 +776,9 @@ defineExpose({
 
   // 11〜14 問: 潰れない範囲で余白と列幅を少し詰める
   &--compact {
-    .col-rank.sticky-col {
-      min-width: 3.6em;
-      width: 3.6em;
-      max-width: 3.6em;
-    }
+    --resolver-rank-width: 4.2rem;
 
     .col-username.sticky-col {
-      left: 3.6em;
       min-width: 8em;
       max-width: 12em;
       overflow: hidden;
@@ -823,16 +821,10 @@ defineExpose({
 
   // 15 問以上（17 問など）: Full HD プロジェクターに収まりやすいよう最小限の横幅に詰める
   &--dense {
+    --resolver-rank-width: 3.6rem;
     font-size: 1rem;
 
-    .col-rank.sticky-col {
-      min-width: 3.1em;
-      width: 3.1em;
-      max-width: 3.1em;
-    }
-
     .col-username.sticky-col {
-      left: 3.1em;
       min-width: 7em;
       max-width: 10.5em;
       overflow: hidden;
