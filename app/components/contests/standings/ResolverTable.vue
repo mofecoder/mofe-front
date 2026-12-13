@@ -46,6 +46,13 @@ const tableWrap = ref<HTMLElement | null>(null)
 
 const isProjection = computed(() => props.viewMode === 'projection')
 
+// 問題数が多いときに潰れない範囲で横幅を詰める
+const tableDensity = computed<'normal' | 'compact' | 'dense'>(() => {
+  if (props.problems.length >= 15) return 'dense'
+  if (props.problems.length >= 11) return 'compact'
+  return 'normal'
+})
+
 const formatTime = (time: number | undefined): string => {
   if (time == null || time === 0) return ''
   const hour = Math.floor(time / 3600)
@@ -185,7 +192,10 @@ defineExpose({
     <table
       v-else
       class="resolver-table"
-      :class="{ 'resolver-table--projection': isProjection }"
+      :class="[
+        isProjection && 'resolver-table--projection',
+        tableDensity !== 'normal' && `resolver-table--${tableDensity}`
+      ]"
     >
       <thead>
         <tr class="row-header">
@@ -423,71 +433,6 @@ defineExpose({
   text-align: center;
   margin: 0 auto;
   font-size: 0.95rem;
-
-  &--projection {
-    font-size: 1.15rem;
-
-    .row-header {
-      th {
-        font-size: 1.15rem;
-      }
-
-      .col-result {
-        min-width: 7.5em;
-      }
-
-      .col-problem {
-        min-width: 6.8em;
-      }
-
-      .problem-solved {
-        font-size: 0.85rem;
-      }
-    }
-
-    .row-user {
-      .col-rank {
-        font-size: 1.35rem;
-      }
-
-      .col-problem {
-        min-width: 6.8em;
-      }
-
-      .score {
-        font-size: 1.25rem;
-      }
-
-      .score--sum {
-        .point {
-          font-size: 1.4rem;
-        }
-
-        .penalty {
-          font-size: 1rem;
-        }
-      }
-
-      .time {
-        font-size: 1rem;
-      }
-
-      .hourglass {
-        font-size: 1.1rem;
-      }
-
-      .icpc-score {
-        .time {
-          font-size: 1.3rem;
-        }
-
-        .penalty,
-        .no-penalty {
-          font-size: 1.05rem;
-        }
-      }
-    }
-  }
 
   td,
   th {
@@ -758,6 +703,216 @@ defineExpose({
 
     .remaining-zero {
       color: var(--mofe-muted);
+    }
+  }
+
+  &--projection {
+    font-size: 1.15rem;
+
+    .row-header {
+      th {
+        font-size: 1.15rem;
+      }
+
+      .col-result {
+        min-width: 7.5em;
+      }
+
+      .col-problem {
+        min-width: 6.8em;
+      }
+
+      .problem-solved {
+        font-size: 0.85rem;
+      }
+    }
+
+    .row-user {
+      .col-rank {
+        font-size: 1.35rem;
+      }
+
+      .col-problem {
+        min-width: 6.8em;
+      }
+
+      .score {
+        font-size: 1.25rem;
+      }
+
+      .score--sum {
+        .point {
+          font-size: 1.4rem;
+        }
+
+        .penalty {
+          font-size: 1rem;
+        }
+      }
+
+      .time {
+        font-size: 1rem;
+      }
+
+      .hourglass {
+        font-size: 1.1rem;
+      }
+
+      .icpc-score {
+        .time {
+          font-size: 1.3rem;
+        }
+
+        .penalty,
+        .no-penalty {
+          font-size: 1.05rem;
+        }
+      }
+    }
+  }
+
+  // 11〜14 問: 潰れない範囲で余白と列幅を少し詰める
+  &--compact {
+    .col-rank.sticky-col {
+      min-width: 3.6em;
+      width: 3.6em;
+      max-width: 3.6em;
+    }
+
+    .col-username.sticky-col {
+      left: 3.6em;
+      min-width: 8em;
+      max-width: 12em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-header {
+      th {
+        padding: 0.4rem 0.35rem;
+      }
+
+      .col-result {
+        min-width: 5.8em;
+      }
+
+      .col-problem {
+        min-width: 5em;
+      }
+    }
+
+    .row-user {
+      td {
+        padding: 0.2rem 0.3rem;
+      }
+
+      .col-problem {
+        min-width: 5em;
+      }
+
+      .score {
+        white-space: nowrap;
+      }
+
+      .icpc-score {
+        margin: 1px 2px;
+        padding: 3px 4px;
+      }
+    }
+  }
+
+  // 15 問以上（17 問など）: Full HD プロジェクターに収まりやすいよう最小限の横幅に詰める
+  &--dense {
+    font-size: 1rem;
+
+    .col-rank.sticky-col {
+      min-width: 3.1em;
+      width: 3.1em;
+      max-width: 3.1em;
+    }
+
+    .col-username.sticky-col {
+      left: 3.1em;
+      min-width: 7em;
+      max-width: 10.5em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-header {
+      th {
+        padding: 0.35rem 0.2rem;
+        font-size: 1rem;
+      }
+
+      .col-result {
+        min-width: 5em;
+      }
+
+      .col-problem {
+        min-width: 4.1em;
+      }
+
+      .problem-solved {
+        font-size: 0.78rem;
+      }
+    }
+
+    .row-user {
+      .col-rank {
+        font-size: 1.15rem;
+      }
+
+      .user-name {
+        padding: 0.25rem 0.4rem;
+      }
+
+      td {
+        padding: 0.18rem 0.2rem;
+      }
+
+      .col-problem {
+        min-width: 4.1em;
+      }
+
+      .score {
+        font-size: 1.05rem;
+        white-space: nowrap;
+      }
+
+      .score--sum {
+        .point {
+          font-size: 1.2rem;
+        }
+
+        .penalty {
+          font-size: 0.85rem;
+        }
+      }
+
+      .time {
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+
+      .hourglass {
+        font-size: 0.95rem;
+      }
+
+      .icpc-score {
+        margin: 1px;
+        padding: 2px 3px;
+
+        .time {
+          font-size: 1.05rem;
+          white-space: nowrap;
+        }
+
+        .penalty,
+        .no-penalty {
+          font-size: 0.88rem;
+        }
+      }
     }
   }
 }
