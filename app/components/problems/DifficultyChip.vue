@@ -1,70 +1,38 @@
 <script setup lang="ts">
 import type { Difficulty } from '~/types/task'
 
-const props = defineProps<{
+defineProps<{
   difficulty: Difficulty
 }>()
 
-const difficulties: {
-  difficulty: Difficulty
-  color: string
-  class?: string
-}[] = [
-  {
-    difficulty: 'Milk',
-    color: 'grey-darken-1'
-  },
-  {
-    difficulty: 'Assam',
-    color: 'brown-darken-1',
-    class: 'text-white'
-  },
-  {
-    difficulty: 'Benihuki',
-    color: 'green-darken-2',
-    class: 'text-white'
-  },
-  {
-    difficulty: 'Ceylon',
-    color: 'light-blue-lighten-3'
-  },
-  {
-    difficulty: 'Darjeeling',
-    color: 'indigo-darken-3',
-    class: 'text-white'
-  },
-  {
-    difficulty: 'Earlgray',
-    color: 'yellow-darken-1'
-  },
-  {
-    difficulty: 'Flavor',
-    color: 'deep-orange-darken-1'
-  },
-  {
-    difficulty: 'ผักชี',
-    color: 'red-darken-2',
-    class: 'text-white'
-  }
-]
-
-const item = difficulties.find((x) => x.difficulty === props.difficulty)!
+const colors: Record<Difficulty, string> = {
+  Milk: 'grey-darken-1',
+  Assam: 'brown-darken-1',
+  Benihuki: 'green-darken-2',
+  Ceylon: 'light-blue-lighten-3',
+  Darjeeling: 'indigo-darken-3',
+  Earlgray: 'yellow-darken-1',
+  Flavor: 'deep-orange-darken-1',
+  ผักชี: 'red-darken-2'
+}
 </script>
 
 <template>
   <v-chip
-    :color="item.color"
+    :color="colors[difficulty]"
     class="chip"
     label
-    :class="item.class"
+    variant="tonal"
   >
-    {{
-      item.difficulty
-    }}
+    <span class="difficulty-name">{{ difficulty }}</span>
   </v-chip>
 </template>
 
 <style lang="scss" scoped>
+.difficulty-name {
+  color: color-mix(in srgb, currentColor 45%, rgb(var(--v-theme-on-surface)));
+}
+
 .chip {
   display: flex;
   width: 6.5em;

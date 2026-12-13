@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Difficulties } from '~/constants/difficulty'
-import { DEFAULT_MEMORY_LIMIT_MB, memoryLimitRule } from '~/constants/limits'
+import { DEFAULT_MEMORY_LIMIT_MB, DEFAULT_TIME_LIMIT_MS, memoryLimitRule } from '~/constants/limits'
 import { manageProblemsApi } from '~/utils/apis'
 import type { Difficulty } from '~/types/task'
 import type { ProblemDetail } from '~/types/problems'
@@ -51,7 +51,7 @@ const onSubmit = async () => {
       problem: {
         name: problem.value.name,
         difficulty: problem.value.difficulty as Difficulty,
-        executionTimeLimit: 2000,
+        executionTimeLimit: DEFAULT_TIME_LIMIT_MS,
         ...(memoryLimitEditable.value ? { executionMemoryLimit: Number(problem.value.memoryLimitInput) } : {}),
         constraints: problem.value.constraints,
         partialScores: problem.value.partialScores || null,
