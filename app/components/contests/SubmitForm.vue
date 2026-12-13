@@ -100,35 +100,47 @@ onMounted(() => {
   )
 })
 
-watch(file, (value) => {
+const readingFile = ref(false)
+const fileError = ref('')
+watch(file, async (value, _, onCleanup) => {
+  error.value = null
+  sourceFileText.value = null
+  fileError.value = ''
+  readingFile.value = !!value
   if (!value) return
 
-  const reader = new FileReader()
-  reader.onload = () => {
-    if (value.name.endsWith('.sb3')) {
-      const converter = new Sb3ToCppConverter()
-      converter
-        .convertFromZip(value)
-        .then((text) => {
-          sourceFileText.value = text
-        })
-        .catch((e) => {
-          toast.error(`Scratch3 プロジェクトを変換中にエラーが発生しました\n${e}`)
-        })
-    } else {
-      sourceFileText.value = reader.result?.toString() || null
+  // 選び直しや解除の後に古い読み込みが完了しても反映しない。
+  let active = true
+  onCleanup(() => {
+    active = false
+  })
+  const scratch = value.name.toLowerCase().endsWith('.sb3')
+  try {
+    const text = scratch
+      ? await new Sb3ToCppConverter().convertFromZip(value)
+      : await value.text()
+    if (!active) return
+    const sizeError = sourceSizeError(text)
+    if (sizeError) fileError.value = sizeError
+    else sourceFileText.value = text
+  } catch {
+    if (active) {
+      fileError.value = scratch
+        ? 'Scratch 3 プロジェクトを変換できませんでした。'
+        : 'ファイルを読み込めませんでした。'
     }
+  } finally {
+    if (active) readingFile.value = false
   }
-
-  reader.readAsText(value)
-})
+}, { flush: 'sync' })
 
 async function submit() {
   if (!('position' in props.problem)) return
   const selected = language.value
   if (!selected || interactiveLegacy.value || !selectableLanguages.value.some((item) => item.key === selected.key)) return
 
-  const sourceCode = source.value || sourceFileText.value || ''
+  const sourceCode = file.value ? sourceFileText.value : source.value
+  if (sourceCode === null || submitted.value) return
   if (!/\S/.test(sourceCode)) {
     toast.error('空のソースは提出できません。')
     return
@@ -206,18 +218,30 @@ async function submit() {
   >
     {{ INTERACTIVE_LEGACY }}
   </v-alert>
+  <v-file-input
+    v-model="file"
+    label="ソースファイルを選択"
+    :loading="readingFile"
+    :error-messages="fileError"
+    :hint="file ? '選択したファイルの内容を提出します。選択を解除すると下書きに戻ります。' : 'ファイルを選択しない場合はエディタの内容を提出します。'"
+    persistent-hint
+    class="mb-3"
+  />
   <ClientOnly>
     <CodeEditor
+      v-if="!file"
       v-model="source"
       class="submit__editor"
       :language="language"
     />
+    <CodeEditor
+      v-else-if="sourceFileText !== null"
+      :model-value="sourceFileText"
+      class="submit__editor"
+      :language="language"
+      read-only
+    />
   </ClientOnly>
-  <v-file-input
-    v-model="file"
-    class="mt-2"
-    label="ソースファイルを選択"
-  />
   <v-checkbox
     v-if="showDebug"
     v-model="debug"
@@ -227,8 +251,7 @@ async function submit() {
     :hint="
       debugDisabled ? '旧ジャッジの言語ではデバッグ提出できません。' : 'テストケースの出力を保存（3日間）'
     "
-    :persistent-hint="debugDisabled"
-    :hide-details="!debugDisabled"
+    persistent-hint
   />
   <v-checkbox
     v-if="showKnockout"
@@ -243,7 +266,7 @@ async function submit() {
     color="primary"
     class="mt-2"
     :loading="submitted"
-    :disabled="!language || interactiveLegacy"
+    :disabled="!language || interactiveLegacy || (!!file && sourceFileText === null)"
     prepend-icon="mdi-file-upload"
     @click="submit"
   >

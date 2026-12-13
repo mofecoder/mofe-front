@@ -24,8 +24,8 @@ const afterContest = computed(() => {
 
 const colors = {
   admin: undefined,
-  writer: 'deep-purple-darken-1',
-  tester: 'teal-darken-3'
+  writer: 'action-purple',
+  tester: 'tester'
 }
 
 const tasks = computed(() => {
@@ -40,7 +40,7 @@ const tasks = computed(() => {
       color: written
         ? colors[written.role]
         : task.accepted
-          ? 'green-darken-4'
+          ? 'accepted'
           : undefined
     })
   }

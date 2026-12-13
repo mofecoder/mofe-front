@@ -27,6 +27,7 @@ async function render() {
   const language = await loadCodeLanguage(props.language?.mime)
   if (unmounted || id !== renderId || !parent.value) return
   const extensions: Extension[] = [
+    codeMirrorPhrases,
     lineNumbers(),
     EditorState.readOnly.of(true),
     EditorView.editable.of(false),
@@ -64,9 +65,17 @@ watch(
 <style scoped lang="scss">
 .source-diff {
   :deep(.cm-mergeView) {
-    border: solid 1px darkgray;
+    border: solid 1px var(--mofe-line-strong);
     border-radius: 2px;
     font-size: 13px;
+  }
+
+  :deep(.cm-merge-a .cm-changedLine) {
+    background-color: rgba(var(--v-theme-error), 0.22);
+  }
+
+  :deep(.cm-merge-b .cm-changedLine) {
+    background-color: rgba(var(--v-theme-success), 0.24);
   }
 
   :deep(.cm-scroller) {

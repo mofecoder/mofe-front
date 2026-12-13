@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 
+const themeMode = useThemeMode()
+onMounted(themeMode.apply)
+watch(themeMode.resolved, themeMode.apply)
+
 const props = defineProps<{
   error: NuxtError
 }>()

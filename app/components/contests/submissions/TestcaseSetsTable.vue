@@ -136,10 +136,10 @@ const TESTCASE_SHOW_MAX = 10
               :model-value="getBar(set.results).ac"
               color="green"
               :buffer-value="getBar(set.results).ran"
-              buffer-color="yellow"
-              buffer-opacity="1"
-              bg-color="grey-lighten-1"
-              bg-opacity="1"
+              buffer-color="warning"
+              buffer-opacity="0.65"
+              bg-color="on-surface"
+              bg-opacity="0.15"
             />
           </td>
         </tr>

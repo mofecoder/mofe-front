@@ -140,7 +140,7 @@ const updateRating = async () => {
           />
           <p
             v-else-if="ratingStatus?.finishedAt"
-            class="mt-2 text-body-2 text-medium-emphasis"
+            class="mt-2 text-body-medium text-medium-emphasis"
           >
             更新完了 ({{ formatDate(ratingStatus.finishedAt) }}、{{ ratingStatus.total }} 人中 失敗 {{ ratingStatus.failed }} 件)
           </p>

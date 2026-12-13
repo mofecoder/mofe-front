@@ -82,7 +82,7 @@ const lastUpdated = computed(() => {
         <v-spacer />
         <span
           v-if="lastUpdated"
-          class="text-body-2 text-medium-emphasis"
+          class="text-body-medium text-medium-emphasis"
         >
           最終更新 {{ formatDate(lastUpdated) }}
         </span>

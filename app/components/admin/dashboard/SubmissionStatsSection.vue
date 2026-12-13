@@ -63,7 +63,7 @@ function seconds(sec: number | null | undefined): string {
 <template>
   <section>
     <div class="d-flex align-center flex-wrap ga-2 mb-2">
-      <h2 class="text-h6">
+      <h2 class="text-title-large">
         提出の統計
       </h2>
       <v-spacer />
@@ -98,7 +98,7 @@ function seconds(sec: number | null | undefined): string {
             variant="outlined"
             class="h-100"
           >
-            <v-card-title class="text-subtitle-1">
+            <v-card-title class="text-title-medium">
               1 時間ごとの提出数とジャッジ数
             </v-card-title>
             <v-card-text>
@@ -117,7 +117,7 @@ function seconds(sec: number | null | undefined): string {
             variant="outlined"
             class="h-100"
           >
-            <v-card-title class="text-subtitle-1">
+            <v-card-title class="text-title-medium">
               ステータス別 (計 {{ total.toLocaleString() }} 件)
             </v-card-title>
             <v-card-text>
@@ -129,7 +129,7 @@ function seconds(sec: number | null | undefined): string {
               />
               <p
                 v-else
-                class="text-body-2 text-medium-emphasis"
+                class="text-body-medium text-medium-emphasis"
               >
                 期間内の提出はありません。
               </p>
@@ -138,7 +138,7 @@ function seconds(sec: number | null | undefined): string {
         </v-col>
       </v-row>
 
-      <h3 class="text-subtitle-1 mt-4 mb-2">
+      <h3 class="text-title-medium mt-4 mb-2">
         待ち時間
       </h3>
       <v-row dense>
@@ -192,7 +192,7 @@ function seconds(sec: number | null | undefined): string {
             variant="outlined"
             class="h-100"
           >
-            <v-card-title class="text-subtitle-1">
+            <v-card-title class="text-title-medium">
               言語別
             </v-card-title>
             <v-table density="compact">
@@ -240,7 +240,7 @@ function seconds(sec: number | null | undefined): string {
             variant="outlined"
             class="h-100"
           >
-            <v-card-title class="text-subtitle-1">
+            <v-card-title class="text-title-medium">
               worker 別
             </v-card-title>
             <v-table density="compact">
@@ -263,7 +263,7 @@ function seconds(sec: number | null | undefined): string {
                   <td>
                     <template v-if="row.worker">
                       {{ row.hostname ?? row.worker }}
-                      <span class="text-caption text-medium-emphasis">{{ row.worker }}</span>
+                      <span class="text-body-small text-medium-emphasis">{{ row.worker }}</span>
                     </template>
                     <span
                       v-else
@@ -283,12 +283,12 @@ function seconds(sec: number | null | undefined): string {
         </v-col>
       </v-row>
 
-      <h3 class="text-subtitle-1 mt-4 mb-2">
+      <h3 class="text-title-medium mt-4 mb-2">
         最近の IE
       </h3>
       <p
         v-if="data.recentIe.length === 0"
-        class="text-body-2 text-medium-emphasis"
+        class="text-body-medium text-medium-emphasis"
       >
         期間内の IE はありません。
       </p>

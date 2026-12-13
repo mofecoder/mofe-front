@@ -89,7 +89,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
         <div class="d-flex ga-2 flex-wrap mb-4">
           <v-btn
             v-if="id"
-            color="purple"
+            color="action-purple"
             :to="`/manage/problems/${id}`"
             variant="tonal"
             density="comfortable"
@@ -120,14 +120,14 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
             </v-btn>
           </template>
         </div>
-        <div class="d-flex flex-wrap">
+        <div class="d-flex flex-wrap ga-3 align-center">
           <ProblemsDifficultyChip
             class="p-tooltip-0"
             :difficulty="problem.difficulty"
           />
           <v-spacer />
           <v-tooltip
-            v-for="(limit, index) in limits"
+            v-for="limit in limits"
             :key="limit.label"
             location="bottom"
             :text="`${limit.label} ${limit.value} ${limit.unitLabel}`"
@@ -136,7 +136,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
               <v-chip
                 v-bind="p"
                 class="p-tooltip"
-                :class="{ 'ml-3': index > 0, 'font-weight-bold': !limit.isDefault }"
+                :class="{ 'font-weight-bold': !limit.isDefault }"
                 :variant="limit.isDefault ? 'tonal' : 'flat'"
                 size="large"
                 :color="limit.isDefault ? limit.defaultColor : 'orange-lighten-2'"
@@ -156,7 +156,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
           >
             <template #activator="{ props: p }">
               <v-chip
-                class="ml-3 p-tooltip"
+                class="p-tooltip"
                 v-bind="p"
                 variant="tonal"
                 size="large"
@@ -172,7 +172,7 @@ const interactive = computed(() => props.problem.judgeType === 'interactive')
           </v-tooltip>
           <v-chip
             v-else
-            class="ml-3 p-tooltip"
+            class="p-tooltip"
             variant="tonal"
             size="large"
             :color="pointsColor"
@@ -324,7 +324,10 @@ h3 {
 }
 
 .statement {
-  margin: 1em 0 2em 1.5em;
+  margin: 1em 0 2em;
+  @media (min-width: 600px) {
+    margin-left: 1.5em;
+  }
   font-size: 1.15em;
 
   @include markdown.markdown();

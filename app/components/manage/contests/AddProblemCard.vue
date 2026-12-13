@@ -208,7 +208,7 @@ const tableTasks = computed(
           />
           <p
             v-if="swapTarget"
-            class="text-caption mt-1"
+            class="text-body-small mt-1"
           >
             「{{ swapTarget.name }}」と入れ替えます
           </p>

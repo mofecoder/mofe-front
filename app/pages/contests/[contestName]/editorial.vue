@@ -89,7 +89,7 @@ const problemId = computed(
           </NuxtLink>
           <v-btn
             v-if="problemId"
-            color="purple"
+            color="action-purple"
             :to="`/manage/problems/${problemId}?tab=editorial`"
             variant="tonal"
             density="comfortable"

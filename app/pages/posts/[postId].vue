@@ -15,23 +15,31 @@ const { data: post } = await useAsyncData(
   () => postsRepo.get(postId.value!)
 )
 
+definePageMeta({ layout: 'top' })
+
 useHead(() => ({
   title: post.value ? post.value.title : 'Loading...'
 }))
 </script>
 
 <template>
-  <v-card
-    v-if="!post"
-    loading
-  >
-    読み込み中…
-  </v-card>
-  <PostsViewPostCard
-    v-else
-    :post="post"
-    :show-edit="isAdmin"
-  />
+  <div>
+    <NuxtLink
+      class="d-inline-block mb-4"
+      to="/posts"
+    >記事一覧へ戻る</NuxtLink>
+    <v-card
+      v-if="!post"
+      loading
+    >
+      読み込み中…
+    </v-card>
+    <PostsViewPostCard
+      v-else
+      :post="post"
+      :show-edit="isAdmin"
+    />
+  </div>
 </template>
 
 <style scoped lang="scss"></style>

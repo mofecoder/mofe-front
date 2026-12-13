@@ -31,7 +31,7 @@ const headers = computed(() => [
     <v-btn
       to="/manage/contests"
       variant="tonal"
-      color="purple"
+      color="action-purple"
       prepend-icon="mdi-arrow-left"
       class="mb-3"
     >

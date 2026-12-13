@@ -108,6 +108,7 @@ const writtenTaskList = computed(() => contest.value?.writtenTasks ?? [])
               v-model:count="count"
               v-model:sort-by="sortBy"
               v-model:filter="filter"
+              hide-user-filter
               :interval="timeout"
               :submissions="submissions"
               :tasks="contest.tasks"

@@ -86,7 +86,7 @@ const closeQuestion = () => {
   questionFlag.value = false
 }
 
-const user = useUserStore().user
+const { user } = storeToRefs(useUserStore())
 </script>
 
 <template>
@@ -237,7 +237,7 @@ const user = useUserStore().user
                 </v-timeline-item>
                 <v-timeline-item
                   v-if="clar.answer"
-                  dot-color="red"
+                  dot-color="primary"
                   hide-opposite
                   size="small"
                   width="100%"
@@ -276,6 +276,7 @@ const user = useUserStore().user
       <v-alert
         v-else
         type="success"
+        variant="tonal"
         text="質問はありません"
       />
 

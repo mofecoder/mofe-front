@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useUserStore } from '~/store/user'
 import { authApi } from '~/utils/apis'
-import { definePageMeta } from '#imports'
+import type { VForm } from 'vuetify/components'
 
 definePageMeta({
+  layout: 'top',
   middleware: 'authenticated'
 })
 
@@ -12,7 +13,7 @@ useHead({
 })
 
 const authRepo = authApi()
-const ok = ref(false)
+const form = ref<VForm>()
 
 const userStore = useUserStore()
 const { user } = storeToRefs(userStore)
@@ -23,15 +24,15 @@ const params = reactive({
 })
 
 const rules = {
-  atcoderId: [(v: string) => /^\w{1,16}$/.test(v) || 'AtCoder ID が無効です。'],
+  atcoderId: [(v: string | null) => !v || /^\w{1,16}$/.test(v) || 'AtCoder ID が無効です。'],
   name: (name: string) => [
     (v: string) =>
-      v.toLowerCase() === name.toLowerCase() ||
+      v?.toLowerCase() === name.toLowerCase() ||
       '大文字・小文字の変更のみ可能です。'
   ]
 }
 
-const message = ref('')
+const toast = useToast()
 
 const canChangeName = computed(() => {
   if (!user.value) return false
@@ -40,25 +41,19 @@ const canChangeName = computed(() => {
 
 const nameRules = computed(() => rules.name(user.value?.name || ''))
 
-const showSnack = computed({
-  get: () => !!message.value,
-  set: (v) => {
-    if (!v) message.value = ''
-  }
-})
-
 const submit = async () => {
+  if (!(await form.value?.validate())?.valid) return
   try {
     await authRepo.updateUser(user.value!.id, {
-      atcoderId: params.atcoderId ?? null,
+      atcoderId: params.atcoderId || null,
       name: params.name
     })
   } catch (e) {
-    message.value = getErrorMessage(e, 'ユーザ情報の更新に失敗しました。')
+    toast.error(getErrorMessage(e, 'ユーザ情報の更新に失敗しました。'))
     return
   }
   await userStore.fetchUser(true)
-  message.value = 'ユーザ情報を更新しました。'
+  toast.success('ユーザ情報を更新しました。')
 }
 
 const router = useRouter()
@@ -75,7 +70,7 @@ const signOut = async () => {
       <v-card-text v-if="user">
         <p>ログイン中のユーザ: {{ user.name }}</p>
         <v-form
-          v-model="ok"
+          ref="form"
           @submit.prevent="submit"
         >
           <v-text-field
@@ -111,12 +106,6 @@ const signOut = async () => {
           </v-btn>
         </div>
       </v-card-text>
-      <v-snackbar
-        v-model="showSnack"
-        :timeout="4000"
-      >
-        {{ message }}
-      </v-snackbar>
     </v-card>
     <AccountChangeEmailCard class="mt-4" />
     <AccountChangePasswordCard class="mt-4" />

@@ -22,16 +22,9 @@ const user = storeToRefs(useUserStore()).user
 const router = useRouter()
 const route = useRoute()
 
-const redirect = (replace = false) => {
-  const redirectTo = route.query.redirect
-  if (typeof redirectTo !== 'string' || redirectTo[0] !== '/') {
-    if (replace) router.replace('/')
-    router.push('/')
-    return
-  }
-
-  if (replace) router.replace(redirectTo)
-  else router.push(redirectTo)
+const redirect = () => {
+  const target = route.query.redirect
+  router.replace(typeof target === 'string' && target.startsWith('/') ? target : '/')
 }
 
 if (user.value) {
@@ -90,7 +83,7 @@ const submit = async () => {
 </script>
 
 <template>
-  <v-container>
+  <v-container class="pa-0">
     <v-alert
       v-if="error"
       max-width="480px"
@@ -135,9 +128,8 @@ const submit = async () => {
             required
             autocomplete="username"
           />
-          <v-text-field
+          <PasswordField
             v-model="params.password"
-            type="password"
             counter="128"
             :rules="rules.password"
             label="パスワード"
@@ -147,9 +139,8 @@ const submit = async () => {
             autocomplete="new-password"
             required
           />
-          <v-text-field
+          <PasswordField
             v-model="params.passwordConfirmation"
-            type="password"
             counter="128"
             :rules="rules.passwordConfirm"
             label="パスワードの確認"
@@ -166,6 +157,11 @@ const submit = async () => {
             新規登録する
           </v-btn>
         </v-form>
+        <p class="mt-4">
+          <NuxtLink :to="{ path: '/auth/signin', query: { redirect: route.query.redirect } }">
+            アカウントをお持ちの方はログイン
+          </NuxtLink>
+        </p>
       </v-card-text>
     </v-card>
   </v-container>

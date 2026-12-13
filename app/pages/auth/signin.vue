@@ -47,7 +47,7 @@ const submit = async () => {
 </script>
 
 <template>
-  <v-container>
+  <v-container class="pa-0">
     <v-alert
       v-if="error"
       max-width="480px"
@@ -82,33 +82,13 @@ const submit = async () => {
             required
             autocomplete="username"
           />
-          <v-text-field
+          <PasswordField
             v-model="password"
-            type="password"
             :rules="rules.password"
             label="パスワード"
             required
             autocomplete="current-password"
           />
-          <div class="d-flex ga-3 my-4 flex-column">
-            <v-btn
-              to="/auth/signup"
-              variant="outlined"
-              prepend-icon="mdi-account-plus"
-              density="comfortable"
-            >
-              アカウントを作成する
-            </v-btn>
-            <v-btn
-              to="/auth/reset-password"
-              variant="outlined"
-              color="warning"
-              prepend-icon="mdi-lock-question"
-              density="comfortable"
-            >
-              パスワードを忘れた場合
-            </v-btn>
-          </div>
           <v-btn
             type="submit"
             :disabled="!valid"
@@ -121,6 +101,12 @@ const submit = async () => {
             ログインする
           </v-btn>
         </v-form>
+        <div class="d-flex flex-wrap ga-3 mt-4 justify-space-between">
+          <NuxtLink :to="{ path: '/auth/signup', query: { redirect: route.query.redirect } }">
+            アカウントを作成する
+          </NuxtLink>
+          <NuxtLink to="/auth/reset-password">パスワードを忘れた場合</NuxtLink>
+        </div>
       </v-card-text>
     </v-card>
   </v-container>

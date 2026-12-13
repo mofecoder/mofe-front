@@ -20,7 +20,7 @@ withDefaults(defineProps<{
     class="h-100"
   >
     <v-card-text>
-      <div class="text-body-2 text-medium-emphasis">
+      <div class="text-body-medium text-medium-emphasis">
         {{ label }}
       </div>
       <div class="d-flex align-center ga-2 mt-1">
@@ -30,13 +30,13 @@ withDefaults(defineProps<{
           :color="color"
           size="small"
         />
-        <span class="text-h5 font-weight-medium">
+        <span class="text-headline-small font-weight-medium">
           {{ typeof value === 'number' ? value.toLocaleString() : value }}
         </span>
       </div>
       <div
         v-if="hint"
-        class="text-caption text-medium-emphasis mt-1"
+        class="text-body-small text-medium-emphasis mt-1"
       >
         {{ hint }}
       </div>

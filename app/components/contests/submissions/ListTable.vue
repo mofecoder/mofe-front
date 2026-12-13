@@ -24,6 +24,7 @@ const props = defineProps<{
   sortBy: SortItem[]
   filter: FilterOptions
   contestSlug: string
+  hideUserFilter?: boolean
   loading: boolean
 }>()
 
@@ -129,10 +130,15 @@ const filterTask = computed({
   get: () => props.filter.task,
   set: (value) => emits('update:filter', { ...props.filter, task: value })
 })
-const filterUser = computed({
-  get: () => props.filter.user,
-  set: (value) => emits('update:filter', { ...props.filter, user: value })
+const filterUser = ref<string | null>(props.filter.user)
+watch(() => props.filter.user, (user) => {
+  filterUser.value = user
 })
+watchDebounced(filterUser, (user) => {
+  if ((user ?? '') !== props.filter.user) {
+    emits('update:filter', { ...props.filter, user: user ?? '' })
+  }
+}, { debounce: 350 })
 const filterStatus = computed({
   get: () => props.filter.status,
   set: (value) => emits('update:filter', { ...props.filter, status: value })
@@ -159,6 +165,7 @@ const filterLang = computed({
       />
     </v-col>
     <v-col
+      v-if="!hideUserFilter"
       cols="12"
       sm="6"
       md="3"
@@ -199,6 +206,9 @@ const filterLang = computed({
       />
     </v-col>
   </v-row>
+  <p class="mb-2 text-body-small">
+    提出を2件選択するとソースコードを比較できます（{{ selectedIds.size }} 件選択中）。
+  </p>
   <v-data-table-server
     :items-per-page="count"
     :headers="headers"
@@ -231,7 +241,7 @@ const filterLang = computed({
         v-if="submissionsData[index]!.debug"
         class="ml-1"
         size="small"
-        color="deep-purple"
+        color="debug"
       >
         mdi-bug
       </v-icon>
@@ -269,10 +279,7 @@ const filterLang = computed({
       />
     </template>
   </v-data-table-server>
-  <div
-    v-if="compareTo || (canRejudge && selectedIds.size)"
-    class="d-flex flex-wrap ga-2"
-  >
+  <div class="d-flex flex-wrap ga-2">
     <v-btn
       v-if="canRejudge && selectedIds.size"
       color="orange-lighten-3"
@@ -281,7 +288,7 @@ const filterLang = computed({
       選択した提出 ({{ selectedIds.size }} 件) をリジャッジする
     </v-btn>
     <v-btn
-      v-if="compareTo"
+      :disabled="!compareTo"
       color="primary"
       prepend-icon="mdi-compare-horizontal"
       :to="compareTo"

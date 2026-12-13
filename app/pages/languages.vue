@@ -1,4 +1,6 @@
 <script setup lang="ts">
+definePageMeta({ layout: 'top' })
+
 useHead({
   title: '提出できる言語についての情報'
 })
@@ -34,7 +36,9 @@ const selected = computed({
 
 <template>
   <div>
-    <p>MOFE で利用できる言語のコンパイルコマンド・導入ライブラリなど</p>
+    <p class="mb-4">
+      MOFE で利用できる言語のコンパイルコマンド・導入ライブラリなど
+    </p>
     <v-expansion-panels v-model="selected">
       <v-expansion-panel
         v-for="lang in languages"
@@ -42,16 +46,28 @@ const selected = computed({
         :title="lang.name"
       >
         <template #text>
-          <p v-if="lang.legacy">
+          <p
+            v-if="lang.legacy"
+            class="mb-2"
+          >
             旧ジャッジでジャッジします。
           </p>
-          <p v-if="lang.compileCommand">
+          <p
+            v-if="lang.compileCommand"
+            class="mb-2"
+          >
             コンパイルコマンド：<code v-text="lang.compileCommand" />
           </p>
-          <p v-if="lang.runCommand">
+          <p
+            v-if="lang.runCommand"
+            class="mb-2"
+          >
             実行コマンド：<code v-text="lang.runCommand" />
           </p>
-          <p v-if="lang.libraries">
+          <p
+            v-if="lang.libraries"
+            class="mb-2"
+          >
             ライブラリ：<span v-html="lang.libraries" />
           </p>
         </template>

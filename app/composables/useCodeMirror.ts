@@ -25,7 +25,8 @@ export interface UseCodeMirrorOptions {
 }
 
 // 検索パネルや折りたたみなどの表示文字列
-const phrases = EditorState.phrases.of({
+export const codeMirrorPhrases = EditorState.phrases.of({
+  '$ unchanged lines': '変更のない $ 行',
   'Find': '検索',
   'Replace': '置換',
   'next': '次へ',
@@ -112,7 +113,7 @@ export function useCodeMirror(options: UseCodeMirrorOptions) {
         doc: model.value,
         extensions: [
           ...extensions,
-          phrases,
+          codeMirrorPhrases,
           readOnlyCompartment.of(readOnlyExtension(!!toValue(readOnly))),
           themeCompartment.of(themeExtension(isDark())),
           EditorView.updateListener.of((update) => {

@@ -11,21 +11,21 @@ const atcoderColor = (rating: number | null) => {
   if (rating === 0) return 'rgb(var(--v-theme-on-surface))'
   switch (Math.floor(rating / 400)) {
     case 0:
-      return '#808080'
+      return 'var(--mofe-rating-grey)'
     case 1:
-      return '#804000'
+      return 'var(--mofe-rating-brown)'
     case 2:
-      return '#008000'
+      return 'var(--mofe-rating-green)'
     case 3:
-      return '#00c0c0'
+      return 'var(--mofe-rating-cyan)'
     case 4:
-      return '#0000ff'
+      return 'var(--mofe-rating-blue)'
     case 5:
-      return '#c0c000'
+      return 'var(--mofe-rating-yellow)'
     case 6:
-      return '#ff8000'
+      return 'var(--mofe-rating-orange)'
     default:
-      return '#ff0000'
+      return 'var(--mofe-rating-red)'
   }
 }
 </script>

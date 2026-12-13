@@ -66,9 +66,8 @@ async function submit() {
           autocomplete="email"
           :rules="rules.email"
         />
-        <v-text-field
+        <PasswordField
           v-model="params.currentPassword"
-          type="password"
           label="現在のパスワード"
           autocomplete="current-password"
           :rules="rules.required"

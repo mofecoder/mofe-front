@@ -50,6 +50,7 @@ async function answer() {
 
 <template>
   <v-dialog
+    max-width="640"
     :model-value="true"
     persistent
   >
@@ -79,9 +80,9 @@ async function answer() {
           />
         </v-card-text>
         <v-card-actions>
+          <v-spacer />
           <v-btn
-            variant="flat"
-            color="red"
+            variant="text"
             @click="cancel"
           >
             キャンセル

@@ -11,7 +11,7 @@ defineEmits<{
     width="auto"
     density="comfortable"
     prepend-icon="mdi-file-find-outline"
-    color="purple"
+    color="action-purple"
     @click="$emit('click')"
   >
     プレビュー

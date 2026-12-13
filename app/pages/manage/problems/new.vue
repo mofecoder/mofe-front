@@ -17,7 +17,7 @@ useHead(() => ({
       to="/manage/problems"
       variant="tonal"
       prepend-icon="mdi-arrow-left"
-      color="purple"
+      color="action-purple"
     >
       問題一覧に戻る
     </v-btn>

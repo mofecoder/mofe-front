@@ -21,6 +21,11 @@ watch(() => props.markdown, renderKatex, { flush: 'post' })
 </template>
 
 <style scoped lang="scss">
+:deep(mark) {
+  color: rgb(var(--v-theme-on-surface));
+  background: color-mix(in srgb, rgb(var(--v-theme-warning)) 30%, rgb(var(--v-theme-surface)));
+}
+
 :deep(.katex-error) {
   color: red;
 }

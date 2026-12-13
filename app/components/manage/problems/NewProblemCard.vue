@@ -124,7 +124,7 @@ const onSubmit = async () => {
             class="mr-4"
             variant="text"
             width="auto"
-            color="purple"
+            color="action-purple"
             @click="modals.problemStatement = true"
           >
             プレビュー
@@ -155,7 +155,7 @@ const onSubmit = async () => {
             class="mr-4"
             variant="text"
             width="auto"
-            color="purple"
+            color="action-purple"
             @click="modals.constraints = true"
           >
             プレビュー
@@ -186,7 +186,7 @@ const onSubmit = async () => {
             class="mr-4"
             variant="text"
             width="auto"
-            color="purple"
+            color="action-purple"
             @click="modals.partialScores = true"
           >
             プレビュー
@@ -217,7 +217,7 @@ const onSubmit = async () => {
             class="mr-4"
             variant="text"
             width="auto"
-            color="purple"
+            color="action-purple"
             @click="modals.input = true"
           >
             プレビュー
@@ -253,7 +253,7 @@ const onSubmit = async () => {
             class="mr-4"
             variant="text"
             width="auto"
-            color="purple"
+            color="action-purple"
             @click="modals.output = true"
           >
             プレビュー

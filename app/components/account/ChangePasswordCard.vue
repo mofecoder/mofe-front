@@ -43,23 +43,20 @@ async function submit() {
         ref="form"
         @submit.prevent="submit"
       >
-        <v-text-field
+        <PasswordField
           v-model="params.currentPassword"
-          type="password"
           label="現在のパスワード"
           autocomplete="current-password"
           :rules="rules.required"
         />
-        <v-text-field
+        <PasswordField
           v-model="params.password"
-          type="password"
           label="新しいパスワード"
           autocomplete="new-password"
           :rules="passwordRules"
         />
-        <v-text-field
+        <PasswordField
           v-model="params.passwordConfirmation"
-          type="password"
           label="新しいパスワード (確認)"
           autocomplete="new-password"
           :rules="rules.confirmation"

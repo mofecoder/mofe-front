@@ -118,7 +118,7 @@ const onPaste = (event: ClipboardEvent) => {
     </div>
     <div
       v-if="errorMessages.length"
-      class="text-error text-caption mt-1"
+      class="text-error text-body-small mt-1"
       role="alert"
     >
       <div

@@ -5,21 +5,22 @@ defineProps<{
   difficulty: Difficulty
 }>()
 
-const colors: Record<Difficulty, string> = {
-  Milk: 'grey-darken-1',
-  Assam: 'brown-darken-1',
-  Benihuki: 'green-darken-2',
-  Ceylon: 'light-blue-lighten-3',
-  Darjeeling: 'indigo-darken-3',
-  Earlgray: 'yellow-darken-1',
-  Flavor: 'deep-orange-darken-1',
-  ผักชี: 'red-darken-2'
+const { isDark } = useThemeMode()
+const colors: Record<Difficulty, [string, string]> = {
+  Milk: ['grey-darken-1', 'grey-lighten-1'],
+  Assam: ['brown-darken-1', 'brown-lighten-3'],
+  Benihuki: ['green-darken-2', 'green-lighten-2'],
+  Ceylon: ['light-blue-darken-2', 'light-blue-lighten-2'],
+  Darjeeling: ['indigo-darken-3', 'indigo-lighten-3'],
+  Earlgray: ['amber-darken-2', 'yellow-lighten-2'],
+  Flavor: ['deep-orange-darken-1', 'deep-orange-lighten-2'],
+  ผักชี: ['red-darken-2', 'red-lighten-2']
 }
 </script>
 
 <template>
   <v-chip
-    :color="colors[difficulty]"
+    :color="colors[difficulty]?.[isDark ? 1 : 0]"
     class="chip"
     label
     variant="tonal"
@@ -34,6 +35,8 @@ const colors: Record<Difficulty, string> = {
 }
 
 .chip {
+  --v-activated-opacity: 0.2;
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
   display: flex;
   width: 6.5em;
   justify-content: center;

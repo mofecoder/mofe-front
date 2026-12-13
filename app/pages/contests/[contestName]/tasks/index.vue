@@ -40,12 +40,21 @@ const subtitle = (slug: string, diff: string) => {
               v-for="problem in contest.tasks"
               :key="problem.slug"
               :to="`/contests/${contestName}/tasks/${problem.slug}`"
-              :prepend-icon="`mdi-alpha-${problem.position.toLowerCase()}-box`"
               :title="problem.name"
               :subtitle="subtitle(problem.slug, problem.difficulty)"
-              :base-color="problem.accepted ? 'green-darken-4' : undefined"
+              :base-color="problem.accepted ? 'accepted' : undefined"
               density="comfortable"
             >
+              <template #prepend>
+                <v-icon
+                  v-if="/^[a-z]$/i.test(problem.position)"
+                  :icon="`mdi-alpha-${problem.position.toLowerCase()}-box`"
+                />
+                <span
+                  v-else
+                  class="me-4 font-weight-bold"
+                >{{ problem.position }}</span>
+              </template>
               <template #append>
                 <span class="text-medium-emphasis">({{ problem.points }})</span>
               </template>
@@ -56,31 +65,3 @@ const subtitle = (slug: string, diff: string) => {
     </template>
   </div>
 </template>
-
-<style scoped lang="scss">
-.position {
-  display: inline-flex;
-  background: #9544aa;
-  color: #ffffff;
-  width: 2rem;
-  height: 2rem;
-  margin-right: 1.4rem;
-  justify-content: center;
-  border-radius: 8px;
-  align-items: center;
-  align-self: center;
-}
-.content {
-  width: 100%;
-  justify-content: space-between;
-  flex-wrap: unset;
-  flex: unset;
-  overflow: unset;
-}
-</style>
-
-<style>
-.v-list-item__content > * {
-  flex: unset !important;
-}
-</style>

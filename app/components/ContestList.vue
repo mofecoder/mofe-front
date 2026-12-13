@@ -40,33 +40,33 @@ const checkStatus = (contest: Contest) => {
             {{ formatDate(contest.endAt, false) }}
           </template>
           <template #prepend>
-            <v-avatar
+            <v-chip
               v-if="checkStatus(contest) === 'ongoing'"
-              color="green"
+              color="accepted"
               variant="tonal"
-              size="large"
-              tile
+              class="me-3"
+              label
             >
               開催中
-            </v-avatar>
-            <v-avatar
+            </v-chip>
+            <v-chip
               v-else-if="checkStatus(contest) === 'future'"
-              color="cyan"
+              color="tester"
               variant="tonal"
-              size="large"
-              tile
+              class="me-3"
+              label
             >
               予定
-            </v-avatar>
-            <v-avatar
+            </v-chip>
+            <v-chip
               v-else
-              color="gray"
+              color="on-surface"
               variant="tonal"
-              size="large"
-              tile
+              class="me-3"
+              label
             >
               終了
-            </v-avatar>
+            </v-chip>
           </template>
         </v-list-item>
       </v-list>

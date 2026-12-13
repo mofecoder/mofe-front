@@ -122,7 +122,7 @@ const rules = {
 </script>
 
 <template>
-  <v-container>
+  <v-container class="pa-0">
     <v-alert
       v-if="error"
       max-width="480px"
@@ -176,9 +176,8 @@ const rules = {
           v-model="valid"
           @submit.prevent="submit"
         >
-          <v-text-field
+          <PasswordField
             v-model="params.password"
-            type="password"
             counter="128"
             :rules="rules.password"
             label="新しいパスワード"
@@ -187,9 +186,8 @@ const rules = {
             persistent-hint
             required
           />
-          <v-text-field
+          <PasswordField
             v-model="params.passwordConfirmation"
-            type="password"
             counter="128"
             :rules="rules.passwordConfirm"
             label="パスワードの確認"
