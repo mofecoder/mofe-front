@@ -185,15 +185,33 @@ const teamRegister = async (
           @team="teamRegister"
           @unregister="unregister"
         />
-        <v-btn
+        <div
           v-if="isAdmin"
-          color="action-purple"
-          class="mb-4"
-          :to="`/manage/contests/${contestSlug}`"
-          prepend-icon="mdi-application-edit"
+          class="d-flex flex-wrap ga-2 mb-4"
         >
-          コンテストの編集画面へ
-        </v-btn>
+          <v-btn
+            color="action-purple"
+            :to="`/manage/contests/${contestSlug}`"
+            prepend-icon="mdi-application-edit"
+          >
+            コンテストの編集画面へ
+          </v-btn>
+          <v-btn
+            color="secondary"
+            :to="`/contests/${contestSlug}/projection`"
+            prepend-icon="mdi-projector-screen"
+          >
+            投影用順位表
+          </v-btn>
+          <v-btn
+            v-if="contestEnded && contest.frozen"
+            color="primary"
+            :to="`/contests/${contestSlug}/resolver`"
+            prepend-icon="mdi-presentation-play"
+          >
+            順位表開示
+          </v-btn>
+        </div>
         <MarkdownContent
           class="contest-card__description"
           :markdown="contest.description"

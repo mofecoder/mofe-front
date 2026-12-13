@@ -1,11 +1,12 @@
-type ProblemScore = {
+export type ProblemScore = {
   score?: number
   time?: number
   penalty?: number | null
   frozenCount?: number
+  isInProgress?: boolean
 }
 
-type StandingUser = {
+export type StandingUser = {
   name: string
   atcoderId: string | null
   atcoderRating: number | null
