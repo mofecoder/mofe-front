@@ -233,7 +233,22 @@ function updateSort(column: string | null) {
                     : 'none'
                 "
               >
+                <v-tooltip
+                  v-if="problem.name"
+                  :text="problem.name"
+                  location="top"
+                >
+                  <template #activator="{ props: tooltipProps }">
+                    <NuxtLink
+                      v-bind="tooltipProps"
+                      :to="`/contests/${contestName}/tasks/${problem.slug}`"
+                    >
+                      {{ problem.position }}
+                    </NuxtLink>
+                  </template>
+                </v-tooltip>
                 <NuxtLink
+                  v-else
                   :to="`/contests/${contestName}/tasks/${problem.slug}`"
                 >
                   {{ problem.position }}

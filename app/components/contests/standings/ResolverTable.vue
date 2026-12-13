@@ -425,7 +425,68 @@ defineExpose({
   font-size: 0.95rem;
 
   &--projection {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
+
+    .row-header {
+      th {
+        font-size: 1.15rem;
+      }
+
+      .col-result {
+        min-width: 7.5em;
+      }
+
+      .col-problem {
+        min-width: 6.8em;
+      }
+
+      .problem-solved {
+        font-size: 0.85rem;
+      }
+    }
+
+    .row-user {
+      .col-rank {
+        font-size: 1.35rem;
+      }
+
+      .col-problem {
+        min-width: 6.8em;
+      }
+
+      .score {
+        font-size: 1.25rem;
+      }
+
+      .score--sum {
+        .point {
+          font-size: 1.4rem;
+        }
+
+        .penalty {
+          font-size: 1rem;
+        }
+      }
+
+      .time {
+        font-size: 1rem;
+      }
+
+      .hourglass {
+        font-size: 1.1rem;
+      }
+
+      .icpc-score {
+        .time {
+          font-size: 1.3rem;
+        }
+
+        .penalty,
+        .no-penalty {
+          font-size: 1.05rem;
+        }
+      }
+    }
   }
 
   td,
